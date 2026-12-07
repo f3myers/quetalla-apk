@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { Platform } from "react-native";
 
 /**
@@ -6,16 +7,42 @@ import { Platform } from "react-native";
  *
  * - Emulador Android: 10.0.2.2 apunta al equipo anfitrión.
  * - iOS / web: 127.0.0.1.
- * - Móvil real: define `EXPO_PUBLIC_API_URL` con la IP del equipo.
+ * - Móvil real: se toma la IP del equipo desde el host de Expo; si no se
+ *   puede, define `EXPO_PUBLIC_API_URL`.
  */
 const POR_DEFECTO = Platform.select({
   android: "http://10.0.2.2:3000",
   default: "http://127.0.0.1:3000",
 });
 
+function hostDeDesarrollo(): string | null {
+  const hostUri =
+    Constants.expoConfig?.hostUri ??
+    (Constants.expoGoConfig as { debuggerHost?: string } | undefined)
+      ?.debuggerHost;
+
+  const host = hostUri?.split(":")[0]?.trim();
+
+  return host && host !== "localhost" ? host : null;
+}
+
+const host = Platform.OS === "web" ? null : hostDeDesarrollo();
+
 export const API_URL = (
-  process.env.EXPO_PUBLIC_API_URL?.trim() || POR_DEFECTO
+  process.env.EXPO_PUBLIC_API_URL?.trim() ||
+  (host ? `http://${host}:3000` : POR_DEFECTO)
 ).replace(/\/+$/, "");
+
+export const SUPABASE_URL = (
+  process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""
+).trim();
+
+export const SUPABASE_ANON_KEY = (
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? ""
+).trim();
+
+/** Sin estas dos variables la app puede navegar, pero no autenticarse. */
+export const SUPABASE_CONFIGURADO = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 /** Convierte las rutas de imagen relativas del backend en URLs absolutas. */
 export function imagenUrl(ruta?: string | null): string | null {

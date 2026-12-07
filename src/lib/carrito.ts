@@ -1,5 +1,5 @@
-import type { ProductoApi } from "@/api/catalogo";
-import type { ProductoParaCarrito } from "@/store/cart";
+import type { ProductoApi } from "@/services/catalogo";
+import type { ProductoParaCarrito } from "@/features/cart/CartProvider";
 import type { Negocio } from "@/types/business";
 
 /**

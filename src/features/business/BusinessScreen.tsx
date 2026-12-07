@@ -33,13 +33,14 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getDetalleNegocio, type ProductoApi } from "@/api/catalogo";
-import { CategoriaIcono } from "@/components/CategoryIcon";
-import Stars from "@/components/Stars";
-import ProductoModal from "@/components/ProductoModal";
-import { ErrorState } from "@/components/States";
+import { getDetalleNegocio, type ProductoApi } from "@/services/catalogo";
+import { CategoriaIcono } from "@/components/ui/CategoryIcon";
+import Stars from "@/components/ui/Stars";
+import ProductoModal from "@/components/business/ProductoModal";
+import ResenaModal from "@/features/business/ResenaModal";
+import { ErrorState } from "@/components/ui/States";
 import { imagenUrl } from "@/config/env";
-import { useRemote } from "@/hooks/useRemote";
+import { useRemote } from "@/services/useRemote";
 import { formatearDinero, formatearNumero, precioConDescuento } from "@/lib/money";
 import { diaSemanaDe, estaAbiertoAhora, formatearHora12 } from "@/lib/schedule";
 import { carritoDesdeProducto } from "@/lib/carrito";
@@ -54,8 +55,8 @@ import {
   shadows,
   text,
 } from "@/theme";
-import { useCarrito } from "@/store/cart";
-import { useFavoritos } from "@/store/favorites";
+import { useCarrito } from "@/features/cart/CartProvider";
+import { useFavoritos } from "@/features/favorites/FavoritesProvider";
 import {
   categoriaPrincipalDe,
   portadaDe,
@@ -68,6 +69,7 @@ export default function NegocioDetalle() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [productoAbierto, setProductoAbierto] = useState<ProductoApi | null>(null);
+  const [resenaAbierta, setResenaAbierta] = useState(false);
 
   const detalle = useRemote(
     (signal) => getDetalleNegocio(slug, signal),
@@ -174,15 +176,30 @@ export default function NegocioDetalle() {
             </Seccion>
           ) : null}
 
-          {detalle.datos && detalle.datos.resenas.length > 0 ? (
+          {detalle.datos ? (
             <Seccion
               titulo={`Reseñas (${detalle.datos.resumen.total})`}
               subtitulo={
                 detalle.datos.resumen.total > 0
                   ? `${detalle.datos.resumen.promedio.toFixed(1)} de 5`
-                  : undefined
+                  : "Sé la primera persona en opinar"
               }
             >
+              <Pressable
+                onPress={() => setResenaAbierta(true)}
+                style={styles.resenaBoton}
+              >
+                <Star size={14} color={colors.warning} fill={colors.warning} />
+                <Text style={styles.resenaBotonTexto}>Escribir mi reseña</Text>
+              </Pressable>
+
+              {detalle.datos.resenas.length === 0 ? (
+                <Text style={[text.caption, styles.resenaVacia]}>
+                  Este negocio todavía no tiene reseñas. Tu opinión ayuda a toda
+                  la comunidad.
+                </Text>
+              ) : null}
+
               {detalle.datos.resenas.slice(0, 8).map((resena, indice) => (
                 <View
                   key={resena.id}
@@ -227,6 +244,15 @@ export default function NegocioDetalle() {
         negocio={negocio}
         onClose={() => setProductoAbierto(null)}
       />
+
+      {resenaAbierta ? (
+        <ResenaModal
+          slug={negocio.slug}
+          negocio={negocio.nombre}
+          onClose={() => setResenaAbierta(false)}
+          onPublicada={detalle.recargar}
+        />
+      ) : null}
     </View>
   );
 }
@@ -912,6 +938,28 @@ const styles = StyleSheet.create({
     color: colors.brand700,
   },
   moneda: { fontSize: fontSize.label, color: colors.textSoft },
+  resenaBoton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    margin: 12,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: colors.brand50,
+    borderWidth: 1,
+    borderColor: colors.brand200,
+  },
+  resenaBotonTexto: {
+    fontFamily: fonts.bold,
+    fontSize: 12,
+    color: colors.brand800,
+  },
+  resenaVacia: {
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+    textAlign: "center",
+  },
   resena: {
     padding: 12,
     gap: 8,

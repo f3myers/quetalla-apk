@@ -19,7 +19,7 @@ import {
   SheetButton,
   SheetHeader,
   SheetSection,
-} from "@/components/Sheet";
+} from "@/components/ui/Sheet";
 import { etiquetaModalidad, etiquetaTipoEmpleo } from "@/types/job";
 import { colors, fonts, radius, text } from "@/theme";
 import type { EmpleoMock } from "@/data/jobs";

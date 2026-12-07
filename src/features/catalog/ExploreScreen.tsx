@@ -14,21 +14,17 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getNegocios } from "@/api/catalogo";
-import BusinessCard from "@/components/BusinessCard";
-import EventCard from "@/components/EventCard";
-import EventDetailsModal from "@/components/EventDetailsModal";
-import JobCard from "@/components/JobCard";
-import JobDetailsModal from "@/components/JobDetailsModal";
-import { CategoriaIcono } from "@/components/CategoryIcon";
-import ProductCard from "@/components/ProductCard";
-import ServiceCard from "@/components/ServiceCard";
-import { EmptyState, ErrorState } from "@/components/States";
-import { EVENTOS } from "@/data/events";
-import { empleosMock } from "@/data/jobs";
-import { productosMock } from "@/data/products";
-import { serviciosMock } from "@/data/services";
-import { useRemote } from "@/hooks/useRemote";
+import { getNegocios, getCatalogoProductos, getCatalogoServicios, getEmpleos, getEventos } from "@/services/catalogo";
+import BusinessCard from "@/components/business/BusinessCard";
+import EventCard from "@/components/business/EventCard";
+import EventDetailsModal from "@/components/business/EventDetailsModal";
+import JobCard from "@/components/business/JobCard";
+import JobDetailsModal from "@/components/business/JobDetailsModal";
+import { CategoriaIcono } from "@/components/ui/CategoryIcon";
+import ProductCard from "@/components/business/ProductCard";
+import ServiceCard from "@/components/business/ServiceCard";
+import { EmptyState, ErrorState } from "@/components/ui/States";
+import { useRemote } from "@/services/useRemote";
 import {
   colors,
   fonts,
@@ -89,13 +85,23 @@ export default function Explorar() {
   }, [params.categoria]);
 
   const remoto = useRemote((signal) => getNegocios({ limit: 100, signal }), []);
+  const productosRemotos = useRemote(
+    (signal) => getCatalogoProductos({ limit: 120, signal }),
+    [],
+  );
+  const serviciosRemotos = useRemote(
+    (signal) => getCatalogoServicios({ limit: 120, signal }),
+    [],
+  );
+  const empleosRemotos = useRemote((signal) => getEmpleos(signal), []);
+  const eventosRemotos = useRemote((signal) => getEventos(signal), []);
   const q = normalize(query.trim());
 
   const anchoTarjeta = (width - 40 - 12) / 2;
 
   const productos = useMemo(
     () =>
-      productosMock
+      (productosRemotos.datos ?? [])
         .filter((p) => {
           if (q && !normalize(p.nombre).includes(q)) return false;
           if (categoria && p.categoria !== categoria) return false;
@@ -106,7 +112,7 @@ export default function Explorar() {
             ? Number(Boolean(b.destacado)) - Number(Boolean(a.destacado))
             : comparar(a.nombre, b.nombre),
         ),
-    [q, categoria, orden],
+    [productosRemotos.datos, q, categoria, orden],
   );
 
   const negocios = useMemo(
@@ -129,7 +135,7 @@ export default function Explorar() {
 
   const servicios = useMemo(
     () =>
-      serviciosMock
+      (serviciosRemotos.datos ?? [])
         .filter((s) => {
           if (q && !normalize(s.nombre).includes(q)) return false;
           if (categoria && s.categoria !== categoria) return false;
@@ -139,13 +145,20 @@ export default function Explorar() {
           orden === "destacados"
             ? Number(Boolean(b.destacado)) - Number(Boolean(a.destacado))
             : comparar(a.nombre, b.nombre),
-        ),
-    [q, categoria, orden],
+        )
+        .map((servicio) => ({
+          ...servicio,
+          descripcion: servicio.descripcion ?? "",
+          precio: servicio.precio ?? 0,
+          duracionMinutos: servicio.duracionMinutos ?? 0,
+          descuento: servicio.descuento ?? undefined,
+        })),
+    [serviciosRemotos.datos, q, categoria, orden],
   );
 
   const empleos = useMemo(
     () =>
-      empleosMock
+      (empleosRemotos.datos ?? [])
         .filter(
           (e) =>
             !q ||
@@ -157,18 +170,18 @@ export default function Explorar() {
             ? Number(Boolean(b.destacado)) - Number(Boolean(a.destacado))
             : comparar(a.titulo, b.titulo),
         ),
-    [q, orden],
+    [empleosRemotos.datos, q, orden],
   );
 
   const eventos = useMemo(
     () =>
-      EVENTOS.filter(
+      (eventosRemotos.datos ?? []).filter(
         (e) =>
           !q ||
           normalize(e.title).includes(q) ||
           normalize(e.location ?? "").includes(q),
       ),
-    [q],
+    [eventosRemotos.datos, q],
   );
 
   const conteos: Record<Tab, number> = {
@@ -180,6 +193,21 @@ export default function Explorar() {
   };
 
   const total = conteos[tab];
+
+  const estadoRemoto =
+    tab === "producto"
+      ? productosRemotos
+      : tab === "servicio"
+        ? serviciosRemotos
+        : tab === "empleo"
+          ? empleosRemotos
+          : tab === "evento"
+            ? eventosRemotos
+            : remoto;
+
+  const cargandoSinDatos = estadoRemoto.cargando && !estadoRemoto.datos;
+  const errorSinDatos = Boolean(estadoRemoto.error && !estadoRemoto.datos);
+  const listoParaPintar = !cargandoSinDatos && !errorSinDatos;
 
   return (
     <View style={styles.pantalla}>
@@ -318,20 +346,20 @@ export default function Explorar() {
             </Pressable>
           ) : null}
 
-          {tab === "negocio" && remoto.cargando && !remoto.datos ? (
+          {cargandoSinDatos ? (
             <View style={styles.cargando}>
               <ActivityIndicator color={colors.brand600} />
             </View>
           ) : null}
 
-          {tab === "negocio" && remoto.error && !remoto.datos ? (
+          {errorSinDatos ? (
             <ErrorState
-              mensaje={remoto.error}
-              onReintentar={remoto.recargar}
+              mensaje={estadoRemoto.error ?? "No pudimos cargar los datos."}
+              onReintentar={estadoRemoto.recargar}
             />
           ) : null}
 
-          {tab === "producto" ? (
+          {tab === "producto" && listoParaPintar ? (
             productos.length ? (
               <View style={styles.grid}>
                 {productos.map((producto) => (
@@ -347,7 +375,7 @@ export default function Explorar() {
             )
           ) : null}
 
-          {tab === "negocio" && !remoto.cargando ? (
+          {tab === "negocio" && listoParaPintar ? (
             negocios.length ? (
               <View style={styles.lista}>
                 {negocios.map((negocio) => (
@@ -359,7 +387,7 @@ export default function Explorar() {
             )
           ) : null}
 
-          {tab === "servicio" ? (
+          {tab === "servicio" && listoParaPintar ? (
             servicios.length ? (
               <View style={styles.grid}>
                 {servicios.map((servicio) => (
@@ -375,7 +403,7 @@ export default function Explorar() {
             )
           ) : null}
 
-          {tab === "empleo" ? (
+          {tab === "empleo" && listoParaPintar ? (
             empleos.length ? (
               <View style={styles.lista}>
                 {empleos.map((empleo, indice) => (
@@ -391,7 +419,7 @@ export default function Explorar() {
             )
           ) : null}
 
-          {tab === "evento" ? (
+          {tab === "evento" && listoParaPintar ? (
             eventos.length ? (
               <View style={styles.grid}>
                 {eventos.map((evento, indice) => (

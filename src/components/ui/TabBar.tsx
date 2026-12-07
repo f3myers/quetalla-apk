@@ -19,7 +19,7 @@ import {
   violetAlpha,
   whiteAlpha,
 } from "@/theme";
-import { useCarrito } from "@/store/cart";
+import { useCarrito } from "@/features/cart/CartProvider";
 
 const ICONOS: Record<string, LucideIcon> = {
   index: Home,

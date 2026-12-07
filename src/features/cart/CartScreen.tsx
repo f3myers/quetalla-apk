@@ -17,11 +17,11 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import ScreenHeader from "@/components/ScreenHeader";
+import ScreenHeader from "@/components/ui/ScreenHeader";
 import { imagenUrl } from "@/config/env";
 import { formatearDinero, formatearNumero } from "@/lib/money";
 import { colors, fonts, radius, shadows, text } from "@/theme";
-import { useCarrito } from "@/store/cart";
+import { useCarrito } from "@/features/cart/CartProvider";
 
 export default function Carrito() {
   const router = useRouter();
@@ -192,11 +192,21 @@ export default function Carrito() {
               <View style={styles.aviso}>
                 <Info size={14} color={colors.brand700} />
                 <Text style={styles.avisoTexto}>
-                  El envío y el pago se calculan en la pantalla de pedido
-                  (siguiente paso de la migración).
+                  El envío y el impuesto se calculan al confirmar el pedido,
+                  según tu municipio y el negocio.
                 </Text>
               </View>
             </View>
+
+            <Pressable
+              onPress={() => router.push("/checkout")}
+              style={styles.botonPrimario}
+              accessibilityRole="button"
+            >
+              <Text style={styles.botonPrimarioTexto}>
+                Continuar con el pedido
+              </Text>
+            </Pressable>
 
             <Pressable
               onPress={() => router.replace("/explorar")}

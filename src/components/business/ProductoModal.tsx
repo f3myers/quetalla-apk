@@ -3,14 +3,14 @@ import * as Haptics from "expo-haptics";
 import { Check, Plus, ShoppingBag } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import type { ProductoApi } from "@/api/catalogo";
+import type { ProductoApi } from "@/services/catalogo";
 import { imagenUrl } from "@/config/env";
-import { Sheet, SheetButton, SheetHeader, SheetSection } from "@/components/Sheet";
+import { Sheet, SheetButton, SheetHeader, SheetSection } from "@/components/ui/Sheet";
 import { carritoDesdeProducto } from "@/lib/carrito";
 import { formatearDinero, precioConDescuento } from "@/lib/money";
 import { esPedible, etiquetaEstadoProducto } from "@/types/product";
 import { colors, fonts, radius, text } from "@/theme";
-import { useCarrito } from "@/store/cart";
+import { useCarrito } from "@/features/cart/CartProvider";
 import type { Negocio } from "@/types/business";
 
 /** Detalle de producto, equivalente al modal de la ficha web. */

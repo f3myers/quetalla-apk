@@ -18,8 +18,8 @@ import {
   text,
   whiteAlpha,
 } from "@/theme";
-import { useCarrito } from "@/store/cart";
-import { useFavoritos } from "@/store/favorites";
+import { useCarrito } from "@/features/cart/CartProvider";
+import { useFavoritos } from "@/features/favorites/FavoritesProvider";
 
 export type ProductoVista = {
   slug: string;

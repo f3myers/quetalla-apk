@@ -26,23 +26,26 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getCategoriasPrincipales, getNegocios } from "@/api/catalogo";
-import BusinessCard from "@/components/BusinessCard";
-import EventCard from "@/components/EventCard";
-import EventDetailsModal from "@/components/EventDetailsModal";
-import InviteBoard from "@/components/InviteBoard";
-import JobCard from "@/components/JobCard";
-import JobDetailsModal from "@/components/JobDetailsModal";
-import ProductCard from "@/components/ProductCard";
-import SectionHeader from "@/components/SectionHeader";
-import ServiceCard from "@/components/ServiceCard";
-import { CategoriaIcono } from "@/components/CategoryIcon";
-import { ErrorState } from "@/components/States";
-import { EVENTOS } from "@/data/events";
-import { empleosMock } from "@/data/jobs";
-import { productosMock } from "@/data/products";
-import { serviciosMock } from "@/data/services";
-import { useRemote } from "@/hooks/useRemote";
+import {
+  getCategoriasPrincipales,
+  getCatalogoProductos,
+  getCatalogoServicios,
+  getEmpleos,
+  getEventos,
+  getNegocios,
+} from "@/services/catalogo";
+import BusinessCard from "@/components/business/BusinessCard";
+import EventCard from "@/components/business/EventCard";
+import EventDetailsModal from "@/components/business/EventDetailsModal";
+import InviteBoard from "@/components/business/InviteBoard";
+import JobCard from "@/components/business/JobCard";
+import JobDetailsModal from "@/components/business/JobDetailsModal";
+import ProductCard from "@/components/business/ProductCard";
+import SectionHeader from "@/components/ui/SectionHeader";
+import ServiceCard from "@/components/business/ServiceCard";
+import { CategoriaIcono } from "@/components/ui/CategoryIcon";
+import { ErrorState } from "@/components/ui/States";
+import { useRemote } from "@/services/useRemote";
 import {
   colors,
   fonts,
@@ -72,6 +75,16 @@ export default function Inicio() {
     (signal) => getCategoriasPrincipales(signal),
     [],
   );
+  const productosRemotos = useRemote(
+    (signal) => getCatalogoProductos({ limit: 16, signal }),
+    [],
+  );
+  const serviciosRemotos = useRemote(
+    (signal) => getCatalogoServicios({ limit: 12, signal }),
+    [],
+  );
+  const eventosRemotos = useRemote((signal) => getEventos(signal), []);
+  const empleosRemotos = useRemote((signal) => getEmpleos(signal), []);
 
   const cercanos = useMemo(() => {
     const lista = negocios.datos ?? [];
@@ -83,10 +96,18 @@ export default function Inicio() {
     );
   }, [negocios.datos]);
 
-  const productos = productosMock.slice(0, 8);
-  const servicios = serviciosMock.slice(0, 8);
-  const eventos = EVENTOS.slice(0, 5);
-  const empleos = empleosMock.slice(0, 3);
+  const productos = (productosRemotos.datos ?? []).slice(0, 8);
+  const servicios = (serviciosRemotos.datos ?? []).slice(0, 8).map(
+    (servicio) => ({
+      ...servicio,
+      descripcion: servicio.descripcion ?? "",
+      precio: servicio.precio ?? 0,
+      duracionMinutos: servicio.duracionMinutos ?? 0,
+      descuento: servicio.descuento ?? undefined,
+    }),
+  );
+  const eventos = (eventosRemotos.datos ?? []).slice(0, 5);
+  const empleos = (empleosRemotos.datos ?? []).slice(0, 3);
 
   return (
     <View style={styles.pantalla}>
@@ -97,10 +118,17 @@ export default function Inicio() {
         contentContainerStyle={{ paddingBottom: 130 }}
         refreshControl={
           <RefreshControl
-            refreshing={negocios.cargando && !!negocios.datos}
+            refreshing={
+              (negocios.cargando && !!negocios.datos) ||
+              (productosRemotos.cargando && !!productosRemotos.datos)
+            }
             onRefresh={() => {
               negocios.recargar();
               categorias.recargar();
+              productosRemotos.recargar();
+              serviciosRemotos.recargar();
+              eventosRemotos.recargar();
+              empleosRemotos.recargar();
             }}
             tintColor={colors.white}
           />
@@ -271,25 +299,21 @@ export default function Inicio() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.carrusel}
             >
-              {productos.map((producto) => (
-                <ProductCard
-                  key={producto.id}
-                  producto={{
-                    slug: producto.slug,
-                    nombre: producto.nombre,
-                    descripcion: producto.descripcion,
-                    precio: producto.precio,
-                    moneda: producto.moneda,
-                    imagen: producto.imagen,
-                    categoria: producto.categoria,
-                    negocio: producto.negocio,
-                    negocioSlug: producto.negocioSlug,
-                    estado: producto.estado,
-                    destacado: producto.destacado,
-                  }}
-                  ancho={anchoProducto}
-                />
-              ))}
+              {productos.length === 0 ? (
+                <Text style={[text.caption, styles.vacio]}>
+                  {productosRemotos.cargando
+                    ? "Cargando productos…"
+                    : "Todavía no hay productos publicados."}
+                </Text>
+              ) : (
+                productos.map((producto) => (
+                  <ProductCard
+                    key={producto.id}
+                    producto={producto}
+                    ancho={anchoProducto}
+                  />
+                ))
+              )}
             </ScrollView>
           </View>
 
@@ -313,13 +337,21 @@ export default function Inicio() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.carrusel}
             >
-              {servicios.map((servicio) => (
-                <ServiceCard
-                  key={servicio.id}
-                  servicio={servicio}
-                  ancho={anchoServicio}
-                />
-              ))}
+              {servicios.length === 0 ? (
+                <Text style={[text.caption, styles.vacio]}>
+                  {serviciosRemotos.cargando
+                    ? "Cargando servicios…"
+                    : "Todavía no hay servicios publicados."}
+                </Text>
+              ) : (
+                servicios.map((servicio) => (
+                  <ServiceCard
+                    key={servicio.id}
+                    servicio={servicio}
+                    ancho={anchoServicio}
+                  />
+                ))
+              )}
             </ScrollView>
           </View>
 
@@ -341,13 +373,21 @@ export default function Inicio() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.carrusel}
             >
-              {eventos.map((evento, indice) => (
-                <EventCard
-                  key={evento.id ?? indice}
-                  evento={evento}
-                  onPress={() => setEventoAbierto(indice)}
-                />
-              ))}
+              {eventos.length === 0 ? (
+                <Text style={[text.caption, styles.vacio]}>
+                  {eventosRemotos.cargando
+                    ? "Cargando eventos…"
+                    : "Todavía no hay eventos próximos."}
+                </Text>
+              ) : (
+                eventos.map((evento, indice) => (
+                  <EventCard
+                    key={evento.id ?? indice}
+                    evento={evento}
+                    onPress={() => setEventoAbierto(indice)}
+                  />
+                ))
+              )}
             </ScrollView>
           </View>
 
@@ -365,13 +405,21 @@ export default function Inicio() {
             />
 
             <View style={styles.listaVertical}>
-              {empleos.map((empleo, indice) => (
-                <JobCard
-                  key={empleo.id}
-                  empleo={empleo}
-                  onPress={() => setEmpleoAbierto(indice)}
-                />
-              ))}
+              {empleos.length === 0 ? (
+                <Text style={[text.caption, styles.vacio]}>
+                  {empleosRemotos.cargando
+                    ? "Cargando ofertas…"
+                    : "Todavía no hay ofertas de empleo."}
+                </Text>
+              ) : (
+                empleos.map((empleo, indice) => (
+                  <JobCard
+                    key={empleo.id}
+                    empleo={empleo}
+                    onPress={() => setEmpleoAbierto(indice)}
+                  />
+                ))
+              )}
             </View>
           </View>
         </View>

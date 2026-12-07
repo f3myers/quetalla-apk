@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, radius, shadows, text } from "@/theme";
-import { useFavoritos, type TipoFavorito } from "@/store/favorites";
+import { useFavoritos, type TipoFavorito } from "@/features/favorites/FavoritesProvider";
 
 const FILTROS: { tipo: TipoFavorito; label: string }[] = [
   { tipo: "negocio", label: "Negocios" },

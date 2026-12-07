@@ -3,7 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Heart, MapPin, Sparkles, Star } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { CategoriaIcono } from "@/components/CategoryIcon";
+import { CategoriaIcono } from "@/components/ui/CategoryIcon";
 import { imagenUrl } from "@/config/env";
 import { estaAbiertoAhora } from "@/lib/schedule";
 import {
@@ -19,7 +19,7 @@ import {
 } from "@/theme";
 import type { Negocio } from "@/types/business";
 import { categoriaPrincipalDe, portadaDe } from "@/types/business";
-import { useFavoritos } from "@/store/favorites";
+import { useFavoritos } from "@/features/favorites/FavoritesProvider";
 
 export default function BusinessCard({
   negocio,

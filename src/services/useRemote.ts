@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiError } from "@/api/client";
+import { ApiError } from "@/services/api";
 
 type Estado<T> = {
   datos: T | null;
