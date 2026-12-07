@@ -1,6 +1,5 @@
 import { apiGet } from "@/services/api";
 import { imagenUrl } from "@/config/env";
-import { formatearRangoSalario } from "@/lib/money";
 import type { EmpleoMock } from "@/data/jobs";
 import type { EventItem } from "@/data/events";
 import type { Negocio } from "@/types/business";
@@ -132,34 +131,11 @@ export async function getCatalogoServicios(opciones?: {
 export async function getEmpleos(
   signal?: AbortSignal,
 ): Promise<EmpleoMock[]> {
-  const { datos } = await apiGet<Lista<EmpleoApi>>("/api/empleos", undefined, {
+  const { datos } = await apiGet<Lista<EmpleoMock>>("/api/empleos", undefined, {
     signal,
   });
 
-  return datos.map((oferta) => ({
-    id: oferta.id,
-    slug: oferta.id,
-    titulo: oferta.puesto,
-    empresa: oferta.negocio,
-    empresaSlug: oferta.negocioSlug,
-    ubicacion: oferta.ubicacion,
-    salario: formatearRangoSalario(
-      oferta.salarioMinimo,
-      oferta.salarioMaximo,
-      oferta.moneda,
-    ),
-    tipo: oferta.tipo,
-    modalidad: oferta.modalidad ?? undefined,
-    descripcion: oferta.descripcion,
-    publicado: oferta.publicado,
-    destacado: oferta.destacado,
-    requisitos: oferta.requisitos,
-    beneficios: oferta.beneficios,
-    vacantes: oferta.vacantes ?? undefined,
-    experiencia: oferta.experiencia ?? undefined,
-    jornada: oferta.horario ?? undefined,
-    whatsapp: oferta.whatsapp ?? undefined,
-  }));
+  return datos;
 }
 
 /** GET /api/eventos · próximos eventos en formato de tarjeta móvil. */
@@ -173,27 +149,4 @@ export async function getEventos(signal?: AbortSignal): Promise<EventItem[]> {
     image: imagenUrl(evento.image) ?? undefined,
   }));
 }
-
-type EmpleoApi = {
-  id: string;
-  negocioSlug: string;
-  negocio: string;
-  ubicacion: string;
-  puesto: string;
-  tipo: EmpleoMock["tipo"];
-  modalidad: EmpleoMock["modalidad"] | null;
-  descripcion: string;
-  salarioMinimo: number | null;
-  salarioMaximo: number | null;
-  moneda: string;
-  vacantes: number | null;
-  experiencia: string | null;
-  horario: string | null;
-  publicado: string;
-  fechaLimite: string | null;
-  requisitos: string[];
-  beneficios: string[];
-  whatsapp: string | null;
-  destacado: boolean;
-};
 
