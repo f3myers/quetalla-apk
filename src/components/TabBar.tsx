@@ -10,7 +10,15 @@ import {
 } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, fonts, radius, shadows, violetAlpha, whiteAlpha } from "@/theme";
+import {
+  colors,
+  fonts,
+  fontSize,
+  radius,
+  shadows,
+  violetAlpha,
+  whiteAlpha,
+} from "@/theme";
 import { useCarrito } from "@/store/cart";
 
 const ICONOS: Record<string, LucideIcon> = {
@@ -169,7 +177,7 @@ const styles = StyleSheet.create({
   },
   tabTexto: {
     fontFamily: fonts.semibold,
-    fontSize: 10,
+    fontSize: fontSize.label,
     color: colors.textSoft,
   },
   tabTextoActivo: { fontFamily: fonts.bold, color: colors.brand700 },

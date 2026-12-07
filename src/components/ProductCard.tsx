@@ -7,7 +7,17 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { imagenUrl } from "@/config/env";
 import { formatearNumero, precioConDescuento } from "@/lib/money";
 import { esPedible, type EstadoProducto } from "@/types/product";
-import { colors, fonts, gradients, radius, shadows, slateAlpha, text, whiteAlpha } from "@/theme";
+import {
+  colors,
+  fonts,
+  fontSize,
+  gradients,
+  radius,
+  shadows,
+  slateAlpha,
+  text,
+  whiteAlpha,
+} from "@/theme";
 import { useCarrito } from "@/store/cart";
 import { useFavoritos } from "@/store/favorites";
 
@@ -278,10 +288,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   precios: { flexShrink: 1 },
-  moneda: { fontSize: 10, color: colors.textSoft },
+  moneda: { fontSize: fontSize.label, color: colors.textSoft },
   precioAntes: {
     fontFamily: fonts.medium,
-    fontSize: 10,
+    fontSize: fontSize.label,
     color: colors.textSoft,
     textDecorationLine: "line-through",
   },

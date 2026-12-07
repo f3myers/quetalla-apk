@@ -108,6 +108,12 @@ export const fonts = {
   extrabold: "PlusJakartaSans_800ExtraBold",
 } as const;
 
+/**
+ * Elevaciones de la app, de menor a mayor:
+ * - `card`: tarjetas y bloques sobre el fondo.
+ * - `floating`: barra inferior y FAB del carrito.
+ * - `sheet`: hojas modales que suben sobre una veladura oscura.
+ */
 export const shadows = {
   card: Platform.select<ViewStyle>({
     ios: {
@@ -129,66 +135,103 @@ export const shadows = {
     android: { elevation: 12 },
     default: {},
   }),
+  sheet: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: "#0f172a",
+      shadowOpacity: 0.22,
+      shadowRadius: 30,
+      shadowOffset: { width: 0, height: -10 },
+    },
+    android: { elevation: 16 },
+    default: {},
+  }),
 } as const;
 
-/** Escala tipográfica equivalente a las clases `type-*` de la web. */
+/**
+ * Escala tipográfica única de la app. Equivalencias con la web:
+ * `type-display`, `type-h1`, `type-h2`, `type-h3`, `type-card`, `type-body`,
+ * `type-body-sm`, `type-caption`, `type-eyebrow`, `type-label` y `type-price`.
+ *
+ * Mínimo legible:
+ * - Texto de lectura: `label` (11 px) o superior.
+ * - Solo las etiquetas en mayúsculas, los contadores de badges y la moneda
+ *   dentro de un precio pueden bajar a `micro` (9 px).
+ * - `wordmark` (8 px) es un uso decorativo exclusivo del lema de marca.
+ */
+export const fontSize = {
+  wordmark: 8,
+  micro: 9,
+  eyebrow: 9.5,
+  badge: 10,
+  label: 11,
+  caption: 12,
+  bodySmall: 13,
+  card: 13.5,
+  body: 14,
+  h3: 15.5,
+  price: 16,
+  h2: 18,
+  h1: 24,
+  display: 31,
+} as const;
+
 export const text = {
   display: {
     fontFamily: fonts.extrabold,
-    fontSize: 31,
+    fontSize: fontSize.display,
     lineHeight: 35,
     letterSpacing: -0.9,
     color: colors.text,
   } satisfies TextStyle,
   h1: {
     fontFamily: fonts.extrabold,
-    fontSize: 24,
+    fontSize: fontSize.h1,
     lineHeight: 29,
     letterSpacing: -0.5,
     color: colors.text,
   } satisfies TextStyle,
   h2: {
     fontFamily: fonts.extrabold,
-    fontSize: 18,
+    fontSize: fontSize.h2,
     lineHeight: 23,
     letterSpacing: -0.3,
     color: colors.text,
   } satisfies TextStyle,
   h3: {
     fontFamily: fonts.bold,
-    fontSize: 15.5,
+    fontSize: fontSize.h3,
     lineHeight: 20,
     letterSpacing: -0.2,
     color: colors.text,
   } satisfies TextStyle,
   card: {
     fontFamily: fonts.extrabold,
-    fontSize: 13.5,
+    fontSize: fontSize.card,
     lineHeight: 17,
     letterSpacing: -0.2,
     color: colors.text,
   } satisfies TextStyle,
   body: {
     fontFamily: fonts.regular,
-    fontSize: 14,
+    fontSize: fontSize.body,
     lineHeight: 21,
     color: colors.textMuted,
   } satisfies TextStyle,
   bodySmall: {
     fontFamily: fonts.regular,
-    fontSize: 13,
+    fontSize: fontSize.bodySmall,
     lineHeight: 19,
     color: colors.textMuted,
   } satisfies TextStyle,
   caption: {
     fontFamily: fonts.regular,
-    fontSize: 12,
+    fontSize: fontSize.caption,
     lineHeight: 16,
     color: colors.textMuted,
   } satisfies TextStyle,
   eyebrow: {
     fontFamily: fonts.bold,
-    fontSize: 9.5,
+    fontSize: fontSize.eyebrow,
     lineHeight: 12,
     letterSpacing: 0.7,
     textTransform: "uppercase",
@@ -196,13 +239,13 @@ export const text = {
   } satisfies TextStyle,
   label: {
     fontFamily: fonts.semibold,
-    fontSize: 11,
+    fontSize: fontSize.label,
     lineHeight: 14,
     color: colors.text,
   } satisfies TextStyle,
   price: {
     fontFamily: fonts.extrabold,
-    fontSize: 16,
+    fontSize: fontSize.price,
     lineHeight: 20,
     letterSpacing: -0.3,
     color: colors.text,

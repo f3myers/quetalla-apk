@@ -44,7 +44,16 @@ import { formatearDinero, formatearNumero, precioConDescuento } from "@/lib/mone
 import { diaSemanaDe, estaAbiertoAhora, formatearHora12 } from "@/lib/schedule";
 import { carritoDesdeProducto } from "@/lib/carrito";
 import { esPedible } from "@/types/product";
-import { colors, fonts, gradients, inkAlpha, radius, shadows, text } from "@/theme";
+import {
+  colors,
+  fonts,
+  fontSize,
+  gradients,
+  inkAlpha,
+  radius,
+  shadows,
+  text,
+} from "@/theme";
 import { useCarrito } from "@/store/cart";
 import { useFavoritos } from "@/store/favorites";
 import {
@@ -899,10 +908,10 @@ const styles = StyleSheet.create({
   },
   servicioDuracion: {
     fontFamily: fonts.semibold,
-    fontSize: 10.5,
+    fontSize: fontSize.label,
     color: colors.brand700,
   },
-  moneda: { fontSize: 9, color: colors.textSoft },
+  moneda: { fontSize: fontSize.label, color: colors.textSoft },
   resena: {
     padding: 12,
     gap: 8,

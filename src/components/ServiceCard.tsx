@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { Clock, Sparkles, Wrench } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { formatearNumero, precioConDescuento } from "@/lib/money";
-import { colors, fonts, radius, shadows, text } from "@/theme";
+import { colors, fonts, fontSize, radius, shadows, text } from "@/theme";
 import type { ServicioMock } from "@/data/services";
 
 export default function ServiceCard({
@@ -110,6 +110,6 @@ const styles = StyleSheet.create({
     marginTop: 6,
     gap: 6,
   },
-  moneda: { fontSize: 10, color: colors.textSoft },
+  moneda: { fontSize: fontSize.label, color: colors.textSoft },
   duracion: { flexDirection: "row", alignItems: "center", gap: 3 },
 });

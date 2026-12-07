@@ -29,7 +29,16 @@ import { empleosMock } from "@/data/jobs";
 import { productosMock } from "@/data/products";
 import { serviciosMock } from "@/data/services";
 import { useRemote } from "@/hooks/useRemote";
-import { colors, fonts, gradients, radius, shadows, text, whiteAlpha } from "@/theme";
+import {
+  colors,
+  fonts,
+  fontSize,
+  gradients,
+  radius,
+  shadows,
+  text,
+  whiteAlpha,
+} from "@/theme";
 
 type Tab = "producto" | "negocio" | "servicio" | "empleo" | "evento";
 type Orden = "az" | "destacados";
@@ -452,7 +461,7 @@ const styles = StyleSheet.create({
   },
   lema: {
     fontFamily: fonts.semibold,
-    fontSize: 7.5,
+    fontSize: fontSize.wordmark,
     letterSpacing: 1.8,
     color: whiteAlpha(0.55),
   },

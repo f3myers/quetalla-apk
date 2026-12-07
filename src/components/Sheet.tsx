@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, fonts, radius, text } from "@/theme";
+import { colors, fonts, radius, shadows, text } from "@/theme";
 
 /**
  * Hoja inferior común a las fichas de la app: cristal sobre el contenido,
@@ -198,6 +198,7 @@ const styles = StyleSheet.create({
   },
   capa: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   hoja: {
+    ...shadows.sheet,
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,

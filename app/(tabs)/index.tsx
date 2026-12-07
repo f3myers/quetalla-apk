@@ -43,7 +43,15 @@ import { empleosMock } from "@/data/jobs";
 import { productosMock } from "@/data/products";
 import { serviciosMock } from "@/data/services";
 import { useRemote } from "@/hooks/useRemote";
-import { colors, fonts, gradients, radius, text, whiteAlpha } from "@/theme";
+import {
+  colors,
+  fonts,
+  fontSize,
+  gradients,
+  radius,
+  text,
+  whiteAlpha,
+} from "@/theme";
 
 export default function Inicio() {
   const router = useRouter();
@@ -438,7 +446,7 @@ const styles = StyleSheet.create({
   },
   lema: {
     fontFamily: fonts.semibold,
-    fontSize: 8,
+    fontSize: fontSize.wordmark,
     letterSpacing: 1.9,
     color: whiteAlpha(0.55),
   },
