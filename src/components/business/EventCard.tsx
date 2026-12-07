@@ -119,7 +119,7 @@ export default function EventCard({
 
 const styles = StyleSheet.create({
   tarjeta: {
-    width: 232,
+    width: 244,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   pulsado: { opacity: 0.94 },
-  media: { position: "relative", height: 118, width: "100%" },
+  media: { position: "relative", height: 132, width: "100%" },
   imagen: { height: "100%", width: "100%", backgroundColor: colors.line },
   placeholder: { alignItems: "center", justifyContent: "center" },
   fecha: {
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   precioGratis: { backgroundColor: colors.successSoft },
   textoBlanco: { color: colors.white },
   textoVerde: { color: colors.successText },
-  cuerpo: { padding: 10, gap: 4 },
+  cuerpo: { padding: 14, gap: 7 },
   titulo: { minHeight: 34 },
   linea: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

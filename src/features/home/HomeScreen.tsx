@@ -2,6 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import {
+  Bell,
   Briefcase,
   CalendarDays,
   ChevronDown,
@@ -17,6 +18,7 @@ import {
 import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  ImageBackground,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -43,14 +45,15 @@ import JobDetailsModal from "@/components/business/JobDetailsModal";
 import ProductCard from "@/components/business/ProductCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ServiceCard from "@/components/business/ServiceCard";
-import { CategoriaIcono } from "@/components/ui/CategoryIcon";
+import SideMenu from "@/components/ui/SideMenu";
+import { CategoriaIcono, tonoCategoria } from "@/components/ui/CategoryIcon";
 import { ErrorState } from "@/components/ui/States";
+import { useSesion } from "@/features/auth/SessionProvider";
 import { useRemote } from "@/services/useRemote";
 import {
   colors,
   fonts,
   fontSize,
-  gradients,
   radius,
   text,
   whiteAlpha,
@@ -60,9 +63,15 @@ export default function Inicio() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const { usuario } = useSesion();
 
   const [eventoAbierto, setEventoAbierto] = useState<number | null>(null);
   const [empleoAbierto, setEmpleoAbierto] = useState<number | null>(null);
+  const [menuAbierto, setMenuAbierto] = useState(false);
+
+  const ubicacion = usuario?.municipio
+    ? `${usuario.municipio.nombre}, ${usuario.municipio.provincia.nombre}`
+    : "Elige tu municipio";
 
   const anchoProducto = Math.min(190, (width - 52) / 2);
   const anchoServicio = Math.min(220, width * 0.56);
@@ -134,12 +143,30 @@ export default function Inicio() {
           />
         }
       >
-        <LinearGradient
-          colors={gradients.hero}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+        <ImageBackground
+          source={require("../../../assets/images/fondo-panel.jpg")}
+          resizeMode="cover"
           style={[styles.hero, { paddingTop: insets.top + 14 }]}
         >
+          <LinearGradient
+            colors={[
+              "rgba(42,21,96,0.94)",
+              "rgba(63,35,143,0.66)",
+              "rgba(109,40,217,0.28)",
+            ]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0.2 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <LinearGradient
+            colors={["rgba(20,10,48,0.38)", "rgba(20,10,48,0)"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 0.32 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+
           <View style={styles.burbujaA} />
           <View style={styles.burbujaB} />
 
@@ -155,22 +182,38 @@ export default function Inicio() {
               </View>
             </View>
 
-            <Pressable
-              onPress={() => router.push("/cuenta")}
-              style={styles.cristal}
-              accessibilityRole="button"
-              accessibilityLabel="Abrir menú"
-            >
-              <Menu size={18} color={colors.white} strokeWidth={2.2} />
-            </Pressable>
+            <View style={styles.acciones}>
+              <Pressable
+                onPress={() => router.push("/notificaciones")}
+                style={styles.cristal}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir notificaciones"
+              >
+                <Bell size={18} color={colors.white} strokeWidth={2.2} />
+              </Pressable>
+
+              <Pressable
+                onPress={() => setMenuAbierto(true)}
+                style={styles.cristal}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir menú"
+              >
+                <Menu size={18} color={colors.white} strokeWidth={2.2} />
+              </Pressable>
+            </View>
           </View>
 
           <View style={styles.ubicacionFila}>
-            <View style={styles.ubicacion}>
+            <Pressable
+              onPress={() => router.push(usuario ? "/perfil" : "/login")}
+              style={styles.ubicacion}
+              accessibilityRole="button"
+              accessibilityLabel={`Ubicación: ${ubicacion}`}
+            >
               <MapPin size={13} color={whiteAlpha(0.8)} />
-              <Text style={styles.ubicacionTexto}>La Habana</Text>
+              <Text style={styles.ubicacionTexto}>{ubicacion}</Text>
               <ChevronDown size={13} color={whiteAlpha(0.6)} />
-            </View>
+            </Pressable>
           </View>
 
           <Text style={styles.tituloHero}>
@@ -193,7 +236,7 @@ export default function Inicio() {
               <SlidersHorizontal size={17} color={colors.white} strokeWidth={2.4} />
             </View>
           </Pressable>
-        </LinearGradient>
+        </ImageBackground>
 
         <View style={styles.panel}>
           <View style={styles.seccion}>
@@ -214,29 +257,45 @@ export default function Inicio() {
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.carrusel}
               >
-                {(categorias.datos ?? []).map((categoria) => (
-                  <Pressable
-                    key={categoria.slug}
-                    onPress={() =>
-                      router.push({
-                        pathname: "/explorar",
-                        params: { tab: "negocio", categoria: categoria.nombre },
-                      })
-                    }
-                    style={({ pressed }) => [
-                      styles.categoria,
-                      pressed && styles.pulsado,
-                    ]}
-                    accessibilityRole="button"
-                  >
-                    <View style={styles.categoriaIcono}>
-                      <CategoriaIcono slug={categoria.slug} size={19} />
-                    </View>
-                    <Text style={styles.categoriaNombre} numberOfLines={2}>
-                      {categoria.nombre}
-                    </Text>
-                  </Pressable>
-                ))}
+                {(categorias.datos ?? []).map((categoria) => {
+                  const tono = tonoCategoria(categoria.slug);
+
+                  return (
+                    <Pressable
+                      key={categoria.slug}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/explorar",
+                          params: { tab: "negocio", categoria: categoria.nombre },
+                        })
+                      }
+                      style={({ pressed }) => [
+                        styles.categoria,
+                        pressed && styles.pulsado,
+                      ]}
+                      accessibilityRole="button"
+                    >
+                      <View
+                        style={[
+                          styles.categoriaIcono,
+                          {
+                            backgroundColor: tono.fondo,
+                            borderColor: tono.fondo,
+                          },
+                        ]}
+                      >
+                        <CategoriaIcono
+                          slug={categoria.slug}
+                          size={19}
+                          color={tono.color}
+                        />
+                      </View>
+                      <Text style={styles.categoriaNombre} numberOfLines={2}>
+                        {categoria.nombre}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
               </ScrollView>
             )}
           </View>
@@ -434,6 +493,11 @@ export default function Inicio() {
         empleo={empleoAbierto === null ? null : (empleos[empleoAbierto] ?? null)}
         onClose={() => setEmpleoAbierto(null)}
       />
+
+      <SideMenu
+        visible={menuAbierto}
+        onClose={() => setMenuAbierto(false)}
+      />
     </View>
   );
 }
@@ -470,6 +534,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   marca: { flexDirection: "row", alignItems: "center", gap: 10 },
+  acciones: { flexDirection: "row", alignItems: "center", gap: 8 },
   logo: {
     height: 44,
     width: 44,
@@ -532,6 +597,9 @@ const styles = StyleSheet.create({
     lineHeight: 33,
     letterSpacing: -0.9,
     color: colors.white,
+    textShadowColor: "rgba(20,12,45,0.35)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 12,
   },
   subtituloHero: {
     marginTop: 10,

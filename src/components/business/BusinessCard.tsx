@@ -3,11 +3,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Heart, MapPin, Sparkles, Star } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { CategoriaIcono } from "@/components/ui/CategoryIcon";
+import { CategoriaIcono, tonoCategoria } from "@/components/ui/CategoryIcon";
 import { imagenUrl } from "@/config/env";
 import { estaAbiertoAhora } from "@/lib/schedule";
 import {
-  blackAlpha,
   colors,
   fonts,
   fontSize,
@@ -83,50 +82,52 @@ export default function BusinessCard({
       colors={gradients.soft}
       style={[esTile ? styles.imagenTile : styles.imagenRow, styles.placeholder]}
     >
-      <CategoriaIcono slug={categoria.slug} size={esTile ? 30 : 24} />
+      <CategoriaIcono
+        slug={categoria.slug}
+        size={esTile ? 30 : 24}
+        color={tonoCategoria(categoria.slug).color}
+      />
     </LinearGradient>
   );
 
-  const insignias = (
-    <View style={styles.insignias}>
-      {negocio.destacado ? (
-        <View style={styles.badgeDestacado}>
-          <Sparkles size={9} color={colors.brand700} />
-          <Text style={[text.eyebrow, { color: colors.brand700 }]}>
-            Destacado
-          </Text>
-        </View>
-      ) : null}
+  const destacadoChip = negocio.destacado ? (
+    <View style={styles.badgeDestacado}>
+      <Sparkles size={10} color={colors.brand700} />
+      <Text style={[text.eyebrow, { color: colors.brand700 }]}>
+        Destacado
+      </Text>
+    </View>
+  ) : null;
 
+  const estadoBadge = (
+    <View
+      style={[
+        styles.estado,
+        { backgroundColor: abierto ? colors.successSoft : colors.dangerSoft },
+      ]}
+    >
       <View
         style={[
-          styles.estado,
-          { backgroundColor: abierto ? colors.successSoft : colors.dangerSoft },
+          styles.punto,
+          { backgroundColor: abierto ? colors.success : colors.danger },
+        ]}
+      />
+      <Text
+        style={[
+          text.eyebrow,
+          { color: abierto ? colors.successText : colors.dangerText },
         ]}
       >
-        <View
-          style={[
-            styles.punto,
-            { backgroundColor: abierto ? colors.success : colors.danger },
-          ]}
-        />
-        <Text
-          style={[
-            text.eyebrow,
-            { color: abierto ? colors.successText : colors.dangerText },
-          ]}
-        >
-          {abierto ? "Abierto" : "Cerrado"}
-        </Text>
-      </View>
+        {abierto ? "Abierto" : "Cerrado"}
+      </Text>
     </View>
   );
 
-  const valoracionBadge =
+  const estrellas =
     negocio.valoracionPromedio > 0 ? (
-      <View style={styles.valoracion}>
+      <>
         <Star
-          size={10}
+          size={11}
           color={colors.warning}
           fill={colors.warning}
           strokeWidth={1}
@@ -135,17 +136,19 @@ export default function BusinessCard({
         {negocio.totalResenas > 0 ? (
           <Text style={styles.valoracionTotal}>({negocio.totalResenas})</Text>
         ) : null}
-      </View>
+      </>
     ) : null;
 
   const direccion = negocio.direccion ? (
-    <View style={styles.direccion}>
-      <MapPin size={10} color={colors.brand500} />
+    <View style={[styles.direccion, styles.direccionFlex]}>
+      <MapPin size={11} color={colors.brand500} />
       <Text style={styles.direccionTexto} numberOfLines={1}>
         {negocio.direccion}
       </Text>
     </View>
-  ) : null;
+  ) : (
+    <View style={styles.direccionFlex} />
+  );
 
   if (esTile) {
     return (
@@ -160,18 +163,26 @@ export default function BusinessCard({
       >
         <View style={styles.tileMedia}>
           {imagen}
-          <View style={styles.tileSombra} />
-          {insignias}
           {corazon}
-          {valoracionBadge}
+          {estrellas ? (
+            <View style={styles.valoracion}>{estrellas}</View>
+          ) : null}
         </View>
 
         <View style={styles.tileCuerpo}>
-          <View style={styles.categoriaPill}>
-            <CategoriaIcono slug={categoria.slug} size={9} />
-            <Text style={[text.eyebrow, styles.categoriaTexto]}>
-              {categoria.nombre}
-            </Text>
+          <View style={styles.metaFila}>
+            <View style={styles.categoriaPill}>
+              <CategoriaIcono
+                slug={categoria.slug}
+                size={10}
+                color={tonoCategoria(categoria.slug).color}
+              />
+              <Text style={[text.eyebrow, styles.categoriaTexto]}>
+                {categoria.nombre}
+              </Text>
+            </View>
+
+            {destacadoChip}
           </View>
 
           <Text style={[text.card, styles.tileTitulo]} numberOfLines={2}>
@@ -179,12 +190,15 @@ export default function BusinessCard({
           </Text>
 
           {negocio.descripcionCorta ? (
-            <Text style={text.caption} numberOfLines={2}>
+            <Text style={[text.caption, styles.tileDescripcion]} numberOfLines={2}>
               {negocio.descripcionCorta}
             </Text>
           ) : null}
 
-          {direccion}
+          <View style={styles.tilePie}>
+            {direccion}
+            {estadoBadge}
+          </View>
         </View>
       </Pressable>
     );
@@ -208,12 +222,17 @@ export default function BusinessCard({
       <View style={styles.rowCuerpo}>
         <View style={styles.rowSuperior}>
           <View style={styles.categoriaPill}>
-            <CategoriaIcono slug={categoria.slug} size={9} />
+            <CategoriaIcono
+              slug={categoria.slug}
+              size={10}
+              color={tonoCategoria(categoria.slug).color}
+            />
             <Text style={[text.eyebrow, styles.categoriaTexto]}>
               {categoria.nombre}
             </Text>
           </View>
-          {valoracionBadge}
+
+          {destacadoChip}
         </View>
 
         <Text style={[text.h3, styles.rowTitulo]} numberOfLines={2}>
@@ -221,8 +240,11 @@ export default function BusinessCard({
         </Text>
 
         <View style={styles.rowPie}>
-          {insignias}
           {direccion}
+          {estrellas ? (
+            <View style={styles.valoracionInline}>{estrellas}</View>
+          ) : null}
+          {estadoBadge}
         </View>
       </View>
     </Pressable>
@@ -233,8 +255,8 @@ const styles = StyleSheet.create({
   pulsado: { opacity: 0.92, transform: [{ scale: 0.995 }] },
   row: {
     flexDirection: "row",
-    gap: 12,
-    padding: 10,
+    gap: 14,
+    padding: 12,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -242,80 +264,98 @@ const styles = StyleSheet.create({
   },
   rowMedia: { position: "relative" },
   imagenRow: {
-    width: 96,
-    height: 96,
+    width: 104,
+    height: 104,
     borderRadius: radius.md,
     backgroundColor: colors.line,
   },
-  rowCuerpo: { flex: 1, justifyContent: "space-between", paddingVertical: 2 },
+  rowCuerpo: { flex: 1, gap: 8, paddingVertical: 1 },
   rowSuperior: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
+    gap: 6,
+    flexWrap: "wrap",
   },
-  rowTitulo: { marginTop: 6 },
-  rowPie: { gap: 6, marginTop: 6 },
+  rowTitulo: { fontSize: 15 },
+  rowPie: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: "auto",
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
   categoriaPill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 5,
     backgroundColor: colors.brand50,
     borderWidth: 1,
     borderColor: colors.brand100,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: radius.pill,
     alignSelf: "flex-start",
-    maxWidth: "70%",
+    flexShrink: 1,
   },
   categoriaTexto: { color: colors.brand700, flexShrink: 1 },
   tile: {
-    width: 232,
+    width: 244,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
     overflow: "hidden",
   },
-  tileMedia: { position: "relative", height: 136, width: "100%" },
-  imagenTile: { height: 136, width: "100%", backgroundColor: colors.line },
+  tileMedia: { position: "relative", height: 148, width: "100%" },
+  imagenTile: { height: 148, width: "100%", backgroundColor: colors.line },
   placeholder: { alignItems: "center", justifyContent: "center" },
-  tileSombra: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 44,
-    backgroundColor: blackAlpha(0.18),
+  tileCuerpo: { padding: 14, gap: 9 },
+  metaFila: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
   },
-  tileCuerpo: { padding: 10, gap: 5 },
-  tileTitulo: { fontSize: 15.5 },
-  insignias: { flexDirection: "row", gap: 5, flexWrap: "wrap" },
+  tileTitulo: { fontSize: 16 },
+  tileDescripcion: { marginTop: -2 },
+  tilePie: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    marginTop: 1,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
   badgeDestacado: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 3,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: radius.pill,
-    backgroundColor: whiteAlpha(0.95),
+    backgroundColor: colors.brand50,
+    borderWidth: 1,
+    borderColor: colors.brand100,
   },
   estado: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: radius.pill,
   },
   punto: { height: 5, width: 5, borderRadius: radius.pill },
   corazon: {
     position: "absolute",
-    top: 8,
-    right: 8,
-    height: 27,
-    width: 27,
+    top: 10,
+    right: 10,
+    height: 30,
+    width: 30,
     borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
@@ -324,15 +364,24 @@ const styles = StyleSheet.create({
   corazonActivo: { backgroundColor: colors.brand600 },
   valoracion: {
     position: "absolute",
-    bottom: 8,
-    right: 8,
+    bottom: 10,
+    right: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.white,
+  },
+  valoracionInline: {
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: radius.pill,
-    backgroundColor: colors.white,
+    backgroundColor: colors.background,
   },
   valoracionTexto: {
     fontFamily: fonts.bold,
@@ -344,7 +393,8 @@ const styles = StyleSheet.create({
     fontSize: fontSize.label,
     color: colors.textSoft,
   },
-  direccion: { flexDirection: "row", alignItems: "center", gap: 4 },
+  direccion: { flexDirection: "row", alignItems: "center", gap: 5 },
+  direccionFlex: { flex: 1 },
   direccionTexto: {
     ...text.caption,
     flexShrink: 1,

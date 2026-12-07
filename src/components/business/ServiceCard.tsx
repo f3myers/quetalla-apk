@@ -71,12 +71,12 @@ export default function ServiceCard({
 
 const styles = StyleSheet.create({
   tarjeta: {
-    padding: 12,
+    padding: 14,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
-    gap: 4,
+    gap: 7,
   },
   pulsado: { opacity: 0.94 },
   cabecera: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -96,18 +96,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.line,
   },
   categoriaTexto: { color: colors.textMuted },
-  nombre: { marginTop: 6, minHeight: 34 },
+  nombre: { marginTop: 2, minHeight: 34 },
   negocio: {
     fontFamily: fonts.semibold,
     fontSize: 11.5,
     color: colors.brand700,
-    marginTop: 2,
   },
   pie: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginTop: 6,
+    marginTop: 4,
+    paddingTop: 9,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
     gap: 6,
   },
   moneda: { fontSize: fontSize.label, color: colors.textSoft },

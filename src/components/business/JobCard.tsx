@@ -76,12 +76,12 @@ export default function JobCard({
 const styles = StyleSheet.create({
   pulsado: { opacity: 0.94 },
   tarjeta: {
-    padding: 12,
+    padding: 14,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
-    gap: 8,
+    gap: 10,
   },
   cabecera: { flexDirection: "row", alignItems: "center", gap: 9 },
   icono: {
