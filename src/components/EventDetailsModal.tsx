@@ -121,7 +121,7 @@ export default function EventDetailsModal({
       onClose={onClose}
       header={
         <SheetHeader
-          icon={<CalendarDays size={17} color="#fff" strokeWidth={2.2} />}
+          icon={<CalendarDays size={17} color={colors.white} strokeWidth={2.2} />}
           eyebrow={evento.category}
           title={evento.title}
           onClose={onClose}
@@ -130,7 +130,7 @@ export default function EventDetailsModal({
       footer={
         <SheetButton
           label="Añadir a calendario"
-          icon={<CalendarPlus size={15} color="#fff" strokeWidth={2.2} />}
+          icon={<CalendarPlus size={15} color={colors.white} strokeWidth={2.2} />}
           onPress={() => Linking.openURL(urlCalendario(evento))}
         />
       }
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.danger,
   },
-  descuentoTexto: { fontFamily: fonts.bold, fontSize: 10, color: "#fff" },
+  descuentoTexto: { fontFamily: fonts.bold, fontSize: 10, color: colors.white },
   botonSecundario: {
     marginTop: 4,
     height: 38,

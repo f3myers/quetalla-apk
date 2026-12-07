@@ -10,7 +10,7 @@ import {
 } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, fonts, radius, shadows } from "@/theme";
+import { colors, fonts, radius, shadows, violetAlpha, whiteAlpha } from "@/theme";
 import { useCarrito } from "@/store/cart";
 
 const ICONOS: Record<string, LucideIcon> = {
@@ -89,7 +89,7 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           : "Carrito de compras"
       }
     >
-      <ShoppingCart size={21} color="#fff" strokeWidth={2.2} />
+      <ShoppingCart size={21} color={colors.white} strokeWidth={2.2} />
 
       {unidades > 0 ? (
         <View style={styles.contador}>
@@ -127,10 +127,10 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   barra: {
-    borderRadius: 26,
+    borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.8)",
-    backgroundColor: "rgba(255,255,255,0.96)",
+    borderColor: whiteAlpha(0.8),
+    backgroundColor: whiteAlpha(0.96),
     padding: 6,
     ...shadows.floating,
   },
@@ -141,8 +141,8 @@ const styles = StyleSheet.create({
     marginLeft: -46,
     height: 64,
     width: 92,
-    borderRadius: 32,
-    backgroundColor: "rgba(139,92,246,0.16)",
+    borderRadius: radius.pill,
+    backgroundColor: violetAlpha(0.16),
   },
   grid: {
     flexDirection: "row",
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     bottom: 3,
     left: 4,
     right: 4,
-    borderRadius: 18,
+    borderRadius: radius.lg,
     backgroundColor: colors.brand50,
     borderWidth: 1,
     borderColor: colors.brand100,
@@ -176,14 +176,14 @@ const styles = StyleSheet.create({
   fab: {
     height: 52,
     width: 52,
-    borderRadius: 26,
+    borderRadius: radius.pill,
     backgroundColor: colors.brand600,
     alignItems: "center",
     justifyContent: "center",
     alignSelf: "center",
     marginTop: -24,
     borderWidth: 3.5,
-    borderColor: "#fff",
+    borderColor: colors.white,
     ...shadows.floating,
   },
   contador: {
@@ -194,16 +194,16 @@ const styles = StyleSheet.create({
     height: 19,
     paddingHorizontal: 4,
     borderRadius: radius.pill,
-    backgroundColor: "#fb7185",
+    backgroundColor: colors.counter,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderColor: "#fff",
+    borderColor: colors.white,
   },
   contadorTexto: {
     fontFamily: fonts.bold,
     fontSize: 9,
     lineHeight: 11,
-    color: "#fff",
+    color: colors.white,
   },
 });

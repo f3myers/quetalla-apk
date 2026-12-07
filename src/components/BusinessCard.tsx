@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CategoriaIcono } from "@/components/CategoryIcon";
 import { imagenUrl } from "@/config/env";
 import { estaAbiertoAhora } from "@/lib/schedule";
-import { colors, fonts, radius, shadows, text } from "@/theme";
+import { blackAlpha, colors, fonts, gradients, radius, shadows, text, whiteAlpha } from "@/theme";
 import type { Negocio } from "@/types/business";
 import { categoriaPrincipalDe, portadaDe } from "@/types/business";
 import { useFavoritos } from "@/store/favorites";
@@ -54,8 +54,8 @@ export default function BusinessCard({
     >
       <Heart
         size={13}
-        color={favorito ? "#fff" : colors.textMuted}
-        fill={favorito ? "#fff" : "transparent"}
+        color={favorito ? colors.white : colors.textMuted}
+        fill={favorito ? colors.white : "transparent"}
         strokeWidth={2.2}
       />
     </Pressable>
@@ -70,7 +70,7 @@ export default function BusinessCard({
     />
   ) : (
     <LinearGradient
-      colors={[colors.brand50, colors.brand200]}
+      colors={gradients.soft}
       style={[esTile ? styles.imagenTile : styles.imagenRow, styles.placeholder]}
     >
       <CategoriaIcono slug={categoria.slug} size={esTile ? 30 : 24} />
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
   },
   rowMedia: { position: "relative" },
   imagenRow: {
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
     overflow: "hidden",
   },
   tileMedia: { position: "relative", height: 136, width: "100%" },
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: 44,
-    backgroundColor: "rgba(0,0,0,0.18)",
+    backgroundColor: blackAlpha(0.18),
   },
   tileCuerpo: { padding: 10, gap: 5 },
   tileTitulo: { fontSize: 15.5 },
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 3,
     borderRadius: radius.pill,
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: whiteAlpha(0.95),
   },
   estado: {
     flexDirection: "row",
@@ -301,17 +301,17 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: radius.pill,
   },
-  punto: { height: 5, width: 5, borderRadius: 3 },
+  punto: { height: 5, width: 5, borderRadius: radius.pill },
   corazon: {
     position: "absolute",
     top: 8,
     right: 8,
     height: 27,
     width: 27,
-    borderRadius: 14,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: whiteAlpha(0.95),
   },
   corazonActivo: { backgroundColor: colors.brand600 },
   valoracion: {
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: radius.pill,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
   },
   valoracionTexto: {
     fontFamily: fonts.bold,

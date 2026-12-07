@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   botonHeader: {
     height: 38,
     width: 38,
-    borderRadius: 19,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.dangerSoft,
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   vacioIcono: {
     height: 64,
     width: 64,
-    borderRadius: 32,
+    borderRadius: radius.pill,
     backgroundColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   botonPrimarioTexto: {
     fontFamily: fonts.bold,
     fontSize: 13,
-    color: "#fff",
+    color: colors.white,
   },
   lista: { gap: 10 },
   item: {
@@ -254,9 +254,9 @@ const styles = StyleSheet.create({
     gap: 11,
     padding: 11,
     borderRadius: radius.lg,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
   },
   imagen: {
     height: 62,
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   quitar: {
     height: 26,
     width: 26,
-    borderRadius: 13,
+    borderRadius: radius.pill,
     backgroundColor: colors.dangerSoft,
     alignItems: "center",
     justifyContent: "center",
@@ -289,8 +289,8 @@ const styles = StyleSheet.create({
   stepBoton: {
     height: 20,
     width: 20,
-    borderRadius: 10,
-    backgroundColor: "#fff",
+    borderRadius: radius.pill,
+    backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -302,10 +302,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   resumen: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
     padding: 14,
     gap: 8,
     marginTop: 4,
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.brand200,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },

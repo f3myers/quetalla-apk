@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { imagenUrl } from "@/config/env";
 import { formatearNumero, precioConDescuento } from "@/lib/money";
 import { esPedible, type EstadoProducto } from "@/types/product";
-import { colors, fonts, radius, shadows, text } from "@/theme";
+import { colors, fonts, gradients, radius, shadows, slateAlpha, text, whiteAlpha } from "@/theme";
 import { useCarrito } from "@/store/cart";
 import { useFavoritos } from "@/store/favorites";
 
@@ -94,7 +94,7 @@ export default function ProductCard({
           />
         ) : (
           <LinearGradient
-            colors={[colors.brand50, colors.brand200]}
+            colors={gradients.soft}
             style={[styles.imagen, styles.placeholder]}
           >
             <ShoppingBag size={22} color={colors.brand400} strokeWidth={1.6} />
@@ -142,8 +142,8 @@ export default function ProductCard({
         >
           <Heart
             size={12}
-            color={favorito ? "#fff" : colors.textMuted}
-            fill={favorito ? "#fff" : "transparent"}
+            color={favorito ? colors.white : colors.textMuted}
+            fill={favorito ? colors.white : "transparent"}
             strokeWidth={2.2}
           />
         </Pressable>
@@ -196,11 +196,11 @@ export default function ProductCard({
               accessibilityLabel={`Añadir ${producto.nombre} al carrito`}
             >
               {anadido ? (
-                <Check size={14} color="#fff" strokeWidth={3} />
+                <Check size={14} color={colors.white} strokeWidth={3} />
               ) : (
                 <Plus
                   size={14}
-                  color={agotado ? colors.textSoft : "#fff"}
+                  color={agotado ? colors.textSoft : colors.white}
                   strokeWidth={3}
                 />
               )}
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
     overflow: "hidden",
   },
   pulsado: { opacity: 0.94 },
@@ -247,24 +247,24 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: radius.pill,
   },
-  ofertaTexto: { color: "#fff" },
+  ofertaTexto: { color: colors.white },
   agotado: {
-    backgroundColor: "rgba(15,23,42,0.85)",
+    backgroundColor: slateAlpha(0.85),
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: radius.pill,
   },
-  agotadoTexto: { color: "#fff" },
+  agotadoTexto: { color: colors.white },
   corazon: {
     position: "absolute",
     top: 8,
     right: 8,
     height: 26,
     width: 26,
-    borderRadius: 13,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: whiteAlpha(0.95),
   },
   corazonActivo: { backgroundColor: colors.brand600 },
   cuerpo: { padding: 10, gap: 3 },
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   sumar: {
     height: 28,
     width: 28,
-    borderRadius: 14,
+    borderRadius: radius.pill,
     backgroundColor: colors.brand600,
     alignItems: "center",
     justifyContent: "center",
@@ -303,8 +303,8 @@ const styles = StyleSheet.create({
     minWidth: 15,
     height: 15,
     paddingHorizontal: 3,
-    borderRadius: 8,
-    backgroundColor: "#fff",
+    borderRadius: radius.pill,
+    backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.brand200,
     alignItems: "center",

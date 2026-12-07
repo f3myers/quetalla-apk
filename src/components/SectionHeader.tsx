@@ -54,10 +54,10 @@ const styles = StyleSheet.create({
   icono: {
     height: 32,
     width: 32,
-    borderRadius: 11,
+    borderRadius: radius.icon,
     backgroundColor: colors.brand100,
     borderWidth: 1,
-    borderColor: "rgba(221,214,254,0.65)",
+    borderColor: colors.brandHairline,
     alignItems: "center",
     justifyContent: "center",
   },

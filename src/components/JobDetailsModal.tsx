@@ -54,7 +54,7 @@ export default function JobDetailsModal({
       onClose={onClose}
       header={
         <SheetHeader
-          icon={<Briefcase size={17} color="#fff" strokeWidth={2.2} />}
+          icon={<Briefcase size={17} color={colors.white} strokeWidth={2.2} />}
           title={empleo.titulo}
           onClose={onClose}
           subtitle={
@@ -72,7 +72,7 @@ export default function JobDetailsModal({
           <SheetButton
             label="Contactar por WhatsApp"
             tone="success"
-            icon={<MessageCircle size={15} color="#fff" strokeWidth={2.4} />}
+            icon={<MessageCircle size={15} color={colors.white} strokeWidth={2.4} />}
             onPress={() =>
               Linking.openURL(
                 `https://wa.me/${whatsapp}?text=${encodeURIComponent(
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: "#d1fae5",
+    borderColor: colors.successBorder,
     backgroundColor: colors.successSoft,
   },
   beneficioTexto: {

@@ -3,7 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { CalendarDays, MapPin, PartyPopper } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { formatearNumero } from "@/lib/money";
-import { colors, fonts, radius, shadows, text } from "@/theme";
+import { colors, fonts, gradients, radius, shadows, slateAlpha, text, whiteAlpha } from "@/theme";
 import type { EventItem } from "@/data/events";
 
 const MESES = [
@@ -70,10 +70,10 @@ export default function EventCard({
           />
         ) : (
           <LinearGradient
-            colors={[colors.brand600, colors.brand900]}
+            colors={gradients.dark}
             style={[styles.imagen, styles.placeholder]}
           >
-            <PartyPopper size={22} color="rgba(255,255,255,0.85)" />
+            <PartyPopper size={22} color={whiteAlpha(0.85)} />
           </LinearGradient>
         )}
 
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
     overflow: "hidden",
   },
   pulsado: { opacity: 0.94 },
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 8,
     left: 8,
-    backgroundColor: "rgba(255,255,255,0.96)",
+    backgroundColor: whiteAlpha(0.96),
     borderRadius: radius.md,
     paddingHorizontal: 7,
     paddingVertical: 4,
@@ -158,13 +158,13 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 8,
     right: 8,
-    backgroundColor: "rgba(15,23,42,0.82)",
+    backgroundColor: slateAlpha(0.82),
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: radius.pill,
   },
   precioGratis: { backgroundColor: colors.successSoft },
-  textoBlanco: { color: "#fff" },
+  textoBlanco: { color: colors.white },
   textoVerde: { color: colors.successText },
   cuerpo: { padding: 10, gap: 4 },
   titulo: { minHeight: 34 },

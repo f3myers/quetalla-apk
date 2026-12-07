@@ -43,7 +43,7 @@ import { empleosMock } from "@/data/jobs";
 import { productosMock } from "@/data/products";
 import { serviciosMock } from "@/data/services";
 import { useRemote } from "@/hooks/useRemote";
-import { colors, fonts, radius, text } from "@/theme";
+import { colors, fonts, gradients, radius, text, whiteAlpha } from "@/theme";
 
 export default function Inicio() {
   const router = useRouter();
@@ -94,12 +94,12 @@ export default function Inicio() {
               negocios.recargar();
               categorias.recargar();
             }}
-            tintColor="#fff"
+            tintColor={colors.white}
           />
         }
       >
         <LinearGradient
-          colors={["#2a1560", "#3f238f", "#6d28d9"]}
+          colors={gradients.hero}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.hero, { paddingTop: insets.top + 14 }]}
@@ -125,15 +125,15 @@ export default function Inicio() {
               accessibilityRole="button"
               accessibilityLabel="Abrir menú"
             >
-              <Menu size={18} color="#fff" strokeWidth={2.2} />
+              <Menu size={18} color={colors.white} strokeWidth={2.2} />
             </Pressable>
           </View>
 
           <View style={styles.ubicacionFila}>
             <View style={styles.ubicacion}>
-              <MapPin size={13} color="rgba(255,255,255,0.8)" />
+              <MapPin size={13} color={whiteAlpha(0.8)} />
               <Text style={styles.ubicacionTexto}>La Habana</Text>
-              <ChevronDown size={13} color="rgba(255,255,255,0.6)" />
+              <ChevronDown size={13} color={whiteAlpha(0.6)} />
             </View>
           </View>
 
@@ -154,7 +154,7 @@ export default function Inicio() {
             <Search size={19} color={colors.textSoft} strokeWidth={2.2} />
             <Text style={styles.buscadorTexto}>Buscar en tu ciudad...</Text>
             <View style={styles.buscadorAccion}>
-              <SlidersHorizontal size={17} color="#fff" strokeWidth={2.4} />
+              <SlidersHorizontal size={17} color={colors.white} strokeWidth={2.4} />
             </View>
           </Pressable>
         </LinearGradient>
@@ -395,8 +395,8 @@ const styles = StyleSheet.create({
     right: -40,
     height: 180,
     width: 180,
-    borderRadius: 90,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    borderRadius: radius.pill,
+    backgroundColor: whiteAlpha(0.06),
   },
   burbujaB: {
     position: "absolute",
@@ -404,8 +404,8 @@ const styles = StyleSheet.create({
     left: -30,
     height: 200,
     width: 200,
-    borderRadius: 100,
-    backgroundColor: "rgba(196,181,253,0.10)",
+    borderRadius: radius.pill,
+    backgroundColor: colors.brandGlow,
   },
   marcaFila: {
     flexDirection: "row",
@@ -417,8 +417,8 @@ const styles = StyleSheet.create({
   logo: {
     height: 44,
     width: 44,
-    borderRadius: 14,
-    backgroundColor: "#fff",
+    borderRadius: radius.md,
+    backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -434,23 +434,23 @@ const styles = StyleSheet.create({
     fontSize: 21,
     lineHeight: 24,
     letterSpacing: -0.6,
-    color: "#fff",
+    color: colors.white,
   },
   lema: {
     fontFamily: fonts.semibold,
     fontSize: 8,
     letterSpacing: 1.9,
-    color: "rgba(255,255,255,0.55)",
+    color: whiteAlpha(0.55),
   },
   cristal: {
     height: 38,
     width: 38,
-    borderRadius: 19,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.12)",
+    backgroundColor: whiteAlpha(0.12),
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.16)",
+    borderColor: whiteAlpha(0.16),
   },
   ubicacionFila: { flexDirection: "row", marginTop: 28 },
   ubicacion: {
@@ -460,14 +460,14 @@ const styles = StyleSheet.create({
     height: 34,
     paddingHorizontal: 11,
     borderRadius: radius.pill,
-    backgroundColor: "rgba(255,255,255,0.12)",
+    backgroundColor: whiteAlpha(0.12),
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
+    borderColor: whiteAlpha(0.14),
   },
   ubicacionTexto: {
     fontFamily: fonts.semibold,
     fontSize: 12.5,
-    color: "#fff",
+    color: colors.white,
   },
   tituloHero: {
     marginTop: 15,
@@ -475,21 +475,21 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 33,
     letterSpacing: -0.9,
-    color: "#fff",
+    color: colors.white,
   },
   subtituloHero: {
     marginTop: 10,
     fontFamily: fonts.regular,
     fontSize: 13.5,
     lineHeight: 20,
-    color: "rgba(255,255,255,0.72)",
+    color: whiteAlpha(0.72),
     maxWidth: 300,
   },
   buscador: {
     marginTop: 20,
     height: 54,
-    borderRadius: 17,
-    backgroundColor: "#fff",
+    borderRadius: radius.field,
+    backgroundColor: colors.white,
     flexDirection: "row",
     alignItems: "center",
     gap: 11,
@@ -505,15 +505,15 @@ const styles = StyleSheet.create({
   buscadorAccion: {
     height: 42,
     width: 42,
-    borderRadius: 12,
+    borderRadius: radius.icon,
     backgroundColor: colors.brand600,
     alignItems: "center",
     justifyContent: "center",
   },
   panel: {
     marginTop: -28,
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
+    borderTopLeftRadius: radius.hero,
+    borderTopRightRadius: radius.hero,
     backgroundColor: colors.background,
     paddingTop: 24,
     paddingBottom: 12,
@@ -528,8 +528,8 @@ const styles = StyleSheet.create({
   categoriaIcono: {
     height: 56,
     width: 56,
-    borderRadius: 18,
-    backgroundColor: "#fff",
+    borderRadius: radius.lg,
+    backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.brand100,
     alignItems: "center",

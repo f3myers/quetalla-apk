@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, text } from "@/theme";
+import { colors, radius, text } from "@/theme";
 
 export default function ScreenHeader({
   titulo,
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   boton: {
     height: 38,
     width: 38,
-    borderRadius: 19,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.background,

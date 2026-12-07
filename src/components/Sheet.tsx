@@ -194,20 +194,20 @@ const styles = StyleSheet.create({
   velo: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(10,4,30,0.35)",
+    backgroundColor: colors.overlaySoft,
   },
   capa: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   hoja: {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
     paddingTop: 8,
   },
   asa: {
     alignSelf: "center",
     height: 4,
     width: 40,
-    borderRadius: 2,
+    borderRadius: radius.pill,
     backgroundColor: colors.border,
   },
   cabecera: {
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   cabeceraIcono: {
     height: 38,
     width: 38,
-    borderRadius: 12,
+    borderRadius: radius.icon,
     backgroundColor: colors.brand600,
     alignItems: "center",
     justifyContent: "center",
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   cerrar: {
     height: 30,
     width: 30,
-    borderRadius: 15,
+    borderRadius: radius.pill,
     backgroundColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   chipIcono: {
     height: 24,
     width: 24,
-    borderRadius: 8,
+    borderRadius: radius.xs,
     backgroundColor: colors.brand50,
     alignItems: "center",
     justifyContent: "center",
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   botonInactivo: { backgroundColor: colors.line },
-  botonTexto: { fontFamily: fonts.bold, fontSize: 13, color: "#fff" },
+  botonTexto: { fontFamily: fonts.bold, fontSize: 13, color: colors.white },
   botonTextoFantasma: { color: colors.text },
   botonTextoInactivo: { color: colors.textMuted },
 });

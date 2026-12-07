@@ -28,13 +28,66 @@ export const colors = {
   dangerText: "#be123c",
   warning: "#f59e0b",
   overlay: "rgba(10,4,30,0.55)",
+
+  /** Blanco puro para textos e iconos sobre fondo de marca. */
+  white: "#ffffff",
+  /** Borde de tarjeta (slate-100). */
+  hairline: "#f1f5f9",
+  /** Borde de los avisos de éxito. */
+  successBorder: "#d1fae5",
+  /** Borde translúcido de la insignia de sección. */
+  brandHairline: "rgba(221,214,254,0.65)",
+  /** Halo lavanda de la cabecera. */
+  brandGlow: "rgba(196,181,253,0.10)",
+  /** Veladura sobre la portada de una ficha. */
+  overlayVeil: "rgba(15,10,40,0.22)",
+  /** Veladura suave de las hojas modales. */
+  overlaySoft: "rgba(10,4,30,0.35)",
+  /** Badge del carrito. */
+  counter: "#fb7185",
 } as const;
 
+/**
+ * Alfa sobre los colores base, para no repetir `rgba(...)` sueltos.
+ * El valor se conserva exactamente igual que antes de tokenizar.
+ */
+export const whiteAlpha = (alfa: number) => `rgba(255,255,255,${alfa})`;
+export const inkAlpha = (alfa: number) => `rgba(20,12,45,${alfa})`;
+export const slateAlpha = (alfa: number) => `rgba(15,23,42,${alfa})`;
+export const violetAlpha = (alfa: number) => `rgba(139,92,246,${alfa})`;
+export const blackAlpha = (alfa: number) => `rgba(0,0,0,${alfa})`;
+
+/** Degradados de marca reutilizables. */
+export const gradients = {
+  /** Cabecera y paneles principales. */
+  hero: [colors.ink, colors.brand900, colors.brand700] as const,
+  /** Marcadores de imagen sin foto. */
+  soft: [colors.brand50, colors.brand200] as const,
+  /** Portadas oscuras sin foto. */
+  dark: [colors.brand600, colors.brand900] as const,
+  /** Ficha de negocio sin portada. */
+  cover: [colors.brand700, colors.ink] as const,
+};
+
 export const radius = {
+  /** Chips y cuadrados de 24 px. */
+  xs: 8,
   sm: 10,
+  /** Iconos de 32–38 px. */
+  icon: 12,
   md: 14,
+  /** Campos de búsqueda. */
+  field: 16,
   lg: 18,
   xl: 22,
+  /** Hojas modales. */
+  sheet: 24,
+  /** Paneles curvos de ficha y barra flotante. */
+  card: 26,
+  /** Panel de Explorar. */
+  panel: 28,
+  /** Panel de Inicio. */
+  hero: 30,
   pill: 999,
 } as const;
 

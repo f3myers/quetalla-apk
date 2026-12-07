@@ -29,7 +29,7 @@ import { empleosMock } from "@/data/jobs";
 import { productosMock } from "@/data/products";
 import { serviciosMock } from "@/data/services";
 import { useRemote } from "@/hooks/useRemote";
-import { colors, fonts, radius, shadows, text } from "@/theme";
+import { colors, fonts, gradients, radius, shadows, text, whiteAlpha } from "@/theme";
 
 type Tab = "producto" | "negocio" | "servicio" | "empleo" | "evento";
 type Orden = "az" | "destacados";
@@ -182,7 +182,7 @@ export default function Explorar() {
         keyboardShouldPersistTaps="handled"
       >
         <LinearGradient
-          colors={["#2a1560", "#3f238f", "#6d28d9"]}
+          colors={gradients.hero}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.hero, { paddingTop: insets.top + 14 }]}
@@ -423,16 +423,16 @@ const styles = StyleSheet.create({
     right: -50,
     height: 190,
     width: 190,
-    borderRadius: 95,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    borderRadius: radius.pill,
+    backgroundColor: whiteAlpha(0.06),
   },
   marcaFila: { flexDirection: "row", alignItems: "center" },
   marca: { flexDirection: "row", alignItems: "center", gap: 10 },
   logo: {
     height: 42,
     width: 42,
-    borderRadius: 13,
-    backgroundColor: "#fff",
+    borderRadius: radius.pill,
+    backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -448,13 +448,13 @@ const styles = StyleSheet.create({
     fontSize: 19,
     lineHeight: 22,
     letterSpacing: -0.5,
-    color: "#fff",
+    color: colors.white,
   },
   lema: {
     fontFamily: fonts.semibold,
     fontSize: 7.5,
     letterSpacing: 1.8,
-    color: "rgba(255,255,255,0.55)",
+    color: whiteAlpha(0.55),
   },
   tituloHero: {
     marginTop: 22,
@@ -462,21 +462,21 @@ const styles = StyleSheet.create({
     fontSize: 27,
     lineHeight: 31,
     letterSpacing: -0.8,
-    color: "#fff",
+    color: colors.white,
   },
   subtituloHero: {
     marginTop: 7,
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 19,
-    color: "rgba(255,255,255,0.72)",
+    color: whiteAlpha(0.72),
     maxWidth: 320,
   },
   buscador: {
     marginTop: 16,
     height: 50,
-    borderRadius: 16,
-    backgroundColor: "#fff",
+    borderRadius: radius.field,
+    backgroundColor: colors.white,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   limpiar: {
     height: 26,
     width: 26,
-    borderRadius: 13,
+    borderRadius: radius.pill,
     backgroundColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
@@ -506,25 +506,25 @@ const styles = StyleSheet.create({
     height: 34,
     paddingHorizontal: 11,
     borderRadius: radius.pill,
-    backgroundColor: "rgba(255,255,255,0.10)",
+    backgroundColor: whiteAlpha(0.10),
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
+    borderColor: whiteAlpha(0.14),
   },
-  tabActivo: { backgroundColor: "#fff", borderColor: "#fff" },
+  tabActivo: { backgroundColor: colors.white, borderColor: colors.white },
   tabTexto: {
     fontFamily: fonts.semibold,
     fontSize: 11.5,
-    color: "rgba(255,255,255,0.75)",
+    color: whiteAlpha(0.75),
   },
   tabTextoActivo: { fontFamily: fonts.bold, color: colors.ink },
   tabCuenta: {
     minWidth: 17,
     height: 15,
     paddingHorizontal: 3,
-    borderRadius: 8,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.92)",
+    backgroundColor: whiteAlpha(0.92),
   },
   tabCuentaActiva: { backgroundColor: colors.ink },
   tabCuentaTexto: {
@@ -532,11 +532,11 @@ const styles = StyleSheet.create({
     fontSize: 8.5,
     color: colors.ink,
   },
-  tabCuentaTextoActivo: { color: "#fff" },
+  tabCuentaTextoActivo: { color: colors.white },
   panel: {
     marginTop: -24,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: radius.panel,
+    borderTopRightRadius: radius.panel,
     backgroundColor: colors.background,
     paddingTop: 18,
     paddingHorizontal: 20,
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },

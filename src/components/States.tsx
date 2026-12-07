@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   iconoCirculo: {
     height: 56,
     width: 56,
-    borderRadius: 28,
+    borderRadius: radius.pill,
     backgroundColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   botonTexto: {
-    color: "#fff",
+    color: colors.white,
     fontSize: 13,
     fontWeight: "700",
     fontFamily: fonts.bold,

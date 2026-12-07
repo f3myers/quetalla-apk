@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, gradients, radius, whiteAlpha } from "@/theme";
 
 const INVITACION =
   "Descubre los negocios, productos y planes de tu ciudad en QuéTalla.";
@@ -30,7 +30,7 @@ export default function InviteBoard() {
   return (
     <View style={styles.seccion}>
       <LinearGradient
-        colors={["#2a1560", "#3f238f", "#6d28d9"]}
+        colors={gradients.hero}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.panel}
@@ -38,7 +38,7 @@ export default function InviteBoard() {
         <View style={styles.burbuja} />
 
         <View style={styles.insignia}>
-          <Users size={11} color="rgba(255,255,255,0.8)" strokeWidth={2.4} />
+          <Users size={11} color={whiteAlpha(0.8)} strokeWidth={2.4} />
           <Text style={styles.insigniaTexto}>Invita a tus amigos</Text>
         </View>
 
@@ -79,8 +79,8 @@ const styles = StyleSheet.create({
     right: -50,
     height: 170,
     width: 170,
-    borderRadius: 85,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    borderRadius: radius.pill,
+    backgroundColor: whiteAlpha(0.06),
   },
   insignia: {
     alignSelf: "flex-start",
@@ -90,14 +90,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: radius.pill,
-    backgroundColor: "rgba(255,255,255,0.10)",
+    backgroundColor: whiteAlpha(0.10),
   },
   insigniaTexto: {
     fontFamily: fonts.semibold,
     fontSize: 9.5,
     letterSpacing: 0.7,
     textTransform: "uppercase",
-    color: "rgba(255,255,255,0.72)",
+    color: whiteAlpha(0.72),
   },
   titulo: {
     marginTop: 3,
@@ -105,14 +105,14 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 24,
     letterSpacing: -0.5,
-    color: "#fff",
+    color: colors.white,
     maxWidth: 280,
   },
   texto: {
     fontFamily: fonts.regular,
     fontSize: 12.5,
     lineHeight: 18,
-    color: "rgba(255,255,255,0.62)",
+    color: whiteAlpha(0.62),
     maxWidth: 300,
   },
   boton: {
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     height: 40,
     paddingHorizontal: 16,
     borderRadius: radius.pill,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,

@@ -147,7 +147,7 @@ function Paso({ hecho, texto }: { hecho?: boolean; texto: string }) {
     <View style={styles.paso}>
       <View style={[styles.pasoMarca, hecho && styles.pasoMarcaHecho]}>
         {hecho ? (
-          <Check size={11} color="#fff" strokeWidth={3.4} />
+          <Check size={11} color={colors.white} strokeWidth={3.4} />
         ) : (
           <View style={styles.pasoPunto} />
         )}
@@ -170,15 +170,15 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: radius.lg,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
     alignItems: "center",
   },
   avatar: {
     height: 48,
     width: 48,
-    borderRadius: 24,
+    borderRadius: radius.pill,
     backgroundColor: colors.brand50,
     borderWidth: 1,
     borderColor: colors.brand100,
@@ -198,15 +198,15 @@ const styles = StyleSheet.create({
     gap: 11,
     padding: 13,
     borderRadius: radius.lg,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
   },
   pulsado: { opacity: 0.94 },
   accesoIcono: {
     height: 36,
     width: 36,
-    borderRadius: 12,
+    borderRadius: radius.icon,
     backgroundColor: colors.brand50,
     alignItems: "center",
     justifyContent: "center",
@@ -220,9 +220,9 @@ const styles = StyleSheet.create({
   carta: {
     padding: 16,
     borderRadius: radius.lg,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
     gap: 6,
   },
   cartaTexto: { lineHeight: 17 },
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   pasoMarca: {
     height: 18,
     width: 18,
-    borderRadius: 9,
+    borderRadius: radius.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
     alignItems: "center",
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   pasoPunto: {
     height: 5,
     width: 5,
-    borderRadius: 3,
+    borderRadius: radius.pill,
     backgroundColor: colors.border,
   },
   pasoTexto: { flex: 1, color: colors.text },

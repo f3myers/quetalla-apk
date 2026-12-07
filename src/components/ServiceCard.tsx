@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
     gap: 4,
   },
   pulsado: { opacity: 0.94 },
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   icono: {
     height: 28,
     width: 28,
-    borderRadius: 9,
+    borderRadius: radius.sm,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.brand50,

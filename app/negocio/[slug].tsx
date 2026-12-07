@@ -44,7 +44,7 @@ import { formatearDinero, formatearNumero, precioConDescuento } from "@/lib/mone
 import { diaSemanaDe, estaAbiertoAhora, formatearHora12 } from "@/lib/schedule";
 import { carritoDesdeProducto } from "@/lib/carrito";
 import { esPedible } from "@/types/product";
-import { colors, fonts, radius, shadows, text } from "@/theme";
+import { colors, fonts, gradients, inkAlpha, radius, shadows, text } from "@/theme";
 import { useCarrito } from "@/store/cart";
 import { useFavoritos } from "@/store/favorites";
 import {
@@ -249,10 +249,10 @@ function Cabecera({
         />
       ) : (
         <LinearGradient
-          colors={[colors.brand700, colors.ink]}
+          colors={gradients.cover}
           style={[styles.portada, styles.portadaVacia]}
         >
-          <CategoriaIcono slug={categoria.slug} size={44} color="#fff" />
+          <CategoriaIcono slug={categoria.slug} size={44} color={colors.white} />
         </LinearGradient>
       )}
 
@@ -260,7 +260,7 @@ function Cabecera({
 
       <View style={[styles.botonesCabecera, { top: inset + 10 }]}>
         <Pressable onPress={alVolver} style={styles.botonRedondo} hitSlop={8}>
-          <ArrowLeft size={19} color="#fff" strokeWidth={2.4} />
+          <ArrowLeft size={19} color={colors.white} strokeWidth={2.4} />
         </Pressable>
 
         <Pressable
@@ -282,8 +282,8 @@ function Cabecera({
         >
           <Heart
             size={18}
-            color="#fff"
-            fill={favorito ? "#fff" : "transparent"}
+            color={colors.white}
+            fill={favorito ? colors.white : "transparent"}
             strokeWidth={2.2}
           />
         </Pressable>
@@ -291,7 +291,7 @@ function Cabecera({
 
       <View style={styles.portadaPie}>
         <View style={styles.portadaCategoria}>
-          <CategoriaIcono slug={categoria.slug} size={10} color="#fff" />
+          <CategoriaIcono slug={categoria.slug} size={10} color={colors.white} />
           <Text style={styles.portadaCategoriaTexto}>{categoria.nombre}</Text>
         </View>
 
@@ -356,7 +356,7 @@ function Datos({ negocio, abierto }: { negocio: Negocio; abierto: boolean }) {
             style={[styles.accion, styles.accionPrincipal]}
             accessibilityRole="button"
           >
-            <MessageCircle size={15} color="#fff" />
+            <MessageCircle size={15} color={colors.white} />
             <Text style={styles.accionPrincipalTexto}>WhatsApp</Text>
           </Pressable>
         ) : null}
@@ -463,9 +463,9 @@ function FilaProducto({
         >
           <View style={styles.agregarIcono}>
             {anadido ? (
-              <Check size={16} color="#fff" strokeWidth={3} />
+              <Check size={16} color={colors.white} strokeWidth={3} />
             ) : (
-              <Plus size={16} color="#fff" strokeWidth={3} />
+              <Plus size={16} color={colors.white} strokeWidth={3} />
             )}
           </View>
 
@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(15,10,40,0.22)",
+    backgroundColor: colors.overlayVeil,
   },
   botonesCabecera: {
     position: "absolute",
@@ -705,10 +705,10 @@ const styles = StyleSheet.create({
   botonRedondo: {
     height: 40,
     width: 40,
-    borderRadius: 20,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(20,12,45,0.42)",
+    backgroundColor: inkAlpha(0.42),
   },
   botonFavorito: { backgroundColor: colors.brand600 },
   portadaPie: {
@@ -724,7 +724,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "rgba(20,12,45,0.55)",
+    backgroundColor: inkAlpha(0.55),
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: radius.pill,
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     letterSpacing: 0.5,
     textTransform: "uppercase",
-    color: "#fff",
+    color: colors.white,
   },
   portadaEstado: {
     paddingHorizontal: 9,
@@ -746,12 +746,12 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     letterSpacing: 0.5,
     textTransform: "uppercase",
-    color: "#fff",
+    color: colors.white,
   },
   panel: {
     marginTop: -22,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
     backgroundColor: colors.background,
     paddingTop: 20,
     paddingHorizontal: 18,
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     paddingHorizontal: 11,
     paddingVertical: 9,
     borderRadius: radius.md,
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.brand200,
   },
@@ -803,7 +803,7 @@ const styles = StyleSheet.create({
   accionPrincipalTexto: {
     fontFamily: fonts.bold,
     fontSize: 12.5,
-    color: "#fff",
+    color: colors.white,
   },
   accionTexto: {
     fontFamily: fonts.bold,
@@ -820,10 +820,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tarjeta: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: colors.hairline,
     overflow: "hidden",
   },
   filaProducto: {
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
   agregar: {
     height: 36,
     width: 36,
-    borderRadius: 18,
+    borderRadius: radius.lg,
     backgroundColor: colors.brand600,
     alignItems: "center",
     justifyContent: "center",
@@ -860,8 +860,8 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     paddingHorizontal: 3,
-    borderRadius: 8,
-    backgroundColor: "#fff",
+    borderRadius: radius.pill,
+    backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.brand200,
     alignItems: "center",
@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
   servicioIcono: {
     height: 32,
     width: 32,
-    borderRadius: 10,
+    borderRadius: radius.sm,
     backgroundColor: colors.brand50,
     alignItems: "center",
     justifyContent: "center",
@@ -913,7 +913,7 @@ const styles = StyleSheet.create({
   avatar: {
     height: 32,
     width: 32,
-    borderRadius: 16,
+    borderRadius: radius.pill,
     backgroundColor: colors.brand100,
     alignItems: "center",
     justifyContent: "center",
@@ -957,7 +957,7 @@ const styles = StyleSheet.create({
   horarioPunto: {
     height: 5,
     width: 5,
-    borderRadius: 3,
+    borderRadius: radius.pill,
     backgroundColor: colors.border,
   },
   horarioPuntoHoy: { backgroundColor: colors.brand500 },
@@ -985,13 +985,13 @@ const styles = StyleSheet.create({
   },
   chipVerde: {
     backgroundColor: colors.successSoft,
-    borderColor: "#d1fae5",
+    borderColor: colors.successBorder,
   },
   chipTextoVerde: { color: colors.successText },
   chipPunto: {
     height: 5,
     width: 5,
-    borderRadius: 3,
+    borderRadius: radius.pill,
     backgroundColor: colors.success,
   },
   chipAccion: {
@@ -1001,7 +1001,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: radius.pill,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.brand200,
   },

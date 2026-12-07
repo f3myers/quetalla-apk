@@ -58,7 +58,7 @@ export default function ProductoModal({
       onClose={onClose}
       header={
         <SheetHeader
-          icon={<ShoppingBag size={17} color="#fff" strokeWidth={2.2} />}
+          icon={<ShoppingBag size={17} color={colors.white} strokeWidth={2.2} />}
           eyebrow={producto.categoria}
           title={producto.nombre}
           onClose={onClose}
@@ -77,9 +77,9 @@ export default function ProductoModal({
             tone={anadido ? "success" : "primary"}
             icon={
               anadido ? (
-                <Check size={16} color="#fff" strokeWidth={3} />
+                <Check size={16} color={colors.white} strokeWidth={3} />
               ) : (
-                <Plus size={16} color="#fff" strokeWidth={3} />
+                <Plus size={16} color={colors.white} strokeWidth={3} />
               )
             }
             onPress={sumar}
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
   },
-  estadoOk: { backgroundColor: colors.successSoft, borderColor: "#d1fae5" },
+  estadoOk: { backgroundColor: colors.successSoft, borderColor: colors.successBorder },
   estadoGris: { backgroundColor: colors.line, borderColor: colors.border },
   precioFila: {
     flexDirection: "row",
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.brand600,
   },
-  ofertaTexto: { fontFamily: fonts.bold, fontSize: 10, color: "#fff" },
+  ofertaTexto: { fontFamily: fonts.bold, fontSize: 10, color: colors.white },
   aviso: {
     padding: 10,
     borderRadius: radius.md,
