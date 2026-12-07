@@ -92,7 +92,7 @@ export default function ProductCard({
         shadows.card,
         pressed && styles.pulsado,
       ]}
-      accessibilityRole="button"
+      accessibilityLabel={producto.nombre}
     >
       <View style={styles.media}>
         {imagen ? (

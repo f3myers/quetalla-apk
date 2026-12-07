@@ -105,7 +105,7 @@ export default function Favoritos() {
                 shadows.card,
                 pressed && styles.pulsado,
               ]}
-              accessibilityRole="button"
+              accessibilityLabel={favorito.nombre}
             >
               {favorito.imagen ? (
                 <Image

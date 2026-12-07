@@ -162,24 +162,15 @@ export async function getEmpleos(
   }));
 }
 
-/** GET /api/eventos · próximos eventos (adaptados a la tarjeta móvil). */
+/** GET /api/eventos · próximos eventos en formato de tarjeta móvil. */
 export async function getEventos(signal?: AbortSignal): Promise<EventItem[]> {
-  const { datos } = await apiGet<Lista<EventoApi>>("/api/eventos", undefined, {
+  const { datos } = await apiGet<Lista<EventItem>>("/api/eventos", undefined, {
     signal,
   });
 
   return datos.map((evento) => ({
-    id: evento.id,
-    title: evento.titulo,
-    description: evento.descripcion,
-    image: imagenUrl(evento.imagen) ?? undefined,
-    date: evento.fecha,
-    time: evento.hora ?? undefined,
-    location: evento.ubicacion,
-    price: evento.precio ?? undefined,
-    descuento: evento.descuento ?? undefined,
-    currency: evento.moneda,
-    destacado: evento.destacado,
+    ...evento,
+    image: imagenUrl(evento.image) ?? undefined,
   }));
 }
 
@@ -206,18 +197,3 @@ type EmpleoApi = {
   destacado: boolean;
 };
 
-type EventoApi = {
-  id: string;
-  negocioSlug: string;
-  negocio: string;
-  titulo: string;
-  descripcion: string;
-  fecha: string;
-  hora: string | null;
-  ubicacion: string;
-  precio: number | null;
-  descuento: number | null;
-  moneda: string;
-  imagen: string | null;
-  destacado: boolean;
-};

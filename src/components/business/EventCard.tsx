@@ -22,8 +22,8 @@ const MESES = [
 ];
 
 /** "2026-10-18" → { dia: "18", mes: "oct" } sin depender de Intl. */
-function partesFecha(fecha: string) {
-  const [anio, mes, dia] = fecha.split("-").map(Number);
+function partesFecha(fecha?: string) {
+  const [anio, mes, dia] = (fecha ?? "").split("-").map(Number);
 
   if (!Number.isFinite(mes) || !Number.isFinite(dia)) {
     return { dia: "--", mes: "---" };

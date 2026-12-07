@@ -27,6 +27,7 @@ import {
   View,
 } from "react-native";
 import Boton from "@/components/ui/Boton";
+import Aparecer from "@/components/ui/Aparecer";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { ErrorState } from "@/components/ui/States";
 import { useSesion } from "@/features/auth/SessionProvider";
@@ -754,51 +755,53 @@ function TarjetaSimple({
   acciones: AccionTarjeta[];
 }) {
   return (
-    <View style={styles.tarjeta}>
-      <View style={{ flex: 1 }}>
-        <Text style={[text.card, { fontSize: 13 }]} numberOfLines={1}>
-          {titulo}
-        </Text>
-        <Text style={text.caption} numberOfLines={2}>
-          {subtitulo}
-        </Text>
-        <View
-          style={[
-            styles.pill,
-            tono === "success" && styles.pillSuccess,
-            tono === "brand" && styles.pillBrand,
-          ]}
-        >
-          <Text
+    <Aparecer>
+      <View style={styles.tarjeta}>
+        <View style={{ flex: 1 }}>
+          <Text style={[text.card, { fontSize: 13 }]} numberOfLines={1}>
+            {titulo}
+          </Text>
+          <Text style={text.caption} numberOfLines={2}>
+            {subtitulo}
+          </Text>
+          <View
             style={[
-              styles.pillTexto,
-              tono === "success" && styles.pillTextoSuccess,
-              tono === "brand" && styles.pillTextoBrand,
+              styles.pill,
+              tono === "success" && styles.pillSuccess,
+              tono === "brand" && styles.pillBrand,
             ]}
           >
-            {etiqueta}
-          </Text>
+            <Text
+              style={[
+                styles.pillTexto,
+                tono === "success" && styles.pillTextoSuccess,
+                tono === "brand" && styles.pillTextoBrand,
+              ]}
+            >
+              {etiqueta}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.acciones}>
+          {acciones.map((accion) => (
+            <Pressable
+              key={accion.clave}
+              onPress={accion.onPress}
+              disabled={accion.cargando}
+              style={styles.accionBoton}
+              accessibilityRole="button"
+            >
+              {accion.cargando ? (
+                <ActivityIndicator size="small" color={colors.brand700} />
+              ) : (
+                accion.icono
+              )}
+            </Pressable>
+          ))}
         </View>
       </View>
-
-      <View style={styles.acciones}>
-        {acciones.map((accion) => (
-          <Pressable
-            key={accion.clave}
-            onPress={accion.onPress}
-            disabled={accion.cargando}
-            style={styles.accionBoton}
-            accessibilityRole="button"
-          >
-            {accion.cargando ? (
-              <ActivityIndicator size="small" color={colors.brand700} />
-            ) : (
-              accion.icono
-            )}
-          </Pressable>
-        ))}
-      </View>
-    </View>
+    </Aparecer>
   );
 }
 

@@ -156,7 +156,6 @@ export default function BusinessCard({
           shadows.card,
           pressed && styles.pulsado,
         ]}
-        accessibilityRole="button"
         accessibilityLabel={negocio.nombre}
       >
         <View style={styles.tileMedia}>
@@ -199,7 +198,6 @@ export default function BusinessCard({
         shadows.card,
         pressed && styles.pulsado,
       ]}
-      accessibilityRole="button"
       accessibilityLabel={negocio.nombre}
     >
       <View style={styles.rowMedia}>

@@ -1,0 +1,17 @@
+INSERT INTO provincia (idprovincia, nombreprovincia, slug) VALUES
+  (gen_random_uuid(), 'Pinar del Río',      'pinar-del-rio'),
+  (gen_random_uuid(), 'Artemisa',           'artemisa'),
+  (gen_random_uuid(), 'La Habana',          'la-habana'),
+  (gen_random_uuid(), 'Mayabeque',          'mayabeque'),
+  (gen_random_uuid(), 'Matanzas',           'matanzas'),
+  (gen_random_uuid(), 'Villa Clara',        'villa-clara'),
+  (gen_random_uuid(), 'Cienfuegos',         'cienfuegos'),
+  (gen_random_uuid(), 'Sancti Spíritus',    'sancti-spiritus'),
+  (gen_random_uuid(), 'Ciego de Ávila',     'ciego-de-avila'),
+  (gen_random_uuid(), 'Camagüey',           'camaguey'),
+  (gen_random_uuid(), 'Las Tunas',          'las-tunas'),
+  (gen_random_uuid(), 'Holguín',            'holguin'),
+  (gen_random_uuid(), 'Granma',             'granma'),
+  (gen_random_uuid(), 'Santiago de Cuba',   'santiago-de-cuba'),
+  (gen_random_uuid(), 'Guantánamo',         'guantanamo'),
+  (gen_random_uuid(), 'Isla de la Juventud','isla-de-la-juventud');

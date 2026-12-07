@@ -1,5 +1,11 @@
 import { useRouter } from "expo-router";
-import { BarChart3, Bike, Lightbulb, ShoppingBag, Store } from "lucide-react-native";
+import {
+  BarChart3,
+  Bike,
+  Lightbulb,
+  ShoppingBag,
+  Store,
+} from "lucide-react-native";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -8,8 +14,11 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
+import { BarChart, LineChart, PieChart } from "react-native-gifted-charts";
+import Aparecer from "@/components/ui/Aparecer";
 import Boton from "@/components/ui/Boton";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { ErrorState } from "@/components/ui/States";
@@ -38,6 +47,15 @@ const MESES = [
   "dic",
 ];
 
+const PALETA = [
+  colors.brand500,
+  colors.brand300,
+  colors.warning,
+  colors.success,
+  colors.danger,
+  colors.brand700,
+];
+
 function etiquetaMes(mes: string) {
   const [anio, numero] = mes.split("-");
   const indice = Number(numero) - 1;
@@ -48,6 +66,16 @@ function etiquetaDia(fecha: string) {
   const [, mes, dia] = fecha.split("-");
   const indice = Number(mes) - 1;
   return `${Number(dia)} ${MESES[indice] ?? mes}`;
+}
+
+function bonitoEstado(estado: string) {
+  const limpio = estado.replace(/_/g, " ");
+  return limpio.charAt(0).toUpperCase() + limpio.slice(1);
+}
+
+function useAnchoGrafico() {
+  const { width } = useWindowDimensions();
+  return Math.max(200, Math.min(width - 78, 520));
 }
 
 export default function StatsScreen() {
@@ -137,7 +165,9 @@ export default function StatsScreen() {
             />
           }
         >
-          <Cabecera activo={activo} />
+          <Aparecer>
+            <Cabecera activo={activo} />
+          </Aparecer>
 
           {activo === "comprador" && datos.comprador ? (
             <Comprador datos={datos.comprador} />
@@ -152,18 +182,20 @@ export default function StatsScreen() {
           ) : null}
 
           {datos[activo]?.consejos.length ? (
-            <View style={styles.tarjeta}>
-              <View style={styles.filaTitulo}>
-                <Lightbulb size={16} color={colors.brand700} />
-                <Text style={styles.tarjetaTitulo}>Consejos</Text>
-              </View>
-              {datos[activo]!.consejos.map((consejo) => (
-                <View key={consejo} style={styles.consejoFila}>
-                  <View style={styles.consejoPunto} />
-                  <Text style={[text.bodySmall, { flex: 1 }]}>{consejo}</Text>
+            <Aparecer delay={320}>
+              <View style={styles.tarjeta}>
+                <View style={styles.filaTitulo}>
+                  <Lightbulb size={16} color={colors.warning} />
+                  <Text style={styles.tarjetaTitulo}>Consejos</Text>
                 </View>
-              ))}
-            </View>
+                {datos[activo]!.consejos.map((consejo) => (
+                  <View key={consejo} style={styles.consejoFila}>
+                    <View style={styles.consejoPunto} />
+                    <Text style={[text.bodySmall, { flex: 1 }]}>{consejo}</Text>
+                  </View>
+                ))}
+              </View>
+            </Aparecer>
           ) : null}
         </ScrollView>
       )}
@@ -241,32 +273,162 @@ function Importes({ items }: { items: ImportePorMoneda[] }) {
   );
 }
 
-function Barras({
-  datos,
+function GraficoBarras({
   etiqueta,
+  datos,
 }: {
-  datos: { etiqueta: string; valor: number }[];
   etiqueta: string;
+  datos: { etiqueta: string; valor: number }[];
 }) {
+  const ancho = useAnchoGrafico();
   const maximo = Math.max(1, ...datos.map((d) => d.valor));
+  const comprimir = datos.length > 8;
 
   return (
-    <View style={{ gap: 8 }}>
-      <Text style={styles.barrasEtiqueta}>{etiqueta}</Text>
-      {datos.map((dato) => (
-        <View key={dato.etiqueta} style={styles.barraFila}>
-          <Text style={styles.barraNombre}>{dato.etiqueta}</Text>
-          <View style={styles.barraPista}>
-            <View
-              style={[
-                styles.barraRelleno,
-                { width: `${Math.max(4, (dato.valor / maximo) * 100)}%` },
-              ]}
-            />
-          </View>
-          <Text style={styles.barraValor}>{formatearNumero(dato.valor)}</Text>
+    <View style={styles.graficoCaja}>
+      <Text style={styles.graficoEtiqueta}>{etiqueta}</Text>
+      <BarChart
+        data={datos.map((dato, indice) => ({
+          value: dato.valor,
+          label:
+            comprimir && indice % 2 === 1 ? "" : dato.etiqueta,
+          frontColor: colors.brand500,
+        }))}
+        width={ancho}
+        height={150}
+        barWidth={Math.max(7, Math.min(20, ancho / (datos.length * 1.9)))}
+        spacing={Math.max(6, Math.min(26, ancho / (datos.length * 2.5)))}
+        initialSpacing={6}
+        endSpacing={4}
+        barBorderRadius={5}
+        maxValue={Math.ceil(maximo * 1.2)}
+        noOfSections={3}
+        yAxisThickness={0}
+        xAxisThickness={1}
+        xAxisColor={colors.line}
+        rulesColor={colors.line}
+        rulesType="dashed"
+        yAxisTextStyle={{ color: colors.textSoft, fontSize: 9 }}
+        xAxisLabelTextStyle={{ color: colors.textMuted, fontSize: 8.5 }}
+        disablePress
+        isAnimated
+        animationDuration={650}
+      />
+    </View>
+  );
+}
+
+function GraficoLinea({
+  etiqueta,
+  datos,
+}: {
+  etiqueta: string;
+  datos: { etiqueta: string; valor: number }[];
+}) {
+  const ancho = useAnchoGrafico();
+  const comprimir = datos.length > 7;
+
+  return (
+    <View style={styles.graficoCaja}>
+      <Text style={styles.graficoEtiqueta}>{etiqueta}</Text>
+      <LineChart
+        data={datos.map((dato, indice) => ({
+          value: dato.valor,
+          label: comprimir && indice % 3 !== 0 ? "" : dato.etiqueta,
+        }))}
+        width={ancho}
+        height={150}
+        areaChart
+        curved
+        color={colors.brand600}
+        thickness={2.5}
+        startFillColor={colors.brand400}
+        endFillColor={colors.brand100}
+        startOpacity={0.45}
+        endOpacity={0.05}
+        hideDataPoints={datos.length > 9}
+        dataPointsColor={colors.brand600}
+        dataPointsRadius={3}
+        yAxisThickness={0}
+        xAxisThickness={1}
+        xAxisColor={colors.line}
+        rulesColor={colors.line}
+        rulesType="dashed"
+        noOfSections={3}
+        yAxisTextStyle={{ color: colors.textSoft, fontSize: 9 }}
+        xAxisLabelTextStyle={{ color: colors.textMuted, fontSize: 8.5 }}
+        initialSpacing={10}
+        endSpacing={10}
+        spacing={Math.max(12, ancho / Math.max(datos.length, 1))}
+        disableScroll
+        isAnimated
+        animationDuration={650}
+      />
+    </View>
+  );
+}
+
+function GraficoDonut({
+  etiqueta,
+  datos,
+  centro = "total",
+}: {
+  etiqueta: string;
+  datos: { etiqueta: string; valor: number }[];
+  centro?: string;
+}) {
+  const visibles = datos.filter((dato) => dato.valor > 0);
+
+  if (!visibles.length) {
+    return (
+      <View style={styles.graficoCaja}>
+        <Text style={styles.graficoEtiqueta}>{etiqueta}</Text>
+        <Text style={text.bodySmall}>Sin datos todavía.</Text>
+      </View>
+    );
+  }
+
+  const total = visibles.reduce((suma, dato) => suma + dato.valor, 0);
+
+  return (
+    <View style={styles.graficoCaja}>
+      <Text style={styles.graficoEtiqueta}>{etiqueta}</Text>
+      <View style={styles.donutFila}>
+        <PieChart
+          data={visibles.map((dato, indice) => ({
+            value: dato.valor,
+            color: PALETA[indice % PALETA.length],
+          }))}
+          donut
+          radius={64}
+          innerRadius={41}
+          innerCircleColor={colors.surface}
+          centerLabelComponent={() => (
+            <View style={{ alignItems: "center" }}>
+              <Text style={styles.donutTotal}>{formatearNumero(total)}</Text>
+              <Text style={styles.donutSub}>{centro}</Text>
+            </View>
+          )}
+        />
+        <View style={styles.leyenda}>
+          {visibles.map((dato, indice) => (
+            <View key={dato.etiqueta} style={styles.leyendaFila}>
+              <View
+                style={[
+                  styles.leyendaPunto,
+                  { backgroundColor: PALETA[indice % PALETA.length] },
+                ]}
+              />
+              <Text style={[text.caption, { flex: 1 }]} numberOfLines={1}>
+                {dato.etiqueta}
+              </Text>
+              <Text style={styles.importeValor}>
+                {formatearNumero(dato.valor)}
+              </Text>
+            </View>
+          ))}
         </View>
-      ))}
+      </View>
     </View>
   );
 }
@@ -278,54 +440,77 @@ function Comprador({
 }) {
   return (
     <>
-      <View style={styles.tarjeta}>
-        <Cifras
-          items={[
-            { etiqueta: "pedidos", valor: formatearNumero(datos.resumen.pedidos) },
-            { etiqueta: "en curso", valor: formatearNumero(datos.resumen.enCurso) },
-            {
-              etiqueta: "entregados",
-              valor: formatearNumero(datos.resumen.entregados),
-            },
-            {
-              etiqueta: "favoritos",
-              valor: formatearNumero(datos.resumen.favoritos),
-            },
-          ]}
-        />
-      </View>
-
-      {datos.porMes.length ? (
+      <Aparecer delay={60}>
         <View style={styles.tarjeta}>
-          <Barras
-            etiqueta="Pedidos por mes"
-            datos={datos.porMes.map((m) => ({
-              etiqueta: etiquetaMes(m.mes),
-              valor: m.pedidos,
-            }))}
+          <Cifras
+            items={[
+              { etiqueta: "pedidos", valor: formatearNumero(datos.resumen.pedidos) },
+              { etiqueta: "en curso", valor: formatearNumero(datos.resumen.enCurso) },
+              {
+                etiqueta: "entregados",
+                valor: formatearNumero(datos.resumen.entregados),
+              },
+              {
+                etiqueta: "favoritos",
+                valor: formatearNumero(datos.resumen.favoritos),
+              },
+            ]}
           />
         </View>
+      </Aparecer>
+
+      {datos.porMes.length ? (
+        <Aparecer delay={120}>
+          <View style={styles.tarjeta}>
+            <GraficoBarras
+              etiqueta="Pedidos por mes"
+              datos={datos.porMes.map((m) => ({
+                etiqueta: etiquetaMes(m.mes),
+                valor: m.pedidos,
+              }))}
+            />
+          </View>
+        </Aparecer>
       ) : null}
 
-      <View style={styles.tarjeta}>
-        <Text style={styles.tarjetaTitulo}>Gasto consumado</Text>
-        <Importes items={datos.gastoPorMoneda} />
-      </View>
+      {datos.estados.length ? (
+        <Aparecer delay={180}>
+          <View style={styles.tarjeta}>
+            <GraficoDonut
+              etiqueta="Estado de tus pedidos"
+              centro="pedidos"
+              datos={datos.estados.map((e) => ({
+                etiqueta: bonitoEstado(e.estado),
+                valor: e.total,
+              }))}
+            />
+          </View>
+        </Aparecer>
+      ) : null}
+
+      <Aparecer delay={240}>
+        <View style={styles.tarjeta}>
+          <Text style={styles.tarjetaTitulo}>Gasto consumado</Text>
+          <Importes items={datos.gastoPorMoneda} />
+        </View>
+      </Aparecer>
 
       {datos.topNegocios.length ? (
-        <View style={styles.tarjeta}>
-          <Text style={styles.tarjetaTitulo}>Donde más compras</Text>
-          {datos.topNegocios.map((negocio) => (
-            <View key={negocio.slug} style={styles.importeFila}>
-              <Text style={[text.bodySmall, { flex: 1 }]} numberOfLines={1}>
-                {negocio.nombre}
-              </Text>
-              <Text style={styles.importeValor}>
-                {formatearNumero(negocio.pedidos)} pedidos
-              </Text>
-            </View>
-          ))}
-        </View>
+        <Aparecer delay={300}>
+          <View style={styles.tarjeta}>
+            <Text style={styles.tarjetaTitulo}>Donde más compras</Text>
+            {datos.topNegocios.map((negocio) => (
+              <View key={negocio.slug} style={styles.importeFila}>
+                <Text style={[text.bodySmall, { flex: 1 }]} numberOfLines={1}>
+                  {negocio.nombre}
+                </Text>
+                <Text style={styles.importeValor}>
+                  {formatearNumero(negocio.pedidos)} pedidos
+                </Text>
+              </View>
+            ))}
+          </View>
+        </Aparecer>
       ) : null}
     </>
   );
@@ -338,94 +523,101 @@ function Empresario({
 }) {
   return (
     <>
-      <View style={styles.tarjeta}>
-        <Cifras
-          items={[
-            { etiqueta: "pedidos", valor: formatearNumero(datos.totales.pedidos) },
-            { etiqueta: "unidades", valor: formatearNumero(datos.totales.unidades) },
-            { etiqueta: "clientes", valor: formatearNumero(datos.totales.clientes) },
-          ]}
-        />
-      </View>
-
-      <View style={styles.tarjeta}>
-        <Text style={styles.tarjetaTitulo}>Ingresos</Text>
-        <Importes items={datos.ingresosPorMoneda} />
-        {datos.proyeccion30d.length ? (
-          <>
-            <Text style={[styles.barrasEtiqueta, { marginTop: 8 }]}>
-              Proyección a 30 días
-            </Text>
-            <Importes items={datos.proyeccion30d} />
-          </>
-        ) : null}
-      </View>
-
-      {datos.porDia.length ? (
+      <Aparecer delay={60}>
         <View style={styles.tarjeta}>
-          <Barras
-            etiqueta="Pedidos últimos 14 días"
-            datos={datos.porDia.map((d) => ({
-              etiqueta: etiquetaDia(d.fecha),
-              valor: d.pedidos,
-            }))}
+          <Cifras
+            items={[
+              { etiqueta: "pedidos", valor: formatearNumero(datos.totales.pedidos) },
+              { etiqueta: "unidades", valor: formatearNumero(datos.totales.unidades) },
+              { etiqueta: "clientes", valor: formatearNumero(datos.totales.clientes) },
+            ]}
           />
         </View>
+      </Aparecer>
+
+      <Aparecer delay={120}>
+        <View style={styles.tarjeta}>
+          <Text style={styles.tarjetaTitulo}>Ingresos</Text>
+          <Importes items={datos.ingresosPorMoneda} />
+          {datos.proyeccion30d.length ? (
+            <>
+              <Text style={[styles.graficoEtiqueta, { marginTop: 8 }]}>
+                Proyección a 30 días
+              </Text>
+              <Importes items={datos.proyeccion30d} />
+            </>
+          ) : null}
+        </View>
+      </Aparecer>
+
+      {datos.porDia.length ? (
+        <Aparecer delay={180}>
+          <View style={styles.tarjeta}>
+            <GraficoLinea
+              etiqueta="Ritmo de ventas · últimos 14 días"
+              datos={datos.porDia.map((d) => ({
+                etiqueta: etiquetaDia(d.fecha),
+                valor: d.pedidos,
+              }))}
+            />
+          </View>
+        </Aparecer>
       ) : null}
 
-      <View style={styles.tarjeta}>
-        <Text style={styles.tarjetaTitulo}>Inventario</Text>
-        <Cifras
-          items={[
-            {
-              etiqueta: "disponibles",
-              valor: formatearNumero(datos.inventario.disponibles),
-            },
-            {
-              etiqueta: "agotados",
-              valor: formatearNumero(datos.inventario.agotados),
-            },
-            { etiqueta: "vitrina", valor: formatearNumero(datos.inventario.vitrina) },
-            {
-              etiqueta: "encargo",
-              valor: formatearNumero(datos.inventario.encargo),
-            },
-          ]}
-        />
-      </View>
+      <Aparecer delay={240}>
+        <View style={styles.tarjeta}>
+          <GraficoDonut
+            etiqueta="Inventario"
+            centro="productos"
+            datos={[
+              {
+                etiqueta: "Disponibles",
+                valor: datos.inventario.disponibles,
+              },
+              { etiqueta: "Agotados", valor: datos.inventario.agotados },
+              { etiqueta: "Vitrina", valor: datos.inventario.vitrina },
+              { etiqueta: "Encargo", valor: datos.inventario.encargo },
+            ]}
+          />
+        </View>
+      </Aparecer>
 
       {datos.topProductos.length ? (
-        <View style={styles.tarjeta}>
-          <Text style={styles.tarjetaTitulo}>Productos más vendidos</Text>
-          {datos.topProductos.map((producto) => (
-            <View key={producto.nombre} style={styles.importeFila}>
-              <Text style={[text.bodySmall, { flex: 1 }]} numberOfLines={1}>
-                {producto.nombre}
-              </Text>
-              <Text style={styles.importeValor}>
-                {formatearNumero(producto.unidades)} uds
-              </Text>
-            </View>
-          ))}
-        </View>
+        <Aparecer delay={300}>
+          <View style={styles.tarjeta}>
+            <Text style={styles.tarjetaTitulo}>Productos más vendidos</Text>
+            {datos.topProductos.map((producto) => (
+              <View key={producto.nombre} style={styles.importeFila}>
+                <Text style={[text.bodySmall, { flex: 1 }]} numberOfLines={1}>
+                  {producto.nombre}
+                </Text>
+                <Text style={styles.importeValor}>
+                  {formatearNumero(producto.unidades)} uds
+                </Text>
+              </View>
+            ))}
+          </View>
+        </Aparecer>
       ) : null}
 
       {datos.porNegocio.length ? (
-        <View style={styles.tarjeta}>
-          <Text style={styles.tarjetaTitulo}>Por negocio</Text>
-          {datos.porNegocio.map((negocio) => (
-            <View key={negocio.id} style={styles.negocioFila}>
-              <Text style={text.bodySmall} numberOfLines={1}>
-                {negocio.nombre}
-              </Text>
-              <Text style={text.caption}>
-                {formatearNumero(negocio.pedidos)} pedidos ·{" "}
-                {formatearNumero(negocio.unidades)} uds
-              </Text>
-              <Importes items={negocio.ingresos} />
-            </View>
-          ))}
-        </View>
+        <Aparecer delay={360}>
+          <View style={styles.tarjeta}>
+            <Text style={styles.tarjetaTitulo}>Por negocio</Text>
+            {datos.porNegocio.map((negocio) => (
+              <View key={negocio.id} style={styles.negocioFila}>
+                <Text style={text.bodySmall} numberOfLines={1}>
+                  {negocio.nombre}
+                </Text>
+                <Text style={text.caption}>
+                  {formatearNumero(negocio.pedidos)} pedidos ·{" "}
+                  {formatearNumero(negocio.unidades)} uds
+                </Text>
+                <Importes items={negocio.ingresos} />
+              </View>
+            ))}
+          </View>
+        </Aparecer>
       ) : null}
     </>
   );
@@ -438,52 +630,76 @@ function Mensajero({
 }) {
   return (
     <>
-      <View style={styles.tarjeta}>
-        <Cifras
-          items={[
-            {
-              etiqueta: "entregas",
-              valor: formatearNumero(datos.totales.entregas),
-            },
-            { etiqueta: "en curso", valor: formatearNumero(datos.totales.enCurso) },
-            {
-              etiqueta: "por cobrar",
-              valor: formatearNumero(datos.totales.cobrosPendientes),
-            },
-            {
-              etiqueta: "tiempo medio",
-              valor:
-                datos.tiempoMedioMin != null
-                  ? `${datos.tiempoMedioMin} min`
-                  : "—",
-            },
-          ]}
-        />
-      </View>
-
-      <View style={styles.tarjeta}>
-        <Text style={styles.tarjetaTitulo}>Ingresos</Text>
-        <Importes items={datos.ingresosPorMoneda} />
-        {datos.ingresos14dPorMoneda.length ? (
-          <>
-            <Text style={[styles.barrasEtiqueta, { marginTop: 8 }]}>
-              Últimos 14 días
-            </Text>
-            <Importes items={datos.ingresos14dPorMoneda} />
-          </>
-        ) : null}
-      </View>
-
-      {datos.porDia.length ? (
+      <Aparecer delay={60}>
         <View style={styles.tarjeta}>
-          <Barras
-            etiqueta="Entregas últimos 14 días"
-            datos={datos.porDia.map((d) => ({
-              etiqueta: etiquetaDia(d.fecha),
-              valor: d.entregas,
-            }))}
+          <Cifras
+            items={[
+              {
+                etiqueta: "entregas",
+                valor: formatearNumero(datos.totales.entregas),
+              },
+              {
+                etiqueta: "en curso",
+                valor: formatearNumero(datos.totales.enCurso),
+              },
+              {
+                etiqueta: "por cobrar",
+                valor: formatearNumero(datos.totales.cobrosPendientes),
+              },
+              {
+                etiqueta: "tiempo medio",
+                valor:
+                  datos.tiempoMedioMin != null
+                    ? `${datos.tiempoMedioMin} min`
+                    : "—",
+              },
+            ]}
           />
         </View>
+      </Aparecer>
+
+      <Aparecer delay={120}>
+        <View style={styles.tarjeta}>
+          <Text style={styles.tarjetaTitulo}>Ingresos</Text>
+          <Importes items={datos.ingresosPorMoneda} />
+          {datos.ingresos14dPorMoneda.length ? (
+            <>
+              <Text style={[styles.graficoEtiqueta, { marginTop: 8 }]}>
+                Últimos 14 días
+              </Text>
+              <Importes items={datos.ingresos14dPorMoneda} />
+            </>
+          ) : null}
+        </View>
+      </Aparecer>
+
+      {datos.porDia.length ? (
+        <Aparecer delay={180}>
+          <View style={styles.tarjeta}>
+            <GraficoLinea
+              etiqueta="Entregas · últimos 14 días"
+              datos={datos.porDia.map((d) => ({
+                etiqueta: etiquetaDia(d.fecha),
+                valor: d.entregas,
+              }))}
+            />
+          </View>
+        </Aparecer>
+      ) : null}
+
+      {datos.estados.length ? (
+        <Aparecer delay={240}>
+          <View style={styles.tarjeta}>
+            <GraficoDonut
+              etiqueta="Estado de los repartos"
+              centro="repartos"
+              datos={datos.estados.map((e) => ({
+                etiqueta: bonitoEstado(e.estado),
+                valor: e.total,
+              }))}
+            />
+          </View>
+        </Aparecer>
       ) : null}
     </>
   );
@@ -588,37 +804,23 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.ink,
   },
-  barrasEtiqueta: {
+  graficoCaja: { gap: 8 },
+  graficoEtiqueta: {
     fontFamily: fonts.semibold,
     fontSize: 11,
     color: colors.textMuted,
   },
-  barraFila: { flexDirection: "row", alignItems: "center", gap: 8 },
-  barraNombre: {
-    width: 52,
+  donutFila: { flexDirection: "row", alignItems: "center", gap: 12 },
+  donutTotal: { fontFamily: fonts.bold, fontSize: 17, color: colors.ink },
+  donutSub: {
     fontFamily: fonts.medium,
-    fontSize: 10,
+    fontSize: 9.5,
     color: colors.textMuted,
+    textTransform: "uppercase",
   },
-  barraPista: {
-    flex: 1,
-    height: 8,
-    borderRadius: radius.pill,
-    backgroundColor: colors.background,
-    overflow: "hidden",
-  },
-  barraRelleno: {
-    height: "100%",
-    borderRadius: radius.pill,
-    backgroundColor: colors.brand500,
-  },
-  barraValor: {
-    width: 26,
-    textAlign: "right",
-    fontFamily: fonts.semibold,
-    fontSize: 10.5,
-    color: colors.ink,
-  },
+  leyenda: { flex: 1, gap: 7 },
+  leyendaFila: { flexDirection: "row", alignItems: "center", gap: 7 },
+  leyendaPunto: { width: 9, height: 9, borderRadius: 3 },
   consejoFila: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
   consejoPunto: {
     width: 6,

@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
+import * as Haptics from "expo-haptics";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text } from "react-native";
 import { colors, fonts, radius } from "@/theme";
 
 type Props = {
@@ -21,9 +22,19 @@ export default function Boton({
   const apagado = desactivado || cargando;
   const esPrimario = variante === "primario";
 
+  function pulsar() {
+    if (Platform.OS !== "web") {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+        () => {},
+      );
+    }
+
+    onPress();
+  }
+
   return (
     <Pressable
-      onPress={onPress}
+      onPress={pulsar}
       disabled={apagado}
       accessibilityRole="button"
       style={({ pressed }) => [
