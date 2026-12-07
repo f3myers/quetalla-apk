@@ -1,0 +1,157 @@
+import { Platform, type TextStyle, type ViewStyle } from "react-native";
+
+/** Mismos tokens de marca que `src/styles/globals.css` de la web. */
+export const colors = {
+  brand50: "#f5f3ff",
+  brand100: "#ede9fe",
+  brand200: "#ddd6fe",
+  brand300: "#c4b5fd",
+  brand400: "#a78bfa",
+  brand500: "#8b5cf6",
+  brand600: "#7c3aed",
+  brand700: "#6d28d9",
+  brand800: "#5b21b6",
+  brand900: "#3f238f",
+  ink: "#2a1560",
+  background: "#f7f6fa",
+  surface: "#ffffff",
+  text: "#0f172a",
+  textMuted: "#64748b",
+  textSoft: "#94a3b8",
+  border: "#e2e8f0",
+  line: "#eef2f7",
+  success: "#10b981",
+  successSoft: "#ecfdf5",
+  successText: "#047857",
+  danger: "#e11d48",
+  dangerSoft: "#fff1f2",
+  dangerText: "#be123c",
+  warning: "#f59e0b",
+  overlay: "rgba(10,4,30,0.55)",
+} as const;
+
+export const radius = {
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 22,
+  pill: 999,
+} as const;
+
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 28,
+} as const;
+
+export const fonts = {
+  regular: "PlusJakartaSans_400Regular",
+  medium: "PlusJakartaSans_500Medium",
+  semibold: "PlusJakartaSans_600SemiBold",
+  bold: "PlusJakartaSans_700Bold",
+  extrabold: "PlusJakartaSans_800ExtraBold",
+} as const;
+
+export const shadows = {
+  card: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: "#0f172a",
+      shadowOpacity: 0.08,
+      shadowRadius: 20,
+      shadowOffset: { width: 0, height: 10 },
+    },
+    android: { elevation: 3 },
+    default: {},
+  }),
+  floating: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: "#0f172a",
+      shadowOpacity: 0.18,
+      shadowRadius: 24,
+      shadowOffset: { width: 0, height: 12 },
+    },
+    android: { elevation: 12 },
+    default: {},
+  }),
+} as const;
+
+/** Escala tipográfica equivalente a las clases `type-*` de la web. */
+export const text = {
+  display: {
+    fontFamily: fonts.extrabold,
+    fontSize: 31,
+    lineHeight: 35,
+    letterSpacing: -0.9,
+    color: colors.text,
+  } satisfies TextStyle,
+  h1: {
+    fontFamily: fonts.extrabold,
+    fontSize: 24,
+    lineHeight: 29,
+    letterSpacing: -0.5,
+    color: colors.text,
+  } satisfies TextStyle,
+  h2: {
+    fontFamily: fonts.extrabold,
+    fontSize: 18,
+    lineHeight: 23,
+    letterSpacing: -0.3,
+    color: colors.text,
+  } satisfies TextStyle,
+  h3: {
+    fontFamily: fonts.bold,
+    fontSize: 15.5,
+    lineHeight: 20,
+    letterSpacing: -0.2,
+    color: colors.text,
+  } satisfies TextStyle,
+  card: {
+    fontFamily: fonts.extrabold,
+    fontSize: 13.5,
+    lineHeight: 17,
+    letterSpacing: -0.2,
+    color: colors.text,
+  } satisfies TextStyle,
+  body: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 21,
+    color: colors.textMuted,
+  } satisfies TextStyle,
+  bodySmall: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.textMuted,
+  } satisfies TextStyle,
+  caption: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.textMuted,
+  } satisfies TextStyle,
+  eyebrow: {
+    fontFamily: fonts.bold,
+    fontSize: 9.5,
+    lineHeight: 12,
+    letterSpacing: 0.7,
+    textTransform: "uppercase",
+    color: colors.textMuted,
+  } satisfies TextStyle,
+  label: {
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    lineHeight: 14,
+    color: colors.text,
+  } satisfies TextStyle,
+  price: {
+    fontFamily: fonts.extrabold,
+    fontSize: 16,
+    lineHeight: 20,
+    letterSpacing: -0.3,
+    color: colors.text,
+  } satisfies TextStyle,
+} as const;
