@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { Clock, Sparkles, Wrench } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { formatearNumero, precioConDescuento } from "@/lib/money";
-import { colors, radius, shadows, text } from "@/theme";
+import { colors, fonts, radius, shadows, text } from "@/theme";
 import type { ServicioMock } from "@/data/services";
 
 export default function ServiceCard({
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   categoriaTexto: { color: colors.textMuted },
   nombre: { marginTop: 6, minHeight: 34 },
   negocio: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: fonts.semibold,
     fontSize: 11.5,
     color: colors.brand700,
     marginTop: 2,

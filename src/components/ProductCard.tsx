@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { imagenUrl } from "@/config/env";
 import { formatearNumero, precioConDescuento } from "@/lib/money";
 import { esPedible, type EstadoProducto } from "@/types/product";
-import { colors, radius, shadows, text } from "@/theme";
+import { colors, fonts, radius, shadows, text } from "@/theme";
 import { useCarrito } from "@/store/cart";
 import { useFavoritos } from "@/store/favorites";
 
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   precios: { flexShrink: 1 },
   moneda: { fontSize: 10, color: colors.textSoft },
   precioAntes: {
-    fontFamily: "PlusJakartaSans_500Medium",
+    fontFamily: fonts.medium,
     fontSize: 10,
     color: colors.textSoft,
     textDecorationLine: "line-through",
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   contadorTexto: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: fonts.bold,
     fontSize: 8.5,
     color: colors.brand700,
   },

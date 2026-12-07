@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
@@ -29,7 +30,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -58,7 +58,6 @@ export default function NegocioDetalle() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const [productoAbierto, setProductoAbierto] = useState<ProductoApi | null>(null);
 
   const detalle = useRemote(
@@ -454,6 +453,7 @@ function FilaProducto({
         <Pressable
           onPress={() => {
             agregar(carritoDesdeProducto(producto, negocio, precio));
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             setAnadido(true);
             setTimeout(() => setAnadido(false), 1400);
           }}

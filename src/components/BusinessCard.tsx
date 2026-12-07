@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CategoriaIcono } from "@/components/CategoryIcon";
 import { imagenUrl } from "@/config/env";
 import { estaAbiertoAhora } from "@/lib/schedule";
-import { colors, radius, shadows, text } from "@/theme";
+import { colors, fonts, radius, shadows, text } from "@/theme";
 import type { Negocio } from "@/types/business";
 import { categoriaPrincipalDe, portadaDe } from "@/types/business";
 import { useFavoritos } from "@/store/favorites";
@@ -327,12 +327,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   valoracionTexto: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: fonts.bold,
     fontSize: 10,
     color: colors.text,
   },
   valoracionTotal: {
-    fontFamily: "PlusJakartaSans_500Medium",
+    fontFamily: fonts.medium,
     fontSize: 9,
     color: colors.textSoft,
   },
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   direccionTexto: {
     ...text.caption,
     flexShrink: 1,
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: fonts.semibold,
     color: colors.textMuted,
   },
 });

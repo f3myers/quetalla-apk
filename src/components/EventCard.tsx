@@ -3,7 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { CalendarDays, MapPin, PartyPopper } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { formatearNumero } from "@/lib/money";
-import { colors, radius, shadows, text } from "@/theme";
+import { colors, fonts, radius, shadows, text } from "@/theme";
 import type { EventItem } from "@/data/events";
 
 const MESES = [
@@ -142,13 +142,13 @@ const styles = StyleSheet.create({
     minWidth: 34,
   },
   fechaDia: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: fonts.extrabold,
     fontSize: 14,
     lineHeight: 16,
     color: colors.ink,
   },
   fechaMes: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: fonts.bold,
     fontSize: 8,
     letterSpacing: 0.6,
     textTransform: "uppercase",

@@ -544,12 +544,4 @@ const styles = StyleSheet.create({
   },
   pulsado: { opacity: 0.75 },
   listaVertical: { gap: 10 },
-  iconoSeccion: {
-    height: 30,
-    width: 30,
-    borderRadius: 10,
-    backgroundColor: colors.brand100,
-    alignItems: "center",
-    justifyContent: "center",
-  },
 });

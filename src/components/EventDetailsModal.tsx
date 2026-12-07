@@ -6,23 +6,20 @@ import {
   MapPin,
   Tag,
   Ticket,
-  X,
 } from "lucide-react-native";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import {
-  Linking,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+  InfoChip,
+  Sheet,
+  SheetButton,
+  SheetHeader,
+  SheetSection,
+} from "@/components/Sheet";
 import { formatearNumero, precioConDescuento } from "@/lib/money";
 import { colors, fonts, radius, text } from "@/theme";
 import type { EventItem } from "@/data/events";
 
-const MESES_LARGOS = [
+const MESES = [
   "enero",
   "febrero",
   "marzo",
@@ -37,7 +34,7 @@ const MESES_LARGOS = [
   "diciembre",
 ];
 
-const DIAS_LARGOS = [
+const DIAS = [
   "domingo",
   "lunes",
   "martes",
@@ -57,10 +54,11 @@ function formatoLargo(iso: string) {
 
   if (Number.isNaN(fecha.getTime())) return iso;
 
-  const dia = DIAS_LARGOS[fecha.getDay()];
-  const mes = MESES_LARGOS[fecha.getMonth()];
+  const dia = DIAS[fecha.getDay()];
 
-  return `${dia.charAt(0).toUpperCase()}${dia.slice(1)}, ${fecha.getDate()} de ${mes} de ${fecha.getFullYear()}`;
+  return `${dia.charAt(0).toUpperCase()}${dia.slice(1)}, ${fecha.getDate()} de ${
+    MESES[fecha.getMonth()]
+  } de ${fecha.getFullYear()}`;
 }
 
 function formatoCorto(iso: string) {
@@ -69,7 +67,7 @@ function formatoCorto(iso: string) {
   if (Number.isNaN(fecha.getTime())) return iso;
 
   return `${String(fecha.getDate()).padStart(2, "0")} ${
-    MESES_LARGOS[fecha.getMonth()].slice(0, 3)
+    MESES[fecha.getMonth()].slice(0, 3)
   } ${fecha.getFullYear()}`;
 }
 
@@ -98,8 +96,6 @@ export default function EventDetailsModal({
   evento: EventItem | null;
   onClose: () => void;
 }) {
-  const insets = useSafeAreaInsets();
-
   if (!evento) return null;
 
   const descuento = Math.min(100, Math.max(0, evento.descuento ?? 0));
@@ -108,11 +104,11 @@ export default function EventDetailsModal({
       ? precioConDescuento(evento.price, descuento)
       : undefined;
   const gratis = precioFinal === 0;
+  const moneda = evento.currency ?? "CUP";
   const precioAntes: number | null =
     descuento > 0 && precioFinal !== undefined && !gratis
       ? (evento.price ?? null)
       : null;
-  const moneda = evento.currency ?? "CUP";
   const precioTexto =
     precioFinal === undefined
       ? null
@@ -121,316 +117,164 @@ export default function EventDetailsModal({
         : `${formatearNumero(precioFinal)} ${moneda}`;
 
   return (
-    <Modal
-      visible
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-      statusBarTranslucent
+    <Sheet
+      onClose={onClose}
+      header={
+        <SheetHeader
+          icon={<CalendarDays size={17} color="#fff" strokeWidth={2.2} />}
+          eyebrow={evento.category}
+          title={evento.title}
+          onClose={onClose}
+        />
+      }
+      footer={
+        <SheetButton
+          label="Añadir a calendario"
+          icon={<CalendarPlus size={15} color="#fff" strokeWidth={2.2} />}
+          onPress={() => Linking.openURL(urlCalendario(evento))}
+        />
+      }
     >
-      <View style={styles.velo}>
-        <Pressable style={styles.fondo} onPress={onClose} />
+      {evento.image ? (
+        <Image
+          source={{ uri: evento.image }}
+          style={styles.imagen}
+          contentFit="cover"
+        />
+      ) : null}
 
-        <View style={[styles.hoja, { paddingBottom: insets.bottom + 12 }]}>
-          <View style={styles.asa} />
+      <View style={styles.chips}>
+        <InfoChip
+          icon={<CalendarDays size={11} color={colors.brand600} />}
+          label="Fecha"
+          value={formatoCorto(evento.date)}
+        />
 
-          <View style={styles.cabecera}>
-            <View style={styles.cabeceraIcono}>
-              <CalendarDays size={17} color="#fff" strokeWidth={2.2} />
+        {evento.time ? (
+          <InfoChip
+            icon={<Clock size={11} color={colors.brand600} />}
+            label="Hora"
+            value={evento.time}
+          />
+        ) : null}
+
+        {evento.location ? (
+          <InfoChip
+            icon={<MapPin size={11} color={colors.brand600} />}
+            label="Lugar"
+            value={evento.location}
+          />
+        ) : null}
+
+        {precioTexto ? (
+          <InfoChip
+            icon={<Ticket size={11} color={colors.brand600} />}
+            label="Entrada"
+            value={precioTexto}
+          />
+        ) : null}
+      </View>
+
+      <SheetSection title="Descripción">
+        <Text style={text.body}>
+          {evento.description ||
+            "No se proporcionó una descripción detallada para este evento."}
+        </Text>
+      </SheetSection>
+
+      {evento.tags && evento.tags.length > 0 ? (
+        <SheetSection title="Etiquetas">
+          <View style={styles.chips}>
+            {evento.tags.map((etiqueta) => (
+              <View key={etiqueta} style={styles.etiqueta}>
+                <Tag size={9} color={colors.brand600} />
+                <Text style={styles.etiquetaTexto}>{etiqueta}</Text>
+              </View>
+            ))}
+          </View>
+        </SheetSection>
+      ) : null}
+
+      <SheetSection title="Fecha y hora">
+        <View style={styles.bloque}>
+          <Text style={text.h3}>{formatoLargo(evento.date)}</Text>
+
+          {evento.time ? (
+            <View style={styles.linea}>
+              <Clock size={11} color={colors.textSoft} />
+              <Text style={text.caption}>{evento.time}</Text>
             </View>
+          ) : null}
+        </View>
+      </SheetSection>
 
-            <View style={styles.cabeceraTexto}>
-              <Text style={[text.h2, { fontSize: 16 }]} numberOfLines={2}>
-                {evento.title}
-              </Text>
-
-              {evento.category ? (
-                <View style={styles.categoria}>
-                  <Text style={[text.eyebrow, { color: colors.brand700 }]}>
-                    {evento.category}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
+      {evento.location ? (
+        <SheetSection title="Ubicación">
+          <View style={styles.bloque}>
+            <Text style={text.h3}>{evento.location}</Text>
 
             <Pressable
-              onPress={onClose}
-              hitSlop={8}
-              style={styles.cerrar}
+              onPress={() =>
+                Linking.openURL(
+                  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    evento.location ?? "",
+                  )}`,
+                )
+              }
+              style={styles.botonSecundario}
               accessibilityRole="button"
-              accessibilityLabel="Cerrar"
             >
-              <X size={15} color={colors.textMuted} strokeWidth={2.4} />
+              <MapPin size={12} color={colors.brand700} />
+              <Text style={styles.botonSecundarioTexto}>Cómo llegar</Text>
             </Pressable>
           </View>
+        </SheetSection>
+      ) : null}
 
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.contenido}
-          >
-            {evento.image ? (
-              <Image
-                source={{ uri: evento.image }}
-                style={styles.imagen}
-                contentFit="cover"
-              />
-            ) : null}
-
-            <View style={styles.chips}>
-              <Chip
-                icono={<CalendarDays size={11} color={colors.brand600} />}
-                etiqueta="Fecha"
-                valor={formatoCorto(evento.date)}
-              />
-
-              {evento.time ? (
-                <Chip
-                  icono={<Clock size={11} color={colors.brand600} />}
-                  etiqueta="Hora"
-                  valor={evento.time}
-                />
+      {precioTexto ? (
+        <SheetSection title="Entrada">
+          <View style={styles.bloque}>
+            <View style={styles.precioFila}>
+              {precioAntes !== null ? (
+                <Text style={styles.precioAntes}>
+                  {formatearNumero(precioAntes)} {moneda}
+                </Text>
               ) : null}
 
-              {evento.location ? (
-                <Chip
-                  icono={<MapPin size={11} color={colors.brand600} />}
-                  etiqueta="Lugar"
-                  valor={evento.location}
-                />
-              ) : null}
+              <Text style={[text.price, gratis && styles.precioGratis]}>
+                {gratis ? "Entrada libre" : precioTexto}
+              </Text>
 
-              {precioTexto ? (
-                <Chip
-                  icono={<Ticket size={11} color={colors.brand600} />}
-                  etiqueta="Entrada"
-                  valor={precioTexto}
-                />
+              {precioAntes !== null ? (
+                <View style={styles.descuento}>
+                  <Text style={styles.descuentoTexto}>-{descuento}%</Text>
+                </View>
               ) : null}
             </View>
-
-            <Seccion titulo="Descripción">
-              <Text style={text.body}>
-                {evento.description ||
-                  "No se proporcionó una descripción detallada para este evento."}
-              </Text>
-            </Seccion>
-
-            {evento.tags && evento.tags.length > 0 ? (
-              <Seccion titulo="Etiquetas">
-                <View style={styles.etiquetas}>
-                  {evento.tags.map((etiqueta) => (
-                    <View key={etiqueta} style={styles.etiqueta}>
-                      <Tag size={9} color={colors.brand600} />
-                      <Text style={styles.etiquetaTexto}>{etiqueta}</Text>
-                    </View>
-                  ))}
-                </View>
-              </Seccion>
-            ) : null}
-
-            <Seccion titulo="Fecha y hora">
-              <View style={styles.bloque}>
-                <Text style={text.h3}>
-                  {formatoLargo(evento.date)}
-                </Text>
-
-                {evento.time ? (
-                  <View style={styles.linea}>
-                    <Clock size={11} color={colors.textSoft} />
-                    <Text style={text.caption}>{evento.time}</Text>
-                  </View>
-                ) : null}
-              </View>
-            </Seccion>
-
-            {evento.location ? (
-              <Seccion titulo="Ubicación">
-                <View style={styles.bloque}>
-                  <Text style={text.h3}>{evento.location}</Text>
-
-                  <Pressable
-                    onPress={() =>
-                      Linking.openURL(
-                        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          evento.location ?? "",
-                        )}`,
-                      )
-                    }
-                    style={styles.botonSecundario}
-                    accessibilityRole="button"
-                  >
-                    <MapPin size={12} color={colors.brand700} />
-                    <Text style={styles.botonSecundarioTexto}>Cómo llegar</Text>
-                  </Pressable>
-                </View>
-              </Seccion>
-            ) : null}
-
-            {precioTexto ? (
-              <Seccion titulo="Entrada">
-                <View style={styles.bloque}>
-                  <View style={styles.precioFila}>
-                    {precioAntes !== null ? (
-                      <Text style={styles.precioAntes}>
-                        {formatearNumero(precioAntes)} {moneda}
-                      </Text>
-                    ) : null}
-
-                    <Text style={[text.price, gratis && styles.precioGratis]}>
-                      {gratis ? "Entrada libre" : precioTexto}
-                    </Text>
-
-                    {precioAntes !== null ? (
-                      <View style={styles.descuento}>
-                        <Text style={styles.descuentoTexto}>-{descuento}%</Text>
-                      </View>
-                    ) : null}
-                  </View>
-                </View>
-              </Seccion>
-            ) : null}
-          </ScrollView>
-
-          <Pressable
-            onPress={() => Linking.openURL(urlCalendario(evento))}
-            style={styles.botonPrincipal}
-            accessibilityRole="button"
-          >
-            <CalendarPlus size={15} color="#fff" strokeWidth={2.2} />
-            <Text style={styles.botonPrincipalTexto}>Añadir a calendario</Text>
-          </Pressable>
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
-function Chip({
-  icono,
-  etiqueta,
-  valor,
-}: {
-  icono: React.ReactNode;
-  etiqueta: string;
-  valor: string;
-}) {
-  return (
-    <View style={styles.chip}>
-      <View style={styles.chipIcono}>{icono}</View>
-      <View style={styles.chipTexto}>
-        <Text style={[text.eyebrow, { color: colors.textSoft }]}>{etiqueta}</Text>
-        <Text style={styles.chipValor} numberOfLines={1}>
-          {valor}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function Seccion({
-  titulo,
-  children,
-}: {
-  titulo: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <View style={styles.seccion}>
-      <Text style={[text.eyebrow, styles.seccionTitulo]}>{titulo}</Text>
-      {children}
-    </View>
+          </View>
+        </SheetSection>
+      ) : null}
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  velo: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.55)" },
-  fondo: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  hoja: {
-    maxHeight: "88%",
-    backgroundColor: "#fff",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingTop: 8,
+  imagen: {
+    height: 168,
+    width: "100%",
+    borderRadius: radius.lg,
+    backgroundColor: colors.line,
   },
-  asa: {
-    alignSelf: "center",
-    height: 4,
-    width: 40,
-    borderRadius: 2,
-    backgroundColor: colors.border,
-  },
-  cabecera: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-  },
-  cabeceraIcono: {
-    height: 38,
-    width: 38,
-    borderRadius: 12,
-    backgroundColor: colors.brand600,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cabeceraTexto: { flex: 1, gap: 5 },
-  categoria: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-    backgroundColor: colors.brand50,
-  },
-  cerrar: {
-    height: 30,
-    width: 30,
-    borderRadius: 15,
-    backgroundColor: colors.background,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  contenido: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 18, gap: 16 },
-  imagen: { height: 168, width: "100%", borderRadius: radius.lg, backgroundColor: colors.line },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    flexGrow: 1,
-    flexBasis: "46%",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 9,
-    paddingVertical: 8,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: "#fff",
-  },
-  chipIcono: {
-    height: 24,
-    width: 24,
-    borderRadius: 8,
-    backgroundColor: colors.brand50,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chipTexto: { flex: 1, gap: 1 },
-  chipValor: { fontFamily: fonts.semibold, fontSize: 11.5, color: colors.text },
-  seccion: { gap: 7 },
-  seccionTitulo: { color: colors.textSoft },
   bloque: {
     gap: 6,
     padding: 12,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: "#fff",
+    backgroundColor: colors.surface,
   },
   linea: { flexDirection: "row", alignItems: "center", gap: 4 },
-  etiquetas: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   etiqueta: {
     flexDirection: "row",
     alignItems: "center",
@@ -442,8 +286,17 @@ const styles = StyleSheet.create({
     borderColor: colors.brand100,
     backgroundColor: colors.brand50,
   },
-  etiquetaTexto: { fontFamily: fonts.semibold, fontSize: 11, color: colors.brand700 },
-  precioFila: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: 8 },
+  etiquetaTexto: {
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    color: colors.brand700,
+  },
+  precioFila: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    flexWrap: "wrap",
+    gap: 8,
+  },
   precioAntes: {
     fontFamily: fonts.semibold,
     fontSize: 12,
@@ -470,17 +323,9 @@ const styles = StyleSheet.create({
     borderColor: colors.brand200,
     backgroundColor: colors.brand50,
   },
-  botonSecundarioTexto: { fontFamily: fonts.bold, fontSize: 12, color: colors.brand700 },
-  botonPrincipal: {
-    marginHorizontal: 16,
-    marginTop: 10,
-    height: 46,
-    borderRadius: radius.md,
-    backgroundColor: colors.brand600,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 7,
+  botonSecundarioTexto: {
+    fontFamily: fonts.bold,
+    fontSize: 12,
+    color: colors.brand700,
   },
-  botonPrincipalTexto: { fontFamily: fonts.bold, fontSize: 13, color: "#fff" },
 });

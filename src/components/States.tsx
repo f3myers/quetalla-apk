@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Search } from "lucide-react-native";
-import { colors, radius, text } from "@/theme";
+import { colors, fonts, radius, text } from "@/theme";
 
 export function EmptyState({
   titulo = "Sin resultados",
@@ -75,6 +75,6 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 13,
     fontWeight: "700",
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: fonts.bold,
   },
 });

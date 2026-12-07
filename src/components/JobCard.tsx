@@ -1,6 +1,6 @@
 import { Briefcase, MapPin, Sparkles } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, radius, shadows, text } from "@/theme";
+import { colors, fonts, radius, shadows, text } from "@/theme";
 import { etiquetaModalidad, etiquetaTipoEmpleo } from "@/types/job";
 import type { EmpleoMock } from "@/data/jobs";
 
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   },
   ubicacion: { flexDirection: "row", alignItems: "center", gap: 3, flexShrink: 1 },
   salario: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: fonts.bold,
     fontSize: 11.5,
     color: colors.successText,
   },
