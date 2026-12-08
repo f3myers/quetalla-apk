@@ -11,6 +11,8 @@ export type ServicioMock = {
   negocio: string;
   negocioSlug: string;
   destacado?: boolean;
+  /** Foto opcional; sin ella la tarjeta usa el icono de su categoría. */
+  imagen?: string | null;
 };
 
 /**

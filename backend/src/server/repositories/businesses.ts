@@ -22,6 +22,7 @@ type NegocioRow = {
   telegram: string | null;
   valoracionpromedio: number;
   totalresenas: number;
+  creadoen: Date;
   destacado: boolean;
   verificado: boolean;
   reparto_activo: boolean;
@@ -67,6 +68,7 @@ function mapRow(row: NegocioRow): Negocio {
     longitud: row.longitud ?? undefined,
     valoracionPromedio: row.valoracionpromedio,
     totalResenas: row.totalresenas,
+    creadoEn: row.creadoen.toISOString(),
     destacado: row.destacado,
     verificado: row.verificado,
     repartoActivo: row.reparto_activo,
@@ -87,6 +89,7 @@ const CAMPOS = sql`
   n.sitioweb, n.facebook, n.instagram, n.telegram,
   n.valoracionpromedio::float AS valoracionpromedio,
   n.totalresenas,
+  n.creadoen,
   n.destacado, n.verificado,
   m.mensajeriaactiva AS reparto_activo,
   n.latitud::float AS latitud,

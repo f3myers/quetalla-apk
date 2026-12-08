@@ -89,12 +89,16 @@ export type ProductoCatalogo = ProductoApi & {
   negocioSlug: string;
   ubicacion: string;
   destacado: boolean;
+  /** Fecha de alta, para ordenar por recientes. */
+  creadoEn?: string;
 };
 
 export type ServicioCatalogo = ServicioApi & {
   negocio: string;
   negocioSlug: string;
   ubicacion: string;
+  /** Fecha de publicación, para ordenar por recientes. */
+  creadoEn?: string;
 };
 
 /** GET /api/productos · escaparate de todos los negocios activos. */

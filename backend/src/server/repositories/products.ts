@@ -10,6 +10,8 @@ import type { EstadoProducto } from "@/shared/types/product";
 
 export type Producto = {
   id: string;
+  /** Fecha de alta; la usa Explorar para ordenar por recientes. */
+  creadoEn: string;
   nombre: string;
   descripcion: string;
   precio: number;
@@ -35,6 +37,7 @@ export type DatosProducto = {
 
 type FilaProducto = {
   idproducto: string;
+  creadoen: Date;
   nombreproducto: string;
   descripcionproducto: string;
   precio: number;
@@ -50,6 +53,7 @@ type FilaProducto = {
 const CAMPOS = sql`
   p.idproducto, p.nombreproducto, p.descripcionproducto,
   p.precio::float as precio, p.descuento, p.estado, p.imagenurl as imagen,
+  p.creadoen,
   c.idcategoriaproducto as categoria_id,
   c.nombrecategoriaproducto as categoria,
   m.idmoneda as moneda_id, m.codigo as moneda
@@ -65,6 +69,7 @@ const DESDE = sql`
 function mapear(fila: FilaProducto): Producto {
   return {
     id: fila.idproducto,
+    creadoEn: fila.creadoen.toISOString(),
     nombre: fila.nombreproducto,
     descripcion: fila.descripcionproducto,
     precio: fila.precio,

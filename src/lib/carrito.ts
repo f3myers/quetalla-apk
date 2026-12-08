@@ -8,7 +8,7 @@ import type { Negocio } from "@/types/business";
  */
 export function carritoDesdeProducto(
   producto: ProductoApi,
-  negocio: Negocio,
+  negocio: Pick<Negocio, "nombre" | "slug">,
   precioFinal: number,
 ): ProductoParaCarrito {
   return {

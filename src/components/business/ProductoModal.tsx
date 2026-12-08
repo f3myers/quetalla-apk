@@ -20,7 +20,8 @@ export default function ProductoModal({
   onClose,
 }: {
   producto: ProductoApi | null;
-  negocio: Negocio;
+  /** Basta con el nombre y el slug: también se abre desde Explorar. */
+  negocio: Pick<Negocio, "nombre" | "slug">;
   onClose: () => void;
 }) {
   const { agregar, cantidadDe } = useCarrito();

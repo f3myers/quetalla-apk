@@ -39,9 +39,15 @@ export type ProductoVista = {
 export default function ProductCard({
   producto,
   ancho,
+  onPress,
+  mostrarNegocio = true,
 }: {
   producto: ProductoVista;
   ancho?: number;
+  /** Sustituye la navegación por defecto (por ejemplo, abrir el modal). */
+  onPress?: () => void;
+  /** Dentro de la ficha del negocio el nombre sobra. */
+  mostrarNegocio?: boolean;
 }) {
   const router = useRouter();
   const { agregar, cantidadDe } = useCarrito();
@@ -85,7 +91,7 @@ export default function ProductCard({
 
   return (
     <Pressable
-      onPress={() => router.push(`/negocio/${producto.negocioSlug}`)}
+      onPress={onPress ?? (() => router.push(`/negocio/${producto.negocioSlug}`))}
       style={({ pressed }) => [
         styles.tarjeta,
         ancho ? { width: ancho } : null,
@@ -168,9 +174,11 @@ export default function ProductCard({
           {producto.nombre}
         </Text>
 
-        <Text style={text.caption} numberOfLines={1}>
-          {producto.negocio}
-        </Text>
+        {mostrarNegocio ? (
+          <Text style={text.caption} numberOfLines={1}>
+            {producto.negocio}
+          </Text>
+        ) : null}
 
         <View style={styles.filaPrecio}>
           <View style={styles.precios}>

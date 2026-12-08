@@ -1,5 +1,3 @@
-import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import {
   Bell,
@@ -9,73 +7,24 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react-native";
-import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import HeroFondo from "@/components/ui/HeroFondo";
 import { useSesion } from "@/features/auth/SessionProvider";
 import { colors, fonts, fontSize, radius, whiteAlpha } from "@/theme";
-
-const fondo = require("../../../assets/images/fondo.jpg");
-const proporcionFondo = 7000 / 3938;
 
 export default function HomeHero({ onAbrirMenu }: { onAbrirMenu: () => void }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { usuario } = useSesion();
-  const [anchoFoto, setAnchoFoto] = useState(0);
   const ubicacion = usuario?.municipio
     ? `${usuario.municipio.nombre}, ${usuario.municipio.provincia.nombre}`
     : "Elige tu municipio";
 
   return (
     <View style={styles.hero}>
-      <View
-        style={styles.fondo}
-        pointerEvents="none"
-        onLayout={({ nativeEvent: { layout } }) =>
-          setAnchoFoto(Math.min(layout.width, layout.height * proporcionFondo))
-        }
-      >
-        <View style={[styles.foto, { width: anchoFoto }]}>
-          <Image source={fondo} contentFit="contain" style={StyleSheet.absoluteFill} />
-          <LinearGradient
-            colors={[
-              colors.ink,
-              "rgba(42,21,96,0)",
-              "rgba(42,21,96,0)",
-              colors.ink,
-            ]}
-            locations={[0, 0.16, 0.84, 1]}
-            style={StyleSheet.absoluteFill}
-          />
-          <LinearGradient
-            colors={[
-              colors.ink,
-              "rgba(42,21,96,0)",
-              "rgba(42,21,96,0)",
-              colors.ink,
-            ]}
-            locations={[0, 0.06, 0.94, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={StyleSheet.absoluteFill}
-          />
-        </View>
-      </View>
-
-      <LinearGradient
-        colors={[
-          "rgba(42,21,96,0.96)",
-          "rgba(63,35,143,0.82)",
-          "rgba(63,35,143,0.42)",
-          "rgba(63,35,143,0.12)",
-        ]}
-        locations={[0, 0.35, 0.7, 1]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
+      {/* Foto + tinte + velo: mismo componente que el resto, aquí fondo.jpg. */}
+      <HeroFondo foto="fondo" />
 
       <View style={[styles.contenido, { paddingTop: insets.top + 16 }]}>
         <View style={styles.marcaFila}>
@@ -152,16 +101,6 @@ export default function HomeHero({ onAbrirMenu }: { onAbrirMenu: () => void }) {
 
 const styles = StyleSheet.create({
   hero: { backgroundColor: colors.ink, overflow: "hidden" },
-  fondo: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  foto: { aspectRatio: proporcionFondo },
   contenido: { paddingHorizontal: 20, paddingBottom: 54 },
   marcaFila: {
     flexDirection: "row",

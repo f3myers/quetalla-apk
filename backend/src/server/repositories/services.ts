@@ -62,13 +62,14 @@ type FilaServicio = {
   categoria_id: string;
   categoria: string;
   grupo: string | null;
+  creadoen: Date;
 };
 
 const CAMPOS = sql`
   s.idservicio, s.negocioidnegocio, s.nombre, s.descripcion,
   s.precio::float as precio,
   m.idmoneda as moneda_id, m.codigo as moneda,
-  s.duracionminutos, s.descuento, s.destacado, s.disponible,
+  s.duracionminutos, s.descuento, s.destacado, s.disponible, s.creadoen,
   c.idcategoriaservicio as categoria_id,
   c.nombrecategoriaservicio as categoria,
   c.grupo
@@ -164,6 +165,8 @@ export type ServicioCatalogo = ServicioPublico & {
   negocio: string;
   negocioSlug: string;
   ubicacion: string;
+  /** Fecha de publicación: permite ordenar de más reciente a más antiguo. */
+  creadoEn: string;
 };
 
 type FilaServicioCatalogo = FilaServicio & {
@@ -212,6 +215,7 @@ export async function listarCatalogoServicios(
     negocio: fila.negocio,
     negocioSlug: fila.negocio_slug,
     ubicacion: fila.ubicacion,
+    creadoEn: fila.creadoen.toISOString(),
   }));
 }
 

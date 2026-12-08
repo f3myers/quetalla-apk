@@ -45,6 +45,8 @@ export type Negocio = {
   slug: string;
   nombre: string;
   tipo: TipoNegocio;
+  /** Fecha de alta del negocio (la usa Explorar para ordenar). */
+  creadoEn?: string;
   descripcionCorta: string;
   descripcion: string;
   direccion: string;

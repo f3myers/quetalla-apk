@@ -41,10 +41,14 @@ export const colors = {
   brandGlow: "rgba(196,181,253,0.10)",
   /** Veladura sobre la portada de una ficha. */
   overlayVeil: "rgba(15,10,40,0.22)",
+  /** Tinte morado sobre la foto del hero del inicio. */
+  heroTinte: "rgba(42,21,96,0.35)",
   /** Veladura suave de las hojas modales. */
   overlaySoft: "rgba(10,4,30,0.35)",
   /** Badge del carrito. */
   counter: "#fb7185",
+  /** Marca de negocio verificado. */
+  verified: "#3b82f6",
 } as const;
 
 /**
@@ -67,6 +71,19 @@ export const gradients = {
   dark: [colors.brand600, colors.brand900] as const,
   /** Ficha de negocio sin portada. */
   cover: [colors.brand700, colors.ink] as const,
+  /** Velo del hero del inicio: denso a la izquierda, deja ver la foto a la derecha. */
+  heroVeladura: [
+    colors.ink,
+    "rgba(42,21,96,0.92)",
+    "rgba(63,35,143,0.6)",
+    "rgba(109,40,217,0.35)",
+  ] as const,
+  /** Sombra vertical suave sobre la foto del hero. */
+  heroSombra: [
+    "rgba(42,21,96,0.55)",
+    "rgba(42,21,96,0)",
+    "rgba(42,21,96,0.3)",
+  ] as const,
 };
 
 export const radius = {

@@ -1,12 +1,5 @@
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import {
-  Info,
-  Minus,
-  Plus,
-  ShoppingCart,
-  Trash2,
-} from "lucide-react-native";
+import { ShoppingCart, Trash2 } from "lucide-react-native";
 import { StatusBar } from "expo-status-bar";
 import {
   Alert,
@@ -17,12 +10,14 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import ScreenHeader from "@/components/ui/ScreenHeader";
-import { imagenUrl } from "@/config/env";
-import { formatearDinero, formatearNumero } from "@/lib/money";
-import { colors, fonts, radius, shadows, text } from "@/theme";
-import { useCarrito } from "@/features/cart/CartProvider";
+import { formatearDinero } from "@/lib/money";
+import { colors, fonts, radius, text, whiteAlpha } from "@/theme";
+import HeroCabecera from "@/components/ui/HeroCabecera";
+import CartItemRow from "./CartItemRow";
+import CartSummary from "./CartSummary";
+import { useCarrito } from "./CartProvider";
 
+/** Carrito: cabecera con foto (fondo2), líneas, resumen y acciones. */
 export default function Carrito() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -42,13 +37,15 @@ export default function Carrito() {
 
   return (
     <View style={styles.pantalla}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
 
-      <ScreenHeader
+      <HeroCabecera
+        foto="fondo2"
+        volver
         titulo="Tu carrito"
         subtitulo={
           unidades > 0
-            ? `${unidades} ${unidades === 1 ? "artículo" : "artículos"}`
+            ? `${unidades} ${unidades === 1 ? "artículo" : "artículos"} · ${formatearDinero(total, moneda)}`
             : "Vacío"
         }
         accion={
@@ -56,168 +53,81 @@ export default function Carrito() {
             <Pressable
               onPress={confirmarVaciar}
               hitSlop={8}
-              style={styles.botonHeader}
+              style={({ pressed }) => [styles.botonHeader, pressed && styles.pulsado]}
               accessibilityRole="button"
               accessibilityLabel="Vaciar carrito"
             >
-              <Trash2 size={17} color={colors.danger} strokeWidth={2.2} />
+              <Trash2 size={17} color={colors.white} strokeWidth={2.2} />
             </Pressable>
           ) : undefined
         }
       />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.contenido,
-          { paddingBottom: insets.bottom + 28 },
-        ]}
-      >
-        {items.length === 0 ? (
-          <View style={styles.vacio}>
-            <View style={styles.vacioIcono}>
-              <ShoppingCart size={26} color={colors.textSoft} strokeWidth={1.6} />
-            </View>
-
-            <Text style={[text.h2, styles.vacioTitulo]}>Tu carrito está vacío</Text>
-            <Text style={[text.caption, styles.vacioTexto]}>
-              Añade productos desde el inicio o desde la ficha de un negocio.
-            </Text>
-
-            <Pressable
-              onPress={() => router.replace("/explorar")}
-              style={styles.botonPrimario}
-              accessibilityRole="button"
-            >
-              <Text style={styles.botonPrimarioTexto}>Explorar productos</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <>
-            <View style={styles.lista}>
-              {items.map((item) => {
-                const imagen = imagenUrl(item.imagen);
-
-                return (
-                  <View key={item.slug} style={[styles.item, shadows.card]}>
-                    {imagen ? (
-                      <Image
-                        source={{ uri: imagen }}
-                        style={styles.imagen}
-                        contentFit="cover"
-                      />
-                    ) : (
-                      <View style={[styles.imagen, styles.imagenVacia]}>
-                        <ShoppingCart size={18} color={colors.brand400} />
-                      </View>
-                    )}
-
-                    <View style={styles.itemCuerpo}>
-                      <Text style={[text.card, { fontSize: 14 }]} numberOfLines={2}>
-                        {item.nombre}
-                      </Text>
-                      <Text style={text.caption} numberOfLines={1}>
-                        {item.negocio}
-                      </Text>
-
-                      <Text style={[text.price, { fontSize: 14.5 }]}>
-                        {formatearDinero(item.precio * item.cantidad, item.moneda)}
-                      </Text>
-                    </View>
-
-                    <View style={styles.controles}>
-                      <Pressable
-                        onPress={() => quitar(item.slug)}
-                        hitSlop={6}
-                        style={styles.quitar}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Quitar ${item.nombre}`}
-                      >
-                        <Trash2 size={13} color={colors.danger} strokeWidth={2.2} />
-                      </Pressable>
-
-                      <View style={styles.stepper}>
-                        <Pressable
-                          onPress={() =>
-                            cambiarCantidad(item.slug, item.cantidad - 1)
-                          }
-                          style={styles.stepBoton}
-                          hitSlop={4}
-                          accessibilityRole="button"
-                          accessibilityLabel="Quitar una unidad"
-                        >
-                          <Minus size={12} color={colors.brand700} strokeWidth={3} />
-                        </Pressable>
-
-                        <Text style={styles.cantidad}>{item.cantidad}</Text>
-
-                        <Pressable
-                          onPress={() =>
-                            cambiarCantidad(item.slug, item.cantidad + 1)
-                          }
-                          style={styles.stepBoton}
-                          hitSlop={4}
-                          accessibilityRole="button"
-                          accessibilityLabel="Añadir una unidad"
-                        >
-                          <Plus size={12} color={colors.brand700} strokeWidth={3} />
-                        </Pressable>
-                      </View>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-
-            <View style={[styles.resumen, shadows.card]}>
-              <View style={styles.resumenFila}>
-                <Text style={text.bodySmall}>Artículos</Text>
-                <Text style={styles.resumenValor}>{unidades}</Text>
+      <View style={styles.panel}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.contenido,
+            { paddingBottom: insets.bottom + 28 },
+          ]}
+        >
+          {items.length === 0 ? (
+            <View style={styles.vacio}>
+              <View style={styles.vacioIcono}>
+                <ShoppingCart size={26} color={colors.textSoft} strokeWidth={1.6} />
               </View>
 
-              <View style={styles.resumenFila}>
-                <Text style={text.bodySmall}>Subtotal</Text>
-                <Text style={styles.resumenValor}>
-                  {formatearNumero(total)} {moneda}
-                </Text>
-              </View>
-
-              <View style={styles.separador} />
-
-              <View style={styles.resumenFila}>
-                <Text style={text.h3}>Total</Text>
-                <Text style={styles.total}>{formatearDinero(total, moneda)}</Text>
-              </View>
-
-              <View style={styles.aviso}>
-                <Info size={14} color={colors.brand700} />
-                <Text style={styles.avisoTexto}>
-                  El envío y el impuesto se calculan al confirmar el pedido,
-                  según tu municipio y el negocio.
-                </Text>
-              </View>
-            </View>
-
-            <Pressable
-              onPress={() => router.push("/checkout")}
-              style={styles.botonPrimario}
-              accessibilityRole="button"
-            >
-              <Text style={styles.botonPrimarioTexto}>
-                Continuar con el pedido
+              <Text style={[text.h2, styles.vacioTitulo]}>Tu carrito está vacío</Text>
+              <Text style={[text.caption, styles.vacioTexto]}>
+                Añade productos desde el inicio o desde la ficha de un negocio.
               </Text>
-            </Pressable>
 
-            <Pressable
-              onPress={() => router.replace("/explorar")}
-              style={styles.botonSecundario}
-              accessibilityRole="button"
-            >
-              <Text style={styles.botonSecundarioTexto}>Seguir comprando</Text>
-            </Pressable>
-          </>
-        )}
-      </ScrollView>
+              <Pressable
+                onPress={() => router.replace("/explorar")}
+                style={styles.botonPrimario}
+                accessibilityRole="button"
+              >
+                <Text style={styles.botonPrimarioTexto}>Explorar productos</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <View style={styles.lista}>
+                {items.map((item) => (
+                  <CartItemRow
+                    key={item.slug}
+                    item={item}
+                    onQuitar={() => quitar(item.slug)}
+                    onCantidad={(cantidad) =>
+                      cambiarCantidad(item.slug, cantidad)
+                    }
+                  />
+                ))}
+              </View>
+
+              <CartSummary unidades={unidades} total={total} moneda={moneda} />
+
+              <Pressable
+                onPress={() => router.push("/checkout")}
+                style={styles.botonPrimario}
+                accessibilityRole="button"
+              >
+                <Text style={styles.botonPrimarioTexto}>
+                  Continuar con el pedido
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => router.replace("/explorar")}
+                style={styles.botonSecundario}
+                accessibilityRole="button"
+              >
+                <Text style={styles.botonSecundarioTexto}>Seguir comprando</Text>
+              </Pressable>
+            </>
+          )}
+        </ScrollView>
+      </View>
     </View>
   );
 }
@@ -230,7 +140,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.dangerSoft,
+    backgroundColor: whiteAlpha(0.16),
+    borderWidth: 1,
+    borderColor: whiteAlpha(0.2),
+  },
+  pulsado: { opacity: 0.75 },
+  panel: {
+    flex: 1,
+    marginTop: -22,
+    borderTopLeftRadius: radius.panel,
+    borderTopRightRadius: radius.panel,
+    backgroundColor: colors.background,
   },
   contenido: { padding: 16, gap: 14 },
   vacio: { alignItems: "center", paddingVertical: 60, paddingHorizontal: 20 },
@@ -244,6 +164,7 @@ const styles = StyleSheet.create({
   },
   vacioTitulo: { marginTop: 16, textAlign: "center" },
   vacioTexto: { marginTop: 6, textAlign: "center", maxWidth: 280 },
+  lista: { gap: 10 },
   botonPrimario: {
     marginTop: 18,
     height: 46,
@@ -257,100 +178,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.white,
-  },
-  lista: { gap: 10 },
-  item: {
-    flexDirection: "row",
-    gap: 11,
-    padding: 11,
-    borderRadius: radius.lg,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-  },
-  imagen: {
-    height: 62,
-    width: 62,
-    borderRadius: radius.md,
-    backgroundColor: colors.line,
-  },
-  imagenVacia: { alignItems: "center", justifyContent: "center" },
-  itemCuerpo: { flex: 1, gap: 3 },
-  controles: { alignItems: "flex-end", justifyContent: "space-between" },
-  quitar: {
-    height: 26,
-    width: 26,
-    borderRadius: radius.pill,
-    backgroundColor: colors.dangerSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepper: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: colors.brand50,
-    borderRadius: radius.pill,
-    paddingHorizontal: 5,
-    paddingVertical: 4,
-    borderWidth: 1,
-    borderColor: colors.brand100,
-  },
-  stepBoton: {
-    height: 20,
-    width: 20,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cantidad: {
-    fontFamily: fonts.bold,
-    fontSize: 12,
-    color: colors.brand800,
-    minWidth: 14,
-    textAlign: "center",
-  },
-  resumen: {
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    padding: 14,
-    gap: 8,
-    marginTop: 4,
-  },
-  resumenFila: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  resumenValor: {
-    fontFamily: fonts.semibold,
-    fontSize: 12.5,
-    color: colors.text,
-  },
-  separador: { height: 1, backgroundColor: colors.line, marginVertical: 4 },
-  total: {
-    fontFamily: fonts.extrabold,
-    fontSize: 18,
-    letterSpacing: -0.4,
-    color: colors.ink,
-  },
-  aviso: {
-    flexDirection: "row",
-    gap: 7,
-    backgroundColor: colors.brand50,
-    borderRadius: radius.md,
-    padding: 10,
-    marginTop: 4,
-  },
-  avisoTexto: {
-    flex: 1,
-    fontFamily: fonts.regular,
-    fontSize: 11,
-    lineHeight: 16,
-    color: colors.brand800,
   },
   botonSecundario: {
     height: 46,
