@@ -1,6 +1,13 @@
 {
   "name": "quetalla",
   "version": "0.1.0",
+  "jest": {
+    "preset": "jest-expo",
+    "setupFiles": ["<rootDir>/jest.setup.ts"],
+    "transformIgnorePatterns": [
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg))"
+    ]
+  },
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -9,6 +16,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "test": "jest",
     "api": "npm --prefix backend run dev",
     "api:build": "npm --prefix backend run build",
     "api:start": "npm --prefix backend run start"
@@ -45,7 +53,12 @@
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {
+    "@react-native/jest-preset": "^0.88.2",
+    "@testing-library/jest-native": "^5.4.3",
+    "@testing-library/react-native": "^14.1.1",
     "@types/react": "~19.3.0",
+    "jest": "^30.5.2",
+    "jest-expo": "^58.0.16",
     "typescript": "~6.0.3"
   }
 }
