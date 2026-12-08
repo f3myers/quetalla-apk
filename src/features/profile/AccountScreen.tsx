@@ -575,23 +575,23 @@ export default function AccountScreen() {
                 </View>
                 <Pressable
                   onPress={() => router.push("/estadisticas" as never)}
-                  style={styles.perfilLink}
+                  style={styles.estadisticasLink}
                   accessibilityRole="button"
                 >
-                  <View style={styles.perfilLinkIcono}>
+                  <View style={styles.estadisticasLinkIcono}>
                     <ChartColumn size={18} color={colors.white} strokeWidth={2.1} />
                   </View>
-                  <View style={styles.perfilLinkTexto}>
-                    <Text style={styles.perfilLinkTitulo}>
+                  <View style={styles.estadisticasLinkTexto}>
+                    <Text style={styles.estadisticasLinkTitulo}>
                       Ver mis estadísticas
                     </Text>
-                    <Text style={styles.perfilLinkDetalle}>
+                    <Text style={styles.estadisticasLinkDetalle}>
                       Gráficos, estimaciones y consejos según tu rol
                     </Text>
                   </View>
                   <ArrowUpRight
                     size={15}
-                    color={whiteAlpha(0.4)}
+                    color={colors.brand500}
                     style={{ marginLeft: "auto" }}
                   />
                 </Pressable>
@@ -1247,6 +1247,36 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 11,
     color: whiteAlpha(0.6),
+  },
+  estadisticasLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginTop: 4,
+    padding: 12,
+    borderRadius: radius.md,
+    backgroundColor: colors.brand50,
+    borderWidth: 1,
+    borderColor: colors.brand200,
+  },
+  estadisticasLinkIcono: {
+    height: 36,
+    width: 36,
+    borderRadius: radius.icon,
+    backgroundColor: colors.brand700,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  estadisticasLinkTexto: { flex: 1, gap: 1 },
+  estadisticasLinkTitulo: {
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    color: colors.brand900,
+  },
+  estadisticasLinkDetalle: {
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    color: colors.textMuted,
   },
   panel: {
     marginTop: -28,
