@@ -8,7 +8,6 @@ import {
   Bell,
   BriefcaseBusiness,
   CalendarDays,
-  Compass,
   ChartColumn,
   ChevronRight,
   FileText,
@@ -51,10 +50,9 @@ import { listarNotificaciones } from "@/features/notifications/api";
 import { listarMisPedidos } from "@/features/orders/api";
 import { cargarFavoritos } from "@/features/favorites/api";
 import type { PedidoDetalle } from "@/types/order";
-import { ETIQUETAS_ESTADO_PEDIDO } from "@/types/order";
 import { imagenUrl } from "@/config/env";
-import { fechaCorta } from "@/lib/fecha";
 import HeroFondo from "@/components/ui/HeroFondo";
+import ActividadResumen from "@/features/profile/ActividadResumen";
 import {
   colors,
   fonts,
@@ -490,114 +488,14 @@ export default function AccountScreen() {
                 Cargando tu actividad…
               </Text>
             </View>
-          ) : (() => {
-            const enCurso = pedidos.filter(
-              (p) => p.estado !== "entregado" && p.estado !== "cancelado",
-            );
-            const ultimo = [...pedidos].sort((a, b) =>
-              b.creadoEn.localeCompare(a.creadoEn),
-            )[0];
-            const sinActividad = pedidos.length === 0 && totalFavoritos === 0;
-
-            if (sinActividad) {
-              return (
-                <View style={styles.seccion}>
-                  <Text style={[text.eyebrow, styles.seccionTitulo]}>
-                    TU ACTIVIDAD
-                  </Text>
-                  <View style={styles.carta}>
-                    <View style={styles.beneficio}>
-                      <View style={styles.beneficioIcono}>
-                        <Compass size={16} color={colors.brand700} strokeWidth={2.1} />
-                      </View>
-                      <View style={styles.beneficioTexto}>
-                        <Text style={styles.beneficioTitulo}>
-                          Aquí empezará tu actividad
-                        </Text>
-                        <Text style={text.caption}>
-                          Guarda negocios y sigue tus pedidos desde un solo sitio.
-                        </Text>
-                      </View>
-                    </View>
-                    <Pressable
-                      onPress={() => router.push("/explorar" as never)}
-                      style={styles.botonActivar}
-                      accessibilityRole="button"
-                    >
-                      <Text style={styles.botonActivarTexto}>
-                        Explorar negocios
-                      </Text>
-                      <ArrowUpRight size={13} color={colors.brand700} />
-                    </Pressable>
-                  </View>
-                </View>
-              );
-            }
-
-            return (
-              <View style={styles.seccion}>
-                <Text style={[text.eyebrow, styles.seccionTitulo]}>
-                  TU ACTIVIDAD
-                </Text>
-                <View style={styles.datosGrid}>
-                  <Dato
-                    icono={Package}
-                    etiqueta="Pedidos en curso"
-                    valor={String(enCurso.length)}
-                    nota={
-                      enCurso.length > 0
-                        ? `${pedidos.length} en total`
-                        : pedidos.length > 0
-                          ? "Todos finalizados"
-                          : "Aún sin pedidos"
-                    }
-                  />
-                  <Dato
-                    icono={Heart}
-                    etiqueta="Favoritos"
-                    valor={String(totalFavoritos)}
-                    nota={
-                      totalFavoritos === 0
-                        ? "Guarda lo que te guste"
-                        : "Negocios y productos"
-                    }
-                  />
-                  <Dato
-                    icono={CalendarDays}
-                    etiqueta="Último pedido"
-                    valor={ultimo ? fechaCorta(ultimo.creadoEn) : "Todavía no"}
-                    nota={
-                      ultimo
-                        ? ETIQUETAS_ESTADO_PEDIDO[ultimo.estado]
-                        : "Aquí verás tus compras"
-                    }
-                  />
-                </View>
-                <Pressable
-                  onPress={() => router.push("/estadisticas" as never)}
-                  style={styles.estadisticasLink}
-                  accessibilityRole="button"
-                >
-                  <View style={styles.estadisticasLinkIcono}>
-                    <ChartColumn size={18} color={colors.white} strokeWidth={2.1} />
-                  </View>
-                  <View style={styles.estadisticasLinkTexto}>
-                    <Text style={styles.estadisticasLinkTitulo}>
-                      Ver mis estadísticas
-                    </Text>
-                    <Text style={styles.estadisticasLinkDetalle}>
-                      Gráficos, estimaciones y consejos según tu rol
-                    </Text>
-                  </View>
-                  <ArrowUpRight
-                    size={15}
-                    color={colors.brand500}
-                    style={{ marginLeft: "auto" }}
-                  />
-                </Pressable>
-              </View>
-            );
-          })()}
+          ) : (
+            <ActividadResumen
+              pedidos={pedidos}
+              totalFavoritos={totalFavoritos}
+              onExplorar={() => router.push("/explorar" as never)}
+              onVerEstadisticas={() => router.push("/estadisticas" as never)}
+            />
+          )}
 
           {/* Tus datos */}
           <View style={styles.seccion}>
