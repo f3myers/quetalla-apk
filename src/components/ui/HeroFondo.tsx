@@ -4,12 +4,13 @@ import { StyleSheet, View } from "react-native";
 import { colors, gradients } from "@/theme";
 
 /** Fotografías de cabecera disponibles (copias locales comprimidas, ~200 KB). */
-export type FotoHero = "fondo" | "fondo1" | "fondo2";
+export type FotoHero = "fondo" | "fondo1" | "fondo2" | "fondo6";
 
 const FOTOS: Record<FotoHero, number> = {
   fondo: require("../../../assets/images/fondos/fondo.jpg"),
   fondo1: require("../../../assets/images/fondos/fondo1.jpg"),
   fondo2: require("../../../assets/images/fondos/fondo2.jpg"),
+  fondo6: require("../../../assets/images/fondos/fondo6.jpg"),
 };
 
 /**

@@ -4,17 +4,21 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import {
   AlertCircle,
-  BarChart3,
+  ArrowUpRight,
   Bell,
-  Briefcase,
+  BriefcaseBusiness,
+  CalendarDays,
+  ChartColumn,
   ChevronRight,
   FileText,
   Heart,
   Info,
   LogIn,
   LogOut,
+  Mail,
   MapPin,
   Package,
+  Phone,
   RefreshCw,
   Settings,
   Shield,
@@ -25,6 +29,8 @@ import {
   Truck,
   User,
   UserPlus,
+  Wrench,
+  type LucideIcon,
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
@@ -42,6 +48,7 @@ import { useCarrito } from "@/features/cart/CartProvider";
 import { useFavoritos } from "@/features/favorites/FavoritesProvider";
 import { listarNotificaciones } from "@/features/notifications/api";
 import { imagenUrl } from "@/config/env";
+import HeroFondo from "@/components/ui/HeroFondo";
 import {
   colors,
   fonts,
@@ -133,10 +140,32 @@ export default function AccountScreen() {
 
   const avatar = imagenUrl(usuario?.avatar ?? null);
   const inicial = (usuario?.nombre ?? "Q").charAt(0).toUpperCase();
-  const roles = Object.entries(usuario?.roles ?? {}) as [
-    RolClave,
-    RolEstado,
-  ][];
+  const roles = Object.entries(usuario?.roles ?? {}) as [RolClave, RolEstado][];
+
+  const esEmpresario = usuario?.roles.empresario === "activo";
+  const esMensajero = usuario?.roles.mensajero === "activo";
+  const esAdmin = usuario?.roles.administrador === "activo";
+  const mensajeroPendiente = usuario?.roles.mensajero === "pendiente";
+  const mensajeroSuspendido = usuario?.roles.mensajero === "suspendido";
+  const sinPaneles =
+    !esEmpresario && !esMensajero && !esAdmin && !mensajeroPendiente && !mensajeroSuspendido;
+
+  const hayPaneles =
+    esMensajero ||
+    esAdmin ||
+    mensajeroPendiente ||
+    mensajeroSuspendido ||
+    sinPaneles;
+
+  const etiquetas: string[] = [];
+  if (esAdmin) etiquetas.push("Administrador");
+  if (esEmpresario) etiquetas.push("Empresario");
+  if (esMensajero) etiquetas.push("Mensajero");
+  if (mensajeroPendiente) etiquetas.push("Mensajero en revisión");
+  if (mensajeroSuspendido) etiquetas.push("Mensajero suspendido");
+  if (etiquetas.length === 0) etiquetas.push("Comprador");
+
+  const totalFavoritos = favoritos.length;
 
   if (!usuario && !session) {
     return (
@@ -236,7 +265,7 @@ export default function AccountScreen() {
               detalle="Estado del reparto y cancelación mientras esté pendiente."
             />
             <Beneficio
-              icono={<Briefcase size={15} color={colors.brand700} />}
+              icono={<BriefcaseBusiness size={15} color={colors.brand700} />}
               titulo="Vender y repartir"
               detalle="Publica tu negocio o solicita el rol de mensajero."
             />
@@ -268,14 +297,8 @@ export default function AccountScreen() {
           />
         }
       >
-        <LinearGradient
-          colors={gradients.hero}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.hero, { paddingTop: insets.top + 16 }]}
-        >
-          <View style={styles.heroBurbujaA} />
-          <View style={styles.heroBurbujaB} />
+        <View style={[styles.hero, { paddingTop: insets.top + 16 }]}>
+          <HeroFondo foto="fondo6" />
 
           <View style={styles.heroBarra}>
             <Text style={styles.heroEyebrow}>MI CUENTA</Text>
@@ -320,42 +343,37 @@ export default function AccountScreen() {
             </View>
           </View>
 
-          {roles.length > 0 ? (
-            <View style={styles.rolesFila}>
-              {roles.map(([clave, estado]) => (
-                <View
-                  key={clave}
-                  style={[
-                    styles.rolChip,
-                    estado === "activo" && styles.rolChipActivo,
-                    (estado === "rechazado" || estado === "suspendido") &&
-                      styles.rolChipMal,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.rolChipTexto,
-                      estado === "activo" && styles.rolChipTextoActivo,
-                    ]}
-                  >
-                    {clave === "empresario"
-                      ? "Empresario"
-                      : clave === "mensajero"
-                        ? "Mensajero"
-                        : "Administrador"}
-                    {estado !== "activo"
-                      ? ` · ${ETIQUETAS_ESTADO_ROL[estado]}`
-                      : ""}
-                  </Text>
-                </View>
-              ))}
+          <View style={styles.rolesFila}>
+            {etiquetas.map((etiqueta) => (
+              <View key={etiqueta} style={styles.rolChip}>
+                <Text style={styles.rolChipTexto}>{etiqueta}</Text>
+              </View>
+            ))}
+          </View>
+
+          <Pressable
+            onPress={() => router.push("/perfil" as never)}
+            style={styles.perfilLink}
+            accessibilityRole="button"
+          >
+            <View style={styles.perfilLinkIcono}>
+              <User size={18} color={colors.white} strokeWidth={2.1} />
             </View>
-          ) : (
-            <View style={styles.rolChip}>
-              <Text style={styles.rolChipTexto}>Cuenta de comprador</Text>
+            <View style={styles.perfilLinkTexto}>
+              <Text style={styles.perfilLinkTitulo}>
+                Tu perfil y tus intereses
+              </Text>
+              <Text style={styles.perfilLinkDetalle}>
+                Foto, teléfono y lo que quieres hacer en QuéTalla
+              </Text>
             </View>
-          )}
-        </LinearGradient>
+            <ChevronRight
+              size={17}
+              color={whiteAlpha(0.4)}
+              style={{ marginLeft: "auto" }}
+            />
+          </Pressable>
+        </View>
 
         <View style={styles.panel}>
           {errorPerfil ? (
@@ -408,7 +426,7 @@ export default function AccountScreen() {
             <AccesoRapido
               icono={<Heart size={20} color={colors.brand700} />}
               titulo="Favoritos"
-              badge={favoritos.length || undefined}
+              badge={totalFavoritos || undefined}
               onPress={() => router.push("/favoritos")}
             />
             <AccesoRapido
@@ -425,44 +443,170 @@ export default function AccountScreen() {
             />
           </View>
 
-          {usuario?.roles.empresario === "activo" ||
-          usuario?.roles.mensajero === "activo" ||
-          usuario?.roles.administrador === "activo" ? (
+          {/* Tus datos */}
+          <View style={styles.seccion}>
+            <Text style={[text.eyebrow, styles.seccionTitulo]}>TUS DATOS</Text>
+
+            <View style={styles.datosGrid}>
+              <Dato
+                icono={Mail}
+                etiqueta="Correo"
+                valor={usuario?.correo ?? "—"}
+                nota="Con este correo entras en QuéTalla"
+              />
+              <Dato
+                icono={Phone}
+                etiqueta="Teléfono"
+                valor={usuario?.telefono ?? "Sin añadir"}
+                nota="Lo usan para avisarte de tus pedidos"
+              />
+              <Dato
+                icono={MapPin}
+                etiqueta="Municipio"
+                valor={
+                  usuario?.municipio
+                    ? `${usuario.municipio.nombre}, ${usuario.municipio.provincia.nombre}`
+                    : "Sin definir"
+                }
+                nota="Así ordenamos los negocios cercanos"
+              />
+              <Dato
+                icono={ShieldCheck}
+                etiqueta="Cuenta"
+                valor={usuario?.activo ? "Activa" : "Suspendida"}
+                nota="Tus compras y reseñas quedan ligadas a ella"
+              />
+            </View>
+          </View>
+
+          {hayPaneles && (
             <View style={styles.seccion}>
-              <Text style={[text.eyebrow, styles.seccionTitulo]}>
-                TUS PANELES
-              </Text>
+              <Text style={[text.eyebrow, styles.seccionTitulo]}>TUS PANELES</Text>
 
-              {usuario.roles.empresario === "activo" ? (
-                <Acceso
-                  icono={<Briefcase size={17} color={colors.brand700} />}
-                  titulo="Panel de empresario"
-                  detalle="Negocios, productos, servicios, empleos y eventos"
-                  onPress={() => router.push("/panel/empresario" as never)}
-                />
-              ) : null}
-
-              {usuario.roles.mensajero === "activo" ? (
+              {esMensajero && (
                 <Acceso
                   icono={<Truck size={17} color={colors.brand700} />}
                   titulo="Panel de mensajero"
                   detalle="Pedidos disponibles y repartos asignados"
                   onPress={() => router.push("/panel/mensajero" as never)}
                 />
-              ) : null}
+              )}
 
-              {usuario.roles.administrador === "activo" ? (
+              {esAdmin && (
                 <Acceso
                   icono={<ShieldCheck size={17} color={colors.brand700} />}
-                  titulo="Administración"
-                  detalle="Solicitudes de rol, negocios y pedidos"
-                  onPress={() =>
-                    router.push("/panel/administrador" as never)
-                  }
+                  titulo="Panel Administrativo"
+                  detalle="Cuentas, roles, negocios, pedidos y reparto"
+                  onPress={() => router.push("/panel/administrador" as never)}
                 />
-              ) : null}
+              )}
+
+              {mensajeroPendiente && (
+                <EstadoRol
+                  icono={Truck}
+                  titulo="Solicitud de mensajero"
+                  descripcion="Un administrador tiene que aprobarla y asignarte un municipio."
+                  etiqueta="Pendiente"
+                />
+              )}
+
+              {mensajeroSuspendido && (
+                <EstadoRol
+                  icono={Truck}
+                  titulo="Rol de mensajero"
+                  peligro
+                  descripcion="No puedes volver a solicitar el rol. Si tienes repartos en curso, puedes cerrarlos desde el panel."
+                  etiqueta="Suspendido"
+                />
+              )}
+
+              {sinPaneles && (
+                <View style={styles.carta}>
+                  <Text style={text.h2}>Tu cuenta es de comprador</Text>
+                  <Text style={text.caption}>
+                    Compra, guarda favoritos y reseña negocios. Cuando quieras
+                    puedes activar tu cuenta de empresario o mensajero.
+                  </Text>
+                  <Pressable
+                    onPress={() => router.push("/perfil" as never)}
+                    style={styles.botonActivar}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.botonActivarTexto}>Activar mi cuenta</Text>
+                    <ArrowUpRight size={13} color={colors.brand700} />
+                  </Pressable>
+                </View>
+              )}
             </View>
-          ) : null}
+          )}
+
+          {esEmpresario && (
+            <View style={styles.seccion}>
+              <Text style={[text.eyebrow, styles.seccionTitulo]}>
+                GESTIONAR PUBLICACIONES
+              </Text>
+
+              <Acceso
+                icono={<Store size={17} color={colors.brand700} />}
+                titulo="Mis negocios"
+                detalle="Tu ficha y todo lo que publicas en su nombre"
+                onPress={() => router.push("/panel/empresario" as never)}
+              />
+              <Acceso
+                icono={<Package size={17} color={colors.brand700} />}
+                titulo="Gestionar productos"
+                detalle="Precio y existencias de lo que vendes"
+                onPress={() => router.push("/panel/empresario" as never)}
+              />
+              <Acceso
+                icono={<Wrench size={17} color={colors.brand700} />}
+                titulo="Gestionar servicios"
+                detalle="Lo que ofreces, con precio y duración"
+                onPress={() => router.push("/panel/empresario" as never)}
+              />
+              <Acceso
+                icono={<BriefcaseBusiness size={17} color={colors.brand700} />}
+                titulo="Gestionar empleos"
+                detalle="Ofertas de trabajo publicadas por tus negocios"
+                onPress={() => router.push("/panel/empresario" as never)}
+              />
+              <Acceso
+                icono={<CalendarDays size={17} color={colors.brand700} />}
+                titulo="Gestionar eventos"
+                detalle="Eventos publicados por tus negocios"
+                onPress={() => router.push("/panel/empresario" as never)}
+              />
+            </View>
+          )}
+
+          <View style={styles.seccion}>
+            <Text style={[text.eyebrow, styles.seccionTitulo]}>ESTADÍSTICAS</Text>
+
+            <Acceso
+              icono={<ChartColumn size={17} color={colors.brand700} />}
+              titulo="Mi actividad en cifras"
+              detalle="Compras, gasto y hábitos, con gráficos y consejos"
+              onPress={() => router.push("/estadisticas" as never)}
+            />
+
+            {esEmpresario && (
+              <Acceso
+                icono={<Store size={17} color={colors.brand700} />}
+                titulo="Estadísticas del negocio"
+                detalle="Ventas, productos estrella y estimación a 30 días"
+                onPress={() => router.push("/estadisticas" as never)}
+              />
+            )}
+
+            {esMensajero && (
+              <Acceso
+                icono={<Truck size={17} color={colors.brand700} />}
+                titulo="Estadísticas de reparto"
+                detalle="Entregas, tiempos e ingresos de los últimos días"
+                onPress={() => router.push("/estadisticas" as never)}
+              />
+            )}
+          </View>
 
           <View style={styles.seccion}>
             <Text style={[text.eyebrow, styles.seccionTitulo]}>CUENTA</Text>
@@ -482,18 +626,9 @@ export default function AccountScreen() {
             />
 
             <Acceso
-              icono={<BarChart3 size={17} color={colors.brand700} />}
-              titulo="Estadísticas"
-              detalle="Compras, ventas y repartos"
-              onPress={() => router.push("/estadisticas" as never)}
-            />
-
-            <Acceso
               icono={<Bell size={17} color={colors.brand700} />}
               titulo="Notificaciones"
-              detalle={
-                sinLeer > 0 ? `${sinLeer} sin leer` : "Todo al día"
-              }
+              detalle={sinLeer > 0 ? `${sinLeer} sin leer` : "Todo al día"}
               onPress={() => router.push("/notificaciones" as never)}
             />
 
@@ -508,9 +643,7 @@ export default function AccountScreen() {
           </View>
 
           <View style={styles.seccion}>
-            <Text style={[text.eyebrow, styles.seccionTitulo]}>
-              INFORMACIÓN
-            </Text>
+            <Text style={[text.eyebrow, styles.seccionTitulo]}>INFORMACIÓN</Text>
 
             <Acceso
               icono={<Info size={17} color={colors.brand700} />}
@@ -527,10 +660,7 @@ export default function AccountScreen() {
 
           <Pressable
             onPress={salir}
-            style={({ pressed }) => [
-              styles.salir,
-              pressed && styles.pulsado,
-            ]}
+            style={({ pressed }) => [styles.salir, pressed && styles.pulsado]}
             accessibilityRole="button"
           >
             <LogOut size={17} color={colors.dangerText} />
@@ -634,6 +764,70 @@ function Beneficio({
       <View style={styles.beneficioTexto}>
         <Text style={styles.beneficioTitulo}>{titulo}</Text>
         <Text style={text.caption}>{detalle}</Text>
+      </View>
+    </View>
+  );
+}
+
+function Dato({
+  icono: Icono,
+  etiqueta,
+  valor,
+  nota,
+}: {
+  icono: LucideIcon;
+  etiqueta: string;
+  valor: string;
+  nota?: string;
+}) {
+  return (
+    <View style={styles.dato}>
+      <View style={[styles.datoIcono, { backgroundColor: colors.brand50 }]}>
+        <Icono size={16} color={colors.brand700} strokeWidth={2.1} />
+      </View>
+
+      <View style={styles.datoTexto}>
+        <Text style={styles.datoEtiqueta}>{etiqueta}</Text>
+        <Text style={styles.datoValor} numberOfLines={1}>
+          {valor}
+        </Text>
+        {nota ? <Text style={text.caption}>{nota}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+function EstadoRol({
+  icono: Icono,
+  titulo,
+  descripcion,
+  etiqueta,
+  peligro,
+}: {
+  icono: LucideIcon;
+  titulo: string;
+  descripcion: string;
+  etiqueta: string;
+  peligro?: boolean;
+}) {
+  const color = peligro ? colors.dangerText : colors.brand700;
+  const fondo = peligro ? colors.dangerSoft : colors.brand50;
+
+  return (
+    <View style={styles.estadoRol}>
+      <View style={[styles.estadoRolIcono, { backgroundColor: fondo }]}>
+        <Icono size={16} color={color} strokeWidth={2.1} />
+      </View>
+
+      <View style={styles.estadoRolTexto}>
+        <Text style={styles.estadoRolTitulo}>{titulo}</Text>
+        <Text style={text.caption}>{descripcion}</Text>
+      </View>
+
+      <View style={[styles.estadoRolBadge, { backgroundColor: fondo }]}>
+        <Text style={[styles.estadoRolBadgeTexto, { color }]}>
+          {etiqueta}
+        </Text>
       </View>
     </View>
   );
@@ -783,24 +977,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radius.hero,
     overflow: "hidden",
   },
-  heroBurbujaA: {
-    position: "absolute",
-    top: -70,
-    right: -50,
-    height: 180,
-    width: 180,
-    borderRadius: radius.pill,
-    backgroundColor: whiteAlpha(0.06),
-  },
-  heroBurbujaB: {
-    position: "absolute",
-    bottom: -90,
-    left: -50,
-    height: 190,
-    width: 190,
-    borderRadius: radius.pill,
-    backgroundColor: whiteAlpha(0.04),
-  },
   heroBarra: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -880,15 +1056,42 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: whiteAlpha(0.14),
   },
-  rolChipActivo: { backgroundColor: colors.success },
-  rolChipMal: { backgroundColor: colors.danger },
   rolChipTexto: {
     fontFamily: fonts.bold,
     fontSize: 9.5,
     letterSpacing: 0.3,
     color: whiteAlpha(0.86),
   },
-  rolChipTextoActivo: { color: colors.white },
+  perfilLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginTop: 16,
+    padding: 12,
+    borderRadius: radius.md,
+    backgroundColor: whiteAlpha(0.08),
+    borderWidth: 1,
+    borderColor: whiteAlpha(0.15),
+  },
+  perfilLinkIcono: {
+    height: 36,
+    width: 36,
+    borderRadius: radius.icon,
+    backgroundColor: whiteAlpha(0.12),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  perfilLinkTexto: { flex: 1, gap: 1 },
+  perfilLinkTitulo: {
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    color: colors.white,
+  },
+  perfilLinkDetalle: {
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    color: whiteAlpha(0.6),
+  },
   panel: {
     marginTop: -28,
     paddingHorizontal: 16,
@@ -988,6 +1191,86 @@ const styles = StyleSheet.create({
   seccionTitulo: {
     color: colors.textSoft,
     marginLeft: 2,
+  },
+  datosGrid: { gap: 9 },
+  dato: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    padding: 12,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+  },
+  datoIcono: {
+    height: 34,
+    width: 34,
+    borderRadius: radius.icon,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  datoTexto: { flex: 1, gap: 1 },
+  datoEtiqueta: {
+    fontFamily: fonts.bold,
+    fontSize: 10,
+    letterSpacing: 0.6,
+    color: colors.textSoft,
+    textTransform: "uppercase",
+  },
+  datoValor: {
+    fontFamily: fonts.bold,
+    fontSize: 13.5,
+    color: colors.text,
+  },
+  estadoRol: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 13,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+  },
+  estadoRolIcono: {
+    height: 34,
+    width: 34,
+    borderRadius: radius.icon,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  estadoRolTexto: { flex: 1, gap: 1 },
+  estadoRolTitulo: {
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    color: colors.text,
+  },
+  estadoRolBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+  },
+  estadoRolBadgeTexto: {
+    fontFamily: fonts.bold,
+    fontSize: 9.5,
+    letterSpacing: 0.3,
+  },
+  botonActivar: {
+    marginTop: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "flex-start",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brand50,
+  },
+  botonActivarTexto: {
+    fontFamily: fonts.bold,
+    fontSize: 12,
+    color: colors.brand700,
   },
   salir: {
     flexDirection: "row",
