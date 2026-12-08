@@ -49,6 +49,7 @@ import { useCarrito } from "@/features/cart/CartProvider";
 import { useFavoritos } from "@/features/favorites/FavoritesProvider";
 import { listarNotificaciones } from "@/features/notifications/api";
 import { listarMisPedidos } from "@/features/orders/api";
+import { cargarFavoritos } from "@/features/favorites/api";
 import type { PedidoDetalle } from "@/types/order";
 import { ETIQUETAS_ESTADO_PEDIDO } from "@/types/order";
 import { imagenUrl } from "@/config/env";
@@ -92,6 +93,7 @@ export default function AccountScreen() {
   const [sinLeer, setSinLeer] = useState(0);
   const [refrescando, setRefrescando] = useState(false);
   const [pedidos, setPedidos] = useState<PedidoDetalle[] | null>(null);
+  const [favoritosServidor, setFavoritosServidor] = useState<number | null>(null);
 
   useEffect(() => {
     if (!token) {
@@ -117,6 +119,7 @@ export default function AccountScreen() {
   useEffect(() => {
     if (!token) {
       setPedidos([]);
+      setFavoritosServidor(0);
       return;
     }
 
@@ -127,6 +130,15 @@ export default function AccountScreen() {
       })
       .catch(() => {
         if (activo) setPedidos([]);
+      });
+
+    cargarFavoritos(token)
+      .then((datos) => {
+        if (activo)
+          setFavoritosServidor(datos.negocios.length + datos.productos.length);
+      })
+      .catch(() => {
+        if (activo) setFavoritosServidor(0);
       });
 
     return () => {
@@ -191,7 +203,9 @@ export default function AccountScreen() {
   if (mensajeroSuspendido) etiquetas.push("Mensajero suspendido");
   if (etiquetas.length === 0) etiquetas.push("Comprador");
 
-  const totalFavoritos = favoritos.length;
+  const totalFavoritos = token
+    ? (favoritosServidor ?? 0)
+    : favoritos.length;
 
   if (!usuario && !session) {
     return (
@@ -483,7 +497,7 @@ export default function AccountScreen() {
             const ultimo = [...pedidos].sort((a, b) =>
               b.creadoEn.localeCompare(a.creadoEn),
             )[0];
-            const sinActividad = pedidos.length === 0 && favoritos.length === 0;
+            const sinActividad = pedidos.length === 0 && totalFavoritos === 0;
 
             if (sinActividad) {
               return (
@@ -541,9 +555,9 @@ export default function AccountScreen() {
                   <Dato
                     icono={Heart}
                     etiqueta="Favoritos"
-                    valor={String(favoritos.length)}
+                    valor={String(totalFavoritos)}
                     nota={
-                      favoritos.length === 0
+                      totalFavoritos === 0
                         ? "Guarda lo que te guste"
                         : "Negocios y productos"
                     }
