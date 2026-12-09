@@ -11,6 +11,7 @@ import {
   type NegocioPropio,
 } from "@/server/repositories/businesses-owner";
 import { idsAdministradoresActivos, notificar } from "@/server/repositories/accounts";
+import { verificarLimitePlan } from "@/server/services/plan-limits";
 import {
   LIMITES,
   falloCorreo,
@@ -154,6 +155,8 @@ export async function crearMiNegocio(
   datos: Record<string, unknown>,
 ): Promise<{ id: string; slug: string }> {
   const limpios = validar(datos);
+
+  await verificarLimitePlan(usuario.id, "negocios");
 
   if (!(await municipioExiste(limpios.municipioId))) {
     throw new ApiError(400, "datos_invalidos", "El municipio no existe.");

@@ -1,1 +1,1 @@
-export { SobreNosotrosScreen as default } from "@/features/info/InfoScreen";
+export { default } from "@/features/info/SobreNosotrosScreen";

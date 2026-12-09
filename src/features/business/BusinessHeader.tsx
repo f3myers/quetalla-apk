@@ -220,7 +220,7 @@ export default function BusinessHeader({
                 style={[styles.accion, styles.accionPrincipal]}
                 accessibilityRole="button"
               >
-                <MessageCircle size={15} color={colors.white} />
+                <MessageCircle size={15} color={colors.successText} />
                 <Text style={styles.accionPrincipalTexto}>WhatsApp</Text>
               </Pressable>
             ) : null}
@@ -441,14 +441,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.brand200,
   },
+  // WhatsApp en verde, como en el resto de la app.
   accionPrincipal: {
-    backgroundColor: colors.brand600,
-    borderColor: colors.brand600,
+    backgroundColor: colors.successSoft,
+    borderColor: colors.successBorder,
   },
   accionPrincipalTexto: {
     fontFamily: fonts.bold,
     fontSize: 12.5,
-    color: colors.white,
+    color: colors.successText,
   },
   accionTexto: {
     fontFamily: fonts.bold,

@@ -10,6 +10,7 @@ import {
 } from "@/services/api";
 import type { ImagenElegida } from "@/features/profile/api";
 import type { EstadoPedido } from "@/types/order";
+import type { Suscripcion } from "@/types/plan";
 
 export type NegocioPropio = {
   id: string;
@@ -128,6 +129,16 @@ export type PedidoAdmin = {
   siguientes: EstadoPedido[];
 };
 
+export type PlanUsuarioAdmin = {
+  clave: string;
+  nombre: string;
+  /** `true` si el plan se paga. */
+  pago: boolean;
+  estado: string;
+  venceEn: string | null;
+  heredado: boolean;
+};
+
 export type UsuarioAdmin = {
   id: string;
   nombre: string;
@@ -137,6 +148,8 @@ export type UsuarioAdmin = {
   creadoEn: string;
   pedidos: number;
   roles: Partial<Record<"empresario" | "mensajero" | "administrador", string>>;
+  /** Plan efectivo de la cuenta. Siempre existe: como mínimo, Gratis. */
+  plan: PlanUsuarioAdmin;
 };
 
 export type ResumenAdmin = {
@@ -149,6 +162,35 @@ export type ResumenAdmin = {
   ingresos: number;
   mensajerosActivos: number;
   solicitudesPendientes: number;
+};
+
+export type PlanAdmin = {
+  clave: string;
+  nombre: string;
+  duracionMeses: number | null;
+  precio: number;
+  moneda: string;
+  pago: boolean;
+  limites: {
+    negocios: number | null;
+    productos: number | null;
+    empleos: number | null;
+    eventos: number | null;
+  };
+  rolRequerido: "empresario" | "mensajero" | null;
+};
+
+export type SuscripcionesAdmin = {
+  planes: PlanAdmin[];
+  suscripciones: Suscripcion[];
+};
+
+export type DatosAsignacionPlan = {
+  usuarioId: string;
+  planClave: string;
+  /** Fecha ISO opcional; si falta se usa la duración del plan. */
+  venceEn?: string;
+  notas?: string;
 };
 
 export type ConfiguracionPedido = {
@@ -324,6 +366,21 @@ export function accionUsuarioAdmin(
   return apiPatch<{ datos: { ok: boolean } }>(
     `/api/admin/usuarios/${usuarioId}`,
     { accion, rol },
+    { token },
+  );
+}
+
+export function cargarSuscripcionesAdmin(token: string, signal?: AbortSignal) {
+  return apiDatos<SuscripcionesAdmin>("/api/admin/suscripciones", undefined, {
+    token,
+    signal,
+  });
+}
+
+export function asignarPlanAdmin(token: string, datos: DatosAsignacionPlan) {
+  return apiPost<{ datos: { suscripcion: Suscripcion } }>(
+    "/api/admin/suscripciones",
+    datos,
     { token },
   );
 }

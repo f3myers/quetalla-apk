@@ -10,6 +10,7 @@ import {
   CalendarDays,
   ChartColumn,
   ChevronRight,
+  CreditCard,
   FileText,
   Heart,
   Info,
@@ -17,6 +18,7 @@ import {
   LogOut,
   Mail,
   MapPin,
+  Menu,
   Package,
   Phone,
   RefreshCw,
@@ -49,11 +51,16 @@ import { useFavoritos } from "@/features/favorites/FavoritesProvider";
 import { listarNotificaciones } from "@/features/notifications/api";
 import { listarMisPedidos } from "@/features/orders/api";
 import { cargarFavoritos } from "@/features/favorites/api";
+import { obtenerMiPlan, type MiPlan } from "@/features/plans/api";
 import type { PedidoDetalle } from "@/types/order";
+import { ETIQUETAS_ESTADO_SUSCRIPCION } from "@/types/plan";
 import { imagenUrl } from "@/config/env";
 import HeroFondo from "@/components/ui/HeroFondo";
+import SideMenu from "@/components/ui/SideMenu";
 import ActividadResumen from "@/features/profile/ActividadResumen";
+import { cuentaStyles } from "@/features/profile/cuentaStyles";
 import {
+  accents,
   colors,
   fonts,
   fontSize,
@@ -62,6 +69,7 @@ import {
   shadows,
   text,
   whiteAlpha,
+  type Tono,
 } from "@/theme";
 import {
   ETIQUETAS_ESTADO_ROL,
@@ -89,9 +97,11 @@ export default function AccountScreen() {
   } = useSesion();
 
   const [sinLeer, setSinLeer] = useState(0);
+  const [menuAbierto, setMenuAbierto] = useState(false);
   const [refrescando, setRefrescando] = useState(false);
   const [pedidos, setPedidos] = useState<PedidoDetalle[] | null>(null);
   const [favoritosServidor, setFavoritosServidor] = useState<number | null>(null);
+  const [miPlan, setMiPlan] = useState<MiPlan | null>(null);
 
   useEffect(() => {
     if (!token) {
@@ -139,6 +149,12 @@ export default function AccountScreen() {
         if (activo) setFavoritosServidor(0);
       });
 
+    obtenerMiPlan(token)
+      .then((datos) => {
+        if (activo) setMiPlan(datos);
+      })
+      .catch(() => undefined);
+
     return () => {
       activo = false;
     };
@@ -153,6 +169,10 @@ export default function AccountScreen() {
         .then((datos) =>
           setSinLeer(datos.filter((item) => !item.leida).length),
         )
+        .catch(() => undefined);
+
+      await obtenerMiPlan(token)
+        .then(setMiPlan)
         .catch(() => undefined);
     }
 
@@ -193,13 +213,17 @@ export default function AccountScreen() {
     mensajeroSuspendido ||
     sinPaneles;
 
-  const etiquetas: string[] = [];
-  if (esAdmin) etiquetas.push("Administrador");
-  if (esEmpresario) etiquetas.push("Empresario");
-  if (esMensajero) etiquetas.push("Mensajero");
-  if (mensajeroPendiente) etiquetas.push("Mensajero en revisión");
-  if (mensajeroSuspendido) etiquetas.push("Mensajero suspendido");
-  if (etiquetas.length === 0) etiquetas.push("Comprador");
+  const etiquetas: { texto: string; tono: Tono }[] = [];
+  if (esAdmin)
+    etiquetas.push({ texto: "Administrador", tono: "amber" });
+  if (esEmpresario) etiquetas.push({ texto: "Empresario", tono: "green" });
+  if (esMensajero) etiquetas.push({ texto: "Mensajero", tono: "sky" });
+  if (mensajeroPendiente)
+    etiquetas.push({ texto: "Mensajero en revisión", tono: "indigo" });
+  if (mensajeroSuspendido)
+    etiquetas.push({ texto: "Mensajero suspendido", tono: "rose" });
+  if (etiquetas.length === 0)
+    etiquetas.push({ texto: "Comprador", tono: "violet" });
 
   const totalFavoritos = token
     ? (favoritosServidor ?? 0)
@@ -212,7 +236,7 @@ export default function AccountScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             styles.contenido,
-            { paddingTop: insets.top + 14, paddingBottom: 140 },
+            { paddingTop: insets.top + 14, paddingBottom: 24 },
           ]}
         >
           <Text style={text.h1}>Mi cuenta</Text>
@@ -269,7 +293,8 @@ export default function AccountScreen() {
 
           <View style={styles.accesos}>
             <Acceso
-              icono={<ShoppingCart size={17} color={colors.brand700} />}
+              icono={ShoppingCart}
+              tono="amber"
               titulo="Tu carrito"
               detalle={
                 unidades > 0
@@ -280,21 +305,23 @@ export default function AccountScreen() {
             />
 
             <Acceso
-              icono={<Heart size={17} color={colors.brand700} />}
+              icono={Heart}
+              tono="rose"
               titulo="Favoritos"
               detalle={`${favoritos.length} guardados en este dispositivo`}
               onPress={() => router.push("/favoritos")}
             />
 
             <Acceso
-              icono={<Store size={17} color={colors.brand700} />}
+              icono={Store}
+              tono="violet"
               titulo="Explorar negocios"
               detalle="Productos, servicios, empleos y eventos"
               onPress={() => router.push("/explorar")}
             />
           </View>
 
-          <View style={styles.carta}>
+          <View style={cuentaStyles.carta}>
             <Text style={text.h2}>Qué puedes hacer al entrar</Text>
 
             <Beneficio
@@ -326,7 +353,7 @@ export default function AccountScreen() {
     <View style={styles.pantalla}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 140 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
         refreshControl={
           <RefreshControl
             refreshing={refrescando}
@@ -341,15 +368,48 @@ export default function AccountScreen() {
           <View style={styles.heroBarra}>
             <Text style={styles.heroEyebrow}>MI CUENTA</Text>
 
-            <Pressable
-              onPress={() => router.push("/perfil" as never)}
-              style={styles.heroEngranaje}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Editar perfil"
-            >
-              <Settings size={18} color={colors.white} strokeWidth={2} />
-            </Pressable>
+            <View style={styles.heroAcciones}>
+              <Pressable
+                onPress={() => router.push("/notificaciones" as never)}
+                style={styles.heroBoton}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  sinLeer > 0
+                    ? `Notificaciones, ${sinLeer} sin leer`
+                    : "Notificaciones"
+                }
+              >
+                <Bell size={18} color={colors.white} strokeWidth={2} />
+                {sinLeer > 0 ? (
+                  <View style={styles.heroBadge}>
+                    <Text style={styles.heroBadgeTexto}>
+                      {sinLeer > 9 ? "9+" : sinLeer}
+                    </Text>
+                  </View>
+                ) : null}
+              </Pressable>
+
+              <Pressable
+                onPress={() => setMenuAbierto(true)}
+                style={styles.heroBoton}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir menú"
+              >
+                <Menu size={18} color={colors.white} strokeWidth={2} />
+              </Pressable>
+
+              <Pressable
+                onPress={() => router.push("/perfil" as never)}
+                style={styles.heroBoton}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel="Editar perfil"
+              >
+                <Settings size={18} color={colors.white} strokeWidth={2} />
+              </Pressable>
+            </View>
           </View>
 
           <View style={styles.perfilFila}>
@@ -382,9 +442,16 @@ export default function AccountScreen() {
           </View>
 
           <View style={styles.rolesFila}>
-            {etiquetas.map((etiqueta) => (
-              <View key={etiqueta} style={styles.rolChip}>
-                <Text style={styles.rolChipTexto}>{etiqueta}</Text>
+            {etiquetas.map(({ texto, tono }) => (
+              <View
+                key={texto}
+                style={[styles.rolChip, { backgroundColor: accents[tono].soft }]}
+              >
+                <Text
+                  style={[styles.rolChipTexto, { color: accents[tono].strong }]}
+                >
+                  {texto}
+                </Text>
               </View>
             ))}
           </View>
@@ -457,29 +524,48 @@ export default function AccountScreen() {
 
           <View style={styles.rapidos}>
             <AccesoRapido
-              icono={<Package size={20} color={colors.brand700} />}
+              icono={Package}
+              tono="violet"
               titulo="Pedidos"
               onPress={() => router.push("/pedidos" as never)}
             />
             <AccesoRapido
-              icono={<Heart size={20} color={colors.brand700} />}
+              icono={Heart}
+              tono="rose"
               titulo="Favoritos"
               badge={totalFavoritos || undefined}
               onPress={() => router.push("/favoritos")}
             />
             <AccesoRapido
-              icono={<ShoppingCart size={20} color={colors.brand700} />}
+              icono={ShoppingCart}
+              tono="amber"
               titulo="Carrito"
               badge={unidades || undefined}
               onPress={() => router.push("/carrito")}
             />
             <AccesoRapido
-              icono={<Bell size={20} color={colors.brand700} />}
+              icono={Bell}
+              tono="sky"
               titulo="Avisos"
               badge={sinLeer || undefined}
               onPress={() => router.push("/notificaciones" as never)}
             />
           </View>
+
+          {/* Tu plan */}
+          {miPlan ? (
+            <View style={styles.seccion}>
+              <Text style={[text.eyebrow, styles.seccionTitulo]}>TU PLAN</Text>
+
+              <Acceso
+                icono={CreditCard}
+                tono={miPlan.plan.pago ? "amber" : "violet"}
+                titulo={`Plan ${miPlan.plan.nombre}`}
+                detalle={detallePlan(miPlan)}
+                onPress={() => router.push("/planes" as never)}
+              />
+            </View>
+          ) : null}
 
           {/* Tu actividad */}
           {pedidos === null ? (
@@ -539,7 +625,8 @@ export default function AccountScreen() {
 
               {esMensajero && (
                 <Acceso
-                  icono={<Truck size={17} color={colors.brand700} />}
+                  icono={Truck}
+                  tono="sky"
                   titulo="Panel de mensajero"
                   detalle="Pedidos disponibles y repartos asignados"
                   onPress={() => router.push("/panel/mensajero" as never)}
@@ -548,7 +635,8 @@ export default function AccountScreen() {
 
               {esAdmin && (
                 <Acceso
-                  icono={<ShieldCheck size={17} color={colors.brand700} />}
+                  icono={ShieldCheck}
+                  tono="amber"
                   titulo="Panel Administrativo"
                   detalle="Cuentas, roles, negocios, pedidos y reparto"
                   onPress={() => router.push("/panel/administrador" as never)}
@@ -575,7 +663,7 @@ export default function AccountScreen() {
               )}
 
               {sinPaneles && (
-                <View style={styles.carta}>
+                <View style={cuentaStyles.carta}>
                   <Text style={text.h2}>Tu cuenta es de comprador</Text>
                   <Text style={text.caption}>
                     Compra, guarda favoritos y reseña negocios. Cuando quieras
@@ -601,31 +689,36 @@ export default function AccountScreen() {
               </Text>
 
               <Acceso
-                icono={<Store size={17} color={colors.brand700} />}
+                icono={Store}
+                tono="green"
                 titulo="Mis negocios"
                 detalle="Tu ficha y todo lo que publicas en su nombre"
                 onPress={() => router.push("/panel/empresario" as never)}
               />
               <Acceso
-                icono={<Package size={17} color={colors.brand700} />}
+                icono={Package}
+                tono="teal"
                 titulo="Gestionar productos"
                 detalle="Precio y existencias de lo que vendes"
                 onPress={() => router.push("/panel/empresario" as never)}
               />
               <Acceso
-                icono={<Wrench size={17} color={colors.brand700} />}
+                icono={Wrench}
+                tono="green"
                 titulo="Gestionar servicios"
                 detalle="Lo que ofreces, con precio y duración"
                 onPress={() => router.push("/panel/empresario" as never)}
               />
               <Acceso
-                icono={<BriefcaseBusiness size={17} color={colors.brand700} />}
+                icono={BriefcaseBusiness}
+                tono="teal"
                 titulo="Gestionar empleos"
                 detalle="Ofertas de trabajo publicadas por tus negocios"
                 onPress={() => router.push("/panel/empresario" as never)}
               />
               <Acceso
-                icono={<CalendarDays size={17} color={colors.brand700} />}
+                icono={CalendarDays}
+                tono="indigo"
                 titulo="Gestionar eventos"
                 detalle="Eventos publicados por tus negocios"
                 onPress={() => router.push("/panel/empresario" as never)}
@@ -637,7 +730,8 @@ export default function AccountScreen() {
             <Text style={[text.eyebrow, styles.seccionTitulo]}>ESTADÍSTICAS</Text>
 
             <Acceso
-              icono={<ChartColumn size={17} color={colors.brand700} />}
+              icono={ChartColumn}
+              tono="blue"
               titulo="Mi actividad en cifras"
               detalle="Compras, gasto y hábitos, con gráficos y consejos"
               onPress={() => router.push("/estadisticas" as never)}
@@ -645,7 +739,8 @@ export default function AccountScreen() {
 
             {esEmpresario && (
               <Acceso
-                icono={<Store size={17} color={colors.brand700} />}
+                icono={Store}
+                tono="green"
                 titulo="Estadísticas del negocio"
                 detalle="Ventas, productos estrella y estimación a 30 días"
                 onPress={() => router.push("/estadisticas" as never)}
@@ -654,7 +749,8 @@ export default function AccountScreen() {
 
             {esMensajero && (
               <Acceso
-                icono={<Truck size={17} color={colors.brand700} />}
+                icono={Truck}
+                tono="sky"
                 titulo="Estadísticas de reparto"
                 detalle="Entregas, tiempos e ingresos de los últimos días"
                 onPress={() => router.push("/estadisticas" as never)}
@@ -666,21 +762,24 @@ export default function AccountScreen() {
             <Text style={[text.eyebrow, styles.seccionTitulo]}>CUENTA</Text>
 
             <Acceso
-              icono={<Settings size={17} color={colors.brand700} />}
+              icono={Settings}
+              tono="violet"
               titulo="Editar mi perfil"
               detalle="Nombre, teléfono, foto y municipio"
               onPress={() => router.push("/perfil" as never)}
             />
 
             <Acceso
-              icono={<Package size={17} color={colors.brand700} />}
+              icono={Package}
+              tono="teal"
               titulo="Mis pedidos"
               detalle="Historial y seguimiento"
               onPress={() => router.push("/pedidos" as never)}
             />
 
             <Acceso
-              icono={<Bell size={17} color={colors.brand700} />}
+              icono={Bell}
+              tono="sky"
               titulo="Notificaciones"
               detalle={sinLeer > 0 ? `${sinLeer} sin leer` : "Todo al día"}
               onPress={() => router.push("/notificaciones" as never)}
@@ -688,7 +787,8 @@ export default function AccountScreen() {
 
             {usuario && !usuario.roles.empresario && !usuario.roles.mensajero ? (
               <Acceso
-                icono={<Shield size={17} color={colors.brand700} />}
+                icono={Shield}
+                tono="indigo"
                 titulo="Solicitar rol"
                 detalle="Empresario o mensajero"
                 onPress={() => router.push("/perfil" as never)}
@@ -700,13 +800,15 @@ export default function AccountScreen() {
             <Text style={[text.eyebrow, styles.seccionTitulo]}>INFORMACIÓN</Text>
 
             <Acceso
-              icono={<Info size={17} color={colors.brand700} />}
+              icono={Info}
+              tono="blue"
               titulo="Sobre QuéTalla"
               onPress={() => router.push("/sobre-nosotros" as never)}
             />
 
             <Acceso
-              icono={<FileText size={17} color={colors.brand700} />}
+              icono={FileText}
+              tono="indigo"
               titulo="Términos y privacidad"
               onPress={() => router.push("/legal" as never)}
             />
@@ -726,19 +828,39 @@ export default function AccountScreen() {
           </Text>
         </View>
       </ScrollView>
+
+      <SideMenu visible={menuAbierto} onClose={() => setMenuAbierto(false)} />
     </View>
   );
 }
 
+/** Frase corta con el estado y el vencimiento del plan. */
+function detallePlan(miPlan: MiPlan): string {
+  if (miPlan.heredado) return "Plan heredado · sin vencimiento";
+
+  if (miPlan.suscripcionId === null) return "Gratis · sin vencimiento";
+
+  const estado = ETIQUETAS_ESTADO_SUSCRIPCION[miPlan.estado];
+  const pago = miPlan.plan.pago ? "Plan de pago" : "Plan gratis";
+
+  if (!miPlan.venceEn) return `${pago} · ${estado}`;
+
+  const vence = new Date(miPlan.venceEn).toLocaleDateString("es-CU");
+
+  return `${pago} · ${estado} · Vence el ${vence}`;
+}
+
 function Acceso({
-  icono,
+  icono: Icono,
   titulo,
   detalle,
+  tono = "violet",
   onPress,
 }: {
-  icono: React.ReactNode;
+  icono: LucideIcon;
   titulo: string;
   detalle?: string;
+  tono?: Tono;
   onPress: () => void;
 }) {
   return (
@@ -751,7 +873,11 @@ function Acceso({
       ]}
       accessibilityRole="button"
     >
-      <View style={styles.accesoIcono}>{icono}</View>
+      <View
+        style={[styles.accesoIcono, { backgroundColor: accents[tono].soft }]}
+      >
+        <Icono size={17} color={accents[tono].strong} strokeWidth={2.1} />
+      </View>
 
       <View style={styles.accesoTexto}>
         <Text style={styles.accesoTitulo}>{titulo}</Text>
@@ -768,14 +894,16 @@ function Acceso({
 }
 
 function AccesoRapido({
-  icono,
+  icono: Icono,
   titulo,
   badge,
+  tono = "violet",
   onPress,
 }: {
-  icono: React.ReactNode;
+  icono: LucideIcon;
   titulo: string;
   badge?: number;
+  tono?: Tono;
   onPress: () => void;
 }) {
   return (
@@ -788,8 +916,10 @@ function AccesoRapido({
       ]}
       accessibilityRole="button"
     >
-      <View style={styles.rapidoIcono}>
-        {icono}
+      <View
+        style={[styles.rapidoIcono, { backgroundColor: accents[tono].soft }]}
+      >
+        <Icono size={20} color={accents[tono].strong} strokeWidth={2} />
         {badge ? (
           <View style={styles.rapidoBadge}>
             <Text style={styles.rapidoBadgeTexto}>
@@ -813,10 +943,10 @@ function Beneficio({
   detalle: string;
 }) {
   return (
-    <View style={styles.beneficio}>
-      <View style={styles.beneficioIcono}>{icono}</View>
-      <View style={styles.beneficioTexto}>
-        <Text style={styles.beneficioTitulo}>{titulo}</Text>
+    <View style={cuentaStyles.beneficio}>
+      <View style={cuentaStyles.beneficioIcono}>{icono}</View>
+      <View style={cuentaStyles.beneficioTexto}>
+        <Text style={cuentaStyles.beneficioTitulo}>{titulo}</Text>
         <Text style={text.caption}>{detalle}</Text>
       </View>
     </View>
@@ -990,7 +1120,6 @@ const styles = StyleSheet.create({
     height: 36,
     width: 36,
     borderRadius: radius.icon,
-    backgroundColor: colors.brand50,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -998,29 +1127,6 @@ const styles = StyleSheet.create({
   accesoTitulo: {
     fontFamily: fonts.bold,
     fontSize: 13.5,
-    color: colors.text,
-  },
-  carta: {
-    padding: 16,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    gap: 12,
-  },
-  beneficio: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
-  beneficioIcono: {
-    height: 30,
-    width: 30,
-    borderRadius: radius.xs,
-    backgroundColor: colors.brand50,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  beneficioTexto: { flex: 1, gap: 1 },
-  beneficioTitulo: {
-    fontFamily: fonts.bold,
-    fontSize: 12.5,
     color: colors.text,
   },
   pie: { textAlign: "center", marginTop: 6, fontSize: 10.5 },
@@ -1042,13 +1148,33 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     color: whiteAlpha(0.6),
   },
-  heroEngranaje: {
+  heroAcciones: { flexDirection: "row", alignItems: "center", gap: 8 },
+  heroBoton: {
     height: 34,
     width: 34,
     borderRadius: radius.pill,
     backgroundColor: whiteAlpha(0.12),
     alignItems: "center",
     justifyContent: "center",
+  },
+  heroBadge: {
+    position: "absolute",
+    top: -2,
+    right: -2,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 3,
+    borderRadius: radius.pill,
+    backgroundColor: colors.counter,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: colors.ink,
+  },
+  heroBadgeTexto: {
+    fontFamily: fonts.bold,
+    fontSize: fontSize.micro,
+    color: colors.white,
   },
   perfilFila: {
     flexDirection: "row",
@@ -1106,15 +1232,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: radius.pill,
-    backgroundColor: whiteAlpha(0.12),
-    borderWidth: 1,
-    borderColor: whiteAlpha(0.14),
   },
   rolChipTexto: {
     fontFamily: fonts.bold,
     fontSize: 9.5,
     letterSpacing: 0.3,
-    color: whiteAlpha(0.86),
   },
   perfilLink: {
     flexDirection: "row",
@@ -1145,36 +1267,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 11,
     color: whiteAlpha(0.6),
-  },
-  estadisticasLink: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginTop: 4,
-    padding: 12,
-    borderRadius: radius.md,
-    backgroundColor: colors.brand50,
-    borderWidth: 1,
-    borderColor: colors.brand200,
-  },
-  estadisticasLinkIcono: {
-    height: 36,
-    width: 36,
-    borderRadius: radius.icon,
-    backgroundColor: colors.brand700,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  estadisticasLinkTexto: { flex: 1, gap: 1 },
-  estadisticasLinkTitulo: {
-    fontFamily: fonts.bold,
-    fontSize: 13,
-    color: colors.brand900,
-  },
-  estadisticasLinkDetalle: {
-    fontFamily: fonts.regular,
-    fontSize: 11,
-    color: colors.textMuted,
   },
   panel: {
     marginTop: -28,
@@ -1245,7 +1337,6 @@ const styles = StyleSheet.create({
     height: 40,
     width: 40,
     borderRadius: radius.pill,
-    backgroundColor: colors.brand50,
     alignItems: "center",
     justifyContent: "center",
   },

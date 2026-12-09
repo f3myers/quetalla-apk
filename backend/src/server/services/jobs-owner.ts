@@ -15,6 +15,7 @@ import {
   type TipoEmpleo,
 } from "@/shared/types/job";
 import { falloTexto } from "@/shared/lib/validation";
+import { verificarLimitePlan } from "@/server/services/plan-limits";
 import type { UsuarioSesion } from "@/shared/types/roles";
 
 const PUESTO_MAXIMO = 100;
@@ -166,6 +167,9 @@ export async function crearMiOferta(
   datos: Record<string, unknown>,
 ): Promise<OfertaEmpleo> {
   const limpios = limpiarOferta(datos);
+
+  // Los empleos se cuentan por mes en toda la cuenta.
+  await verificarLimitePlan(usuario.id, "empleos");
 
   let oferta: OfertaEmpleo | null;
 

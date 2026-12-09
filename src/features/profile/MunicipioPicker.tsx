@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { entradaBase } from "@/components/ui/entradaBase";
 import { colors, fonts, radius, text } from "@/theme";
 import type { MunicipioOpcion } from "@/types/user";
 
@@ -210,10 +211,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   buscadorEntrada: {
+    ...entradaBase,
     flex: 1,
-    fontFamily: fonts.medium,
     fontSize: 13.5,
-    color: colors.text,
   },
   lista: { paddingHorizontal: 16, paddingBottom: 24, gap: 6 },
   fila: {

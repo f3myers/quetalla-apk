@@ -8,6 +8,7 @@ import {
   type EventoPropio,
 } from "@/server/repositories/events-owner";
 import { falloTexto, falloImagenProducto } from "@/shared/lib/validation";
+import { verificarLimitePlan } from "@/server/services/plan-limits";
 import type { UsuarioSesion } from "@/shared/types/roles";
 
 const DESCRIPCION_MAXIMA = 2000;
@@ -96,6 +97,9 @@ export async function crearMiEvento(
   datos: Record<string, unknown>,
 ): Promise<EventoPropio> {
   const limpios = limpiarEvento(datos);
+
+  // Los eventos se cuentan por mes en toda la cuenta.
+  await verificarLimitePlan(usuario.id, "eventos");
 
   let evento: EventoPropio | null;
 

@@ -41,6 +41,14 @@ export const SUPABASE_ANON_KEY = (
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? ""
 ).trim();
 
+/**
+ * WhatsApp del administrador para pagar o renovar un plan. Solo dígitos.
+ * Se cambia con `EXPO_PUBLIC_WHATSAPP_ADMIN` sin tocar el código.
+ */
+export const WHATSAPP_ADMIN = (
+  process.env.EXPO_PUBLIC_WHATSAPP_ADMIN?.trim() || "5355500000"
+).replace(/[^\d]/g, "");
+
 /** Sin estas dos variables la app puede navegar, pero no autenticarse. */
 export const SUPABASE_CONFIGURADO = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 

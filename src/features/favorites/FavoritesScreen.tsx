@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   filtroTextoActivo: { color: colors.brand700 },
   contenido: {
     paddingHorizontal: 20,
-    paddingBottom: 130,
+    paddingBottom: 24,
     gap: 10,
   },
   vacio: { alignItems: "center", paddingTop: 40 },

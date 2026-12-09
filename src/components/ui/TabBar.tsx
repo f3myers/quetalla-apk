@@ -112,24 +112,17 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
 
 const styles = StyleSheet.create({
   zona: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 14,
-    paddingTop: 8,
-    backgroundColor: "transparent",
+    backgroundColor: colors.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairline,
+    ...shadows.floating,
   },
   barra: {
     height: 62,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 6,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.hairline,
     backgroundColor: colors.white,
-    ...shadows.floating,
   },
   tab: { flex: 1, alignItems: "center", justifyContent: "center" },
   pastilla: {

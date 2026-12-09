@@ -3,6 +3,7 @@ import { usePathname, useRouter } from "expo-router";
 import {
   Bell,
   ChevronRight,
+  CreditCard,
   Heart,
   Home,
   Info,
@@ -47,6 +48,7 @@ const OPCIONES: Opcion[] = [
   { etiqueta: "Mis pedidos", ruta: "/pedidos", icono: Package },
   { etiqueta: "Carrito", ruta: "/carrito", icono: ShoppingCart },
   { etiqueta: "Mi cuenta", ruta: "/cuenta", icono: User },
+  { etiqueta: "Planes de suscripción", ruta: "/planes", icono: CreditCard },
   { etiqueta: "Sobre nosotros", ruta: "/sobre-nosotros", icono: Info },
 ];
 

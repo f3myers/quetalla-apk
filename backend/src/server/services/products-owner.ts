@@ -13,6 +13,7 @@ import {
   type EstadoProducto,
 } from "@/shared/types/product";
 import { falloImagenProducto, falloTexto } from "@/shared/lib/validation";
+import { verificarLimitePlan } from "@/server/services/plan-limits";
 import type { UsuarioSesion } from "@/shared/types/roles";
 
 const NOMBRE_MAXIMO = 140;
@@ -89,6 +90,9 @@ export async function crearMiProducto(
   datos: Record<string, unknown>,
 ): Promise<Producto> {
   const limpios = limpiarProducto(datos);
+
+  // El tope de productos se cuenta por negocio.
+  await verificarLimitePlan(usuario.id, "productos", negocioId);
 
   let producto: Producto | null;
 

@@ -6,11 +6,11 @@ import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } fro
 import BusinessCard from "@/components/business/BusinessCard";
 import EventCard from "@/components/business/EventCard";
 import EventDetailsModal from "@/components/business/EventDetailsModal";
-import InviteBoard from "@/components/business/InviteBoard";
 import JobCard from "@/components/business/JobCard";
 import JobDetailsModal from "@/components/business/JobDetailsModal";
 import ProductCard from "@/components/business/ProductCard";
 import ServiceCard from "@/components/business/ServiceCard";
+import BannerCarrusel from "@/components/ui/BannerCarrusel";
 import SideMenu from "@/components/ui/SideMenu";
 import type { EventItem } from "@/data/events";
 import type { EmpleoMock } from "@/data/jobs";
@@ -83,7 +83,7 @@ export default function Inicio() {
             ))}
           </HomeSection>
 
-          <InviteBoard />
+          <BannerCarrusel />
 
           <HomeSection
             title="Servicios cerca de ti"
@@ -143,7 +143,7 @@ export default function Inicio() {
 
 const styles = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colors.background },
-  contenido: { paddingBottom: 130 },
+  contenido: { paddingBottom: 24 },
   panel: {
     marginTop: -28,
     borderTopLeftRadius: radius.hero,

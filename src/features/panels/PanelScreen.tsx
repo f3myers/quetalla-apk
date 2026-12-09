@@ -33,6 +33,7 @@ import {
 } from "react-native";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { ErrorState } from "@/components/ui/States";
+import { entradaBase } from "@/components/ui/entradaBase";
 import MunicipioPicker from "@/features/profile/MunicipioPicker";
 import { obtenerMunicipios } from "@/features/profile/api";
 import { useSesion } from "@/features/auth/SessionProvider";
@@ -42,6 +43,7 @@ import { formatearDinero } from "@/lib/money";
 import { useRemote } from "@/services/useRemote";
 import { colors, fonts, radius, shadows, text } from "@/theme";
 import { ETIQUETAS_ESTADO_PEDIDO, type EstadoPedido } from "@/types/order";
+import { ETIQUETAS_ESTADO_SUSCRIPCION } from "@/types/plan";
 import {
   ETIQUETAS_ESTADO_ROL,
   ETIQUETAS_ROL,
@@ -50,9 +52,11 @@ import {
 import {
   accionPedidoAdmin,
   accionUsuarioAdmin,
+  asignarPlanAdmin,
   avanzarReparto,
   cargarPanelAdmin,
   cargarRepartos,
+  cargarSuscripcionesAdmin,
   cogerPedido,
   guardarConfigAdmin,
   listarMisNegocios,
@@ -61,6 +65,8 @@ import {
   type NegocioAdmin,
   type NegocioPropio,
   type PedidoAdmin,
+  type PlanAdmin,
+  type PlanUsuarioAdmin,
   type RepartoAsignado,
   type SolicitudRol,
   type UsuarioAdmin,
@@ -83,10 +89,14 @@ type Accion = {
   mensaje: string;
   confirmar: string;
   tono?: "brand" | "danger";
+  /** Pide un motivo escrito antes de confirmar. */
   requiereMotivo?: boolean;
   ejecutar: (motivo: string) => Promise<unknown>;
   exito: string;
 };
+
+/** Longitud mínima del motivo. Coincide con la validación del servidor. */
+const MOTIVO_MINIMO = 5;
 
 export default function PanelScreen() {
   const { rol } = useLocalSearchParams<{ rol?: string }>();
@@ -122,6 +132,15 @@ export default function PanelScreen() {
     [rolClave, token],
   );
 
+  // Catálogo de planes y suscripciones para el botón de asignar del panel.
+  const suscripciones = useRemote(
+    (signal) =>
+      rolClave === "administrador" && token
+        ? cargarSuscripcionesAdmin(token, signal)
+        : Promise.resolve(null),
+    [rolClave, token],
+  );
+
   const municipios = useRemote((signal) => obtenerMunicipios(signal), []);
 
   const [accion, setAccion] = useState<Accion | null>(null);
@@ -130,6 +149,7 @@ export default function PanelScreen() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [fallo, setFallo] = useState<string | null>(null);
   const [solicitudAprobar, setSolicitudAprobar] = useState<string | null>(null);
+  const [planUsuario, setPlanUsuario] = useState<UsuarioAdmin | null>(null);
   const [seccionAdmin, setSeccionAdmin] = useState("solicitudes");
   const [busquedaUsuarios, setBusquedaUsuarios] = useState("");
   const [impuesto, setImpuesto] = useState(
@@ -150,7 +170,10 @@ export default function PanelScreen() {
   const recargarTodo = () => {
     if (rolClave === "empresario") negocios.recargar();
     if (rolClave === "mensajero") repartos.recargar();
-    if (rolClave === "administrador") panel.recargar();
+    if (rolClave === "administrador") {
+      panel.recargar();
+      suscripciones.recargar();
+    }
   };
 
   const avisar = (mensaje: string) => {
@@ -326,6 +349,7 @@ export default function PanelScreen() {
           onFallo={fallar}
           onAccion={setAccion}
           onAprobar={(usuarioId) => setSolicitudAprobar(usuarioId)}
+          onAsignarPlan={setPlanUsuario}
           busqueda={busquedaUsuarios}
           onBusqueda={setBusquedaUsuarios}
           impuesto={impuesto}
@@ -377,6 +401,33 @@ export default function PanelScreen() {
         />
       )}
 
+      {planUsuario ? (
+        <PlanPicker
+          usuario={planUsuario}
+          planes={suscripciones.datos?.planes ?? []}
+          onCerrar={() => setPlanUsuario(null)}
+          onElegir={(plan) => {
+            const usuario = planUsuario;
+            setPlanUsuario(null);
+
+            if (!usuario) return;
+
+            setAccion({
+              clave: `plan-${usuario.id}`,
+              titulo: "Cambiar plan",
+              mensaje: `Se asignará el plan ${plan.nombre} a ${usuario.nombre}. Si ya tenía otro, se cancela y queda en el historial.`,
+              confirmar: "Cambiar plan",
+              ejecutar: () =>
+                asignarPlanAdmin(token, {
+                  usuarioId: usuario.id,
+                  planClave: plan.clave,
+                }),
+              exito: `Plan ${plan.nombre} asignado.`,
+            });
+          }}
+        />
+      ) : null}
+
       <AccionModal
         accion={accion}
         motivo={motivo}
@@ -387,7 +438,11 @@ export default function PanelScreen() {
           setMotivo("");
         }}
         onConfirmar={() => {
-          if (accion) void ejecutarAccion(accion, motivo);
+          if (!accion) return;
+          // El motivo es obligatorio: no se envía una acción sin él.
+          if (accion.requiereMotivo && motivo.trim().length < MOTIVO_MINIMO)
+            return;
+          void ejecutarAccion(accion, motivo);
         }}
       />
     </View>
@@ -796,6 +851,7 @@ function AdminPanel({
   onFallo,
   onAccion,
   onAprobar,
+  onAsignarPlan,
   busqueda,
   onBusqueda,
   impuesto,
@@ -816,6 +872,7 @@ function AdminPanel({
   onFallo: (error: unknown) => void;
   onAccion: (accion: Accion) => void;
   onAprobar: (usuarioId: string) => void;
+  onAsignarPlan: (usuario: UsuarioAdmin) => void;
   busqueda: string;
   onBusqueda: (valor: string) => void;
   impuesto: string;
@@ -884,12 +941,15 @@ function AdminPanel({
           accionUsuarioAdmin(token, usuario.id, "otorgar_rol", "mensajero"),
         exito: "Rol de mensajero otorgado.",
       }),
+    "asignar-plan": (usuario) => onAsignarPlan(usuario),
   };
 
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.contenido}
+      contentContainerStyle={[styles.contenido, styles.contenidoPanel]}
+      // La barra de secciones queda fija al bajar por el panel.
+      stickyHeaderIndices={[1]}
       refreshControl={
         <RefreshControl
           refreshing={panel.cargando && Boolean(datos)}
@@ -898,7 +958,7 @@ function AdminPanel({
         />
       }
     >
-      <View style={styles.resumen}>
+      <View style={[styles.resumen, styles.resumenPanel]}>
         <ResumenCifra
           valor={resumen.usuariosActivos}
           etiqueta={`Usuarios de ${resumen.usuarios}`}
@@ -921,37 +981,44 @@ function AdminPanel({
         />
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chips}
-      >
-        {[
-          { clave: "solicitudes", texto: `Solicitudes (${pendientes.length})` },
-          {
-            clave: "negocios",
-            texto: `Negocios (${resumen.negociosPendientes})`,
-          },
-          { clave: "pedidos", texto: "Pedidos" },
-          { clave: "usuarios", texto: "Usuarios" },
-          { clave: "cola", texto: "Cola de reparto" },
-          { clave: "ajustes", texto: "Ajustes" },
-        ].map((opcion) => {
-          const activa = opcion.clave === seccion;
+      <View style={styles.navFija}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chips}
+        >
+          {[
+            {
+              clave: "solicitudes",
+              texto: `Solicitudes (${pendientes.length})`,
+            },
+            {
+              clave: "negocios",
+              texto: `Negocios (${resumen.negociosPendientes})`,
+            },
+            { clave: "pedidos", texto: "Pedidos" },
+            { clave: "usuarios", texto: "Usuarios" },
+            { clave: "cola", texto: "Cola de reparto" },
+            { clave: "ajustes", texto: "Ajustes" },
+          ].map((opcion) => {
+            const activa = opcion.clave === seccion;
 
-          return (
-            <Pressable
-              key={opcion.clave}
-              onPress={() => onSeccion(opcion.clave)}
-              style={[styles.chip, activa && styles.chipActivo]}
-            >
-              <Text style={[styles.chipTexto, activa && styles.chipTextoActivo]}>
-                {opcion.texto}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+            return (
+              <Pressable
+                key={opcion.clave}
+                onPress={() => onSeccion(opcion.clave)}
+                style={[styles.chip, activa && styles.chipActivo]}
+              >
+                <Text
+                  style={[styles.chipTexto, activa && styles.chipTextoActivo]}
+                >
+                  {opcion.texto}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {seccion === "solicitudes" && (
         <View style={styles.lista}>
@@ -970,7 +1037,7 @@ function AdminPanel({
                   onAccion({
                     clave: `solicitud-${solicitud.usuarioId}`,
                     titulo: "Rechazar solicitud",
-                    mensaje: `Se rechazará la solicitud de ${solicitud.nombre}. Puedes dejar un motivo visible para la persona.`,
+                    mensaje: `Se rechazará la solicitud de ${solicitud.nombre}. Explica el motivo; la persona lo verá.`,
                     confirmar: "Rechazar",
                     tono: "danger",
                     requiereMotivo: true,
@@ -1017,7 +1084,7 @@ function AdminPanel({
                   onAccion({
                     clave: `negocio-${negocio.id}`,
                     titulo: "Rechazar negocio",
-                    mensaje: `Se rechazará ${negocio.nombre}. Indica el motivo si quieres que lo vea el dueño.`,
+                    mensaje: `Se rechazará ${negocio.nombre}. Explica el motivo para que el dueño sepa qué corregir.`,
                     confirmar: "Rechazar",
                     tono: "danger",
                     requiereMotivo: true,
@@ -1080,7 +1147,7 @@ function AdminPanel({
                     clave: `pedido-${pedido.id}`,
                     titulo: "Cancelar pedido",
                     mensaje:
-                      "Se cancelará el pedido y se avisará al cliente. Indica el motivo.",
+                      "Se cancelará el pedido y se avisará al cliente. Explica el motivo de la cancelación.",
                     confirmar: "Cancelar pedido",
                     tono: "danger",
                     requiereMotivo: true,
@@ -1404,56 +1471,92 @@ function TarjetaUsuario({
   acciones: Record<string, (usuario: UsuarioAdmin) => void>;
 }) {
   const roles = Object.entries(usuario.roles);
+  const { plan } = usuario;
+  const inicial = usuario.nombre.charAt(0).toUpperCase();
 
   return (
-    <View style={styles.tarjeta}>
-      <View style={styles.filaTitulo}>
+    <View style={styles.tarjetaUsuario}>
+      {/* Identidad de la cuenta y estado general. */}
+      <View style={styles.usuarioCabecera}>
+        <View style={styles.avatarUsuario}>
+          <Text style={styles.avatarUsuarioTexto}>{inicial}</Text>
+        </View>
+
         <View style={styles.filaTexto}>
           <Text style={text.card} numberOfLines={1}>
             {usuario.nombre}
           </Text>
           <Text style={text.caption} numberOfLines={1}>
-            {usuario.correo} · {usuario.pedidos} pedidos
+            {usuario.correo}
           </Text>
-          <View style={styles.filaRoles}>
-            {roles.length === 0 ? (
-              <Text style={text.caption}>Sin roles</Text>
-            ) : (
-              roles.map(([clave, estado]) => (
-                <Pill
-                  key={clave}
-                  texto={`${ETIQUETAS_ROL[clave as RolClave] ?? clave}: ${
-                    ETIQUETAS_ESTADO_ROL[
-                      estado as keyof typeof ETIQUETAS_ESTADO_ROL
-                    ] ?? estado
-                  }`}
-                  tono={
-                    estado === "activo"
-                      ? "success"
-                      : estado === "pendiente"
-                        ? "warning"
-                        : "danger"
-                  }
-                />
-              ))
-            )}
-          </View>
+          <Text style={text.caption}>{usuario.pedidos} pedidos</Text>
         </View>
+
         <Pill
           texto={usuario.activo ? "Activa" : "Suspendida"}
           tono={usuario.activo ? "success" : "danger"}
         />
       </View>
 
-      <View style={styles.filaBotones}>
-        <MiniBoton
-          titulo={usuario.activo ? "Suspender" : "Reactivar"}
-          variante={usuario.activo ? "peligro" : "secundario"}
-          cargando={ocupado}
-          onPress={() =>
-            acciones[usuario.activo ? "suspender" : "reactivar"](usuario)
-          }
-        />
+      {/* Plan vigente, con el botón para cambiarlo. */}
+      <View style={styles.usuarioBloque}>
+        <Text style={styles.usuarioEtiqueta}>PLAN</Text>
+
+        <View style={styles.planFila}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.planNombre}>
+              {plan.nombre}
+              {plan.heredado ? " · heredado" : ""}
+            </Text>
+            <Text style={text.caption}>{detallePlanAdmin(plan)}</Text>
+          </View>
+
+          {usuario.activo ? (
+            <Pressable
+              onPress={() => acciones["asignar-plan"](usuario)}
+              style={({ pressed }) => [
+                styles.botonPlan,
+                pressed && styles.pulsado,
+              ]}
+              accessibilityRole="button"
+            >
+              <Text style={styles.botonPlanTexto}>Cambiar plan</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
+
+      {/* Roles de la cuenta, en una fila aparte. */}
+      <View style={styles.usuarioBloque}>
+        <Text style={styles.usuarioEtiqueta}>ROLES</Text>
+
+        <View style={styles.filaRoles}>
+          {roles.length === 0 ? (
+            <Text style={text.caption}>Sin roles</Text>
+          ) : (
+            roles.map(([clave, estado]) => (
+              <Pill
+                key={clave}
+                texto={`${ETIQUETAS_ROL[clave as RolClave] ?? clave}: ${
+                  ETIQUETAS_ESTADO_ROL[
+                    estado as keyof typeof ETIQUETAS_ESTADO_ROL
+                  ] ?? estado
+                }`}
+                tono={
+                  estado === "activo"
+                    ? "success"
+                    : estado === "pendiente"
+                      ? "warning"
+                      : "danger"
+                }
+              />
+            ))
+          )}
+        </View>
+      </View>
+
+      {/* Acciones de la cuenta. El plan se cambia en su bloque. */}
+      <View style={styles.accionesUsuario}>
         {usuario.activo && !usuario.roles.mensajero ? (
           <MiniBoton
             titulo="Dar mensajero"
@@ -1461,8 +1564,87 @@ function TarjetaUsuario({
             onPress={() => acciones["otorgar-mensajero"](usuario)}
           />
         ) : null}
+
+        <MiniBoton
+          titulo={usuario.activo ? "Suspender cuenta" : "Reactivar cuenta"}
+          variante={usuario.activo ? "peligro" : "secundario"}
+          cargando={ocupado}
+          onPress={() =>
+            acciones[usuario.activo ? "suspender" : "reactivar"](usuario)
+          }
+        />
       </View>
     </View>
+  );
+}
+
+/**
+ * Selector de plan para una cuenta. Se abre con «Cambiar plan» en la
+ * tarjeta de usuario. Al elegir, el panel pide confirmación.
+ */
+function PlanPicker({
+  usuario,
+  planes,
+  onCerrar,
+  onElegir,
+}: {
+  usuario: UsuarioAdmin;
+  planes: PlanAdmin[];
+  onCerrar: () => void;
+  onElegir: (plan: PlanAdmin) => void;
+}) {
+  return (
+    <Modal
+      visible
+      transparent
+      animationType="fade"
+      onRequestClose={onCerrar}
+      statusBarTranslucent
+    >
+      <View style={styles.modalVelo}>
+        <Pressable style={styles.modalFondo} onPress={onCerrar} />
+
+        <View style={styles.modalCaja}>
+          <View style={styles.modalCabecera}>
+            <Text style={[text.h3, { flex: 1 }]}>Cambiar plan</Text>
+            <Pressable onPress={onCerrar} hitSlop={8}>
+              <X size={17} color={colors.textMuted} />
+            </Pressable>
+          </View>
+
+          <Text style={[text.bodySmall, { marginTop: 8 }]}>
+            Elige el plan de {usuario.nombre}. Un solo plan queda vigente.
+          </Text>
+
+          <View style={styles.planesLista}>
+            {planes.map((plan) => (
+              <Pressable
+                key={plan.clave}
+                onPress={() => onElegir(plan)}
+                style={({ pressed }) => [
+                  styles.planOpcion,
+                  pressed && styles.pulsado,
+                ]}
+                accessibilityRole="button"
+              >
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={text.card}>{plan.nombre}</Text>
+                  <Text style={text.caption}>
+                    {plan.pago ? "De pago" : "Gratis"} ·{" "}
+                    {plan.duracionMeses === null
+                      ? "Sin vencimiento"
+                      : `Vence en ${plan.duracionMeses} mes${
+                          plan.duracionMeses === 1 ? "" : "es"
+                        }`}
+                  </Text>
+                </View>
+                <ChevronRight size={16} color={colors.textSoft} />
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -1509,14 +1691,20 @@ function AccionModal({
           ) : null}
 
           {accion?.requiereMotivo ? (
-            <TextInput
-              value={motivo}
-              onChangeText={onMotivo}
-              placeholder="Motivo (opcional)"
-              placeholderTextColor={colors.textSoft}
-              multiline
-              style={[styles.entrada, styles.entradaArea]}
-            />
+            <>
+              <TextInput
+                value={motivo}
+                onChangeText={onMotivo}
+                placeholder="Motivo"
+                placeholderTextColor={colors.textSoft}
+                multiline
+                maxLength={255}
+                style={[styles.entrada, styles.entradaArea]}
+              />
+              <Text style={[text.caption, { marginTop: 6 }]}>
+                Obligatorio: mínimo 5 caracteres.
+              </Text>
+            </>
           ) : null}
 
           <View style={styles.modalBotones}>
@@ -1530,6 +1718,10 @@ function AccionModal({
               titulo={accion?.confirmar ?? "Confirmar"}
               variante={accion?.tono === "danger" ? "peligro" : "primario"}
               cargando={ocupado}
+              deshabilitado={
+                Boolean(accion?.requiereMotivo) &&
+                motivo.trim().length < MOTIVO_MINIMO
+              }
               onPress={onConfirmar}
               ancho
             />
@@ -1617,6 +1809,7 @@ function MiniBoton({
   icono,
   variante = "primario",
   cargando,
+  deshabilitado,
   ancho,
 }: {
   titulo: string;
@@ -1624,12 +1817,14 @@ function MiniBoton({
   icono?: React.ReactNode;
   variante?: "primario" | "secundario" | "peligro";
   cargando?: boolean;
+  /** Bloquea el botón, por ejemplo si falta un dato obligatorio. */
+  deshabilitado?: boolean;
   ancho?: boolean;
 }) {
   return (
     <Pressable
       onPress={onPress}
-      disabled={cargando}
+      disabled={cargando || deshabilitado}
       style={({ pressed }) => [
         styles.miniBoton,
         variante === "primario" && styles.miniPrimario,
@@ -1637,7 +1832,7 @@ function MiniBoton({
         variante === "peligro" && styles.miniPeligro,
         ancho && styles.miniAncho,
         pressed && styles.pulsado,
-        cargando && { opacity: 0.6 },
+        (cargando || deshabilitado) && { opacity: 0.5 },
       ]}
       accessibilityRole="button"
     >
@@ -1679,6 +1874,20 @@ function LineaDato({
       </Text>
     </View>
   );
+}
+
+/** Frase corta del plan: costo, estado y vencimiento. */
+function detallePlanAdmin(plan: PlanUsuarioAdmin): string {
+  if (!plan.pago) return "Sin costo · sin vencimiento";
+
+  const estado =
+    ETIQUETAS_ESTADO_SUSCRIPCION[
+      plan.estado as keyof typeof ETIQUETAS_ESTADO_SUSCRIPCION
+    ] ?? plan.estado;
+
+  return `De pago · ${estado}${
+    plan.venceEn ? ` · vence ${fechaCorta(plan.venceEn)}` : ""
+  }`;
 }
 
 function tonoPedido(estado: EstadoPedido): Tono {
@@ -1762,6 +1971,68 @@ const styles = StyleSheet.create({
     gap: 8,
     ...shadows.card,
   },
+  // Tarjeta de usuario: identidad, plan, roles y acciones por separado.
+  tarjetaUsuario: {
+    backgroundColor: colors.white,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    padding: 14,
+    gap: 12,
+    ...shadows.card,
+  },
+  usuarioCabecera: { flexDirection: "row", alignItems: "center", gap: 10 },
+  avatarUsuario: {
+    height: 42,
+    width: 42,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brand50,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarUsuarioTexto: {
+    fontFamily: fonts.extrabold,
+    fontSize: 16,
+    color: colors.brand700,
+  },
+  usuarioBloque: {
+    gap: 6,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  usuarioEtiqueta: {
+    fontFamily: fonts.bold,
+    fontSize: 9.5,
+    letterSpacing: 0.8,
+    color: colors.textSoft,
+    textTransform: "uppercase",
+  },
+  planFila: { flexDirection: "row", alignItems: "center", gap: 10 },
+  planNombre: {
+    fontFamily: fonts.bold,
+    fontSize: 13.5,
+    color: colors.text,
+  },
+  botonPlan: {
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brand50,
+    borderWidth: 1,
+    borderColor: colors.brand200,
+  },
+  botonPlanTexto: {
+    fontFamily: fonts.bold,
+    fontSize: 10.5,
+    color: colors.brand700,
+  },
+  accionesUsuario: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    justifyContent: "flex-end",
+  },
   tarjetaLista: {},
   negocioFila: { flexDirection: "row", alignItems: "center", gap: 10 },
   negocioImagen: {
@@ -1836,6 +2107,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: 9,
   },
+  // El panel quita el `gap` para que la barra fija no deje huecos.
+  contenidoPanel: { gap: 0 },
+  resumenPanel: { marginBottom: 12 },
+  // Fondo opaco para que el contenido no se vea detrás de la barra fija.
+  navFija: {
+    marginHorizontal: -16,
+    marginBottom: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    backgroundColor: colors.background,
+    zIndex: 2,
+  },
   chips: { gap: 8, paddingVertical: 2, paddingRight: 16 },
   chip: {
     height: 34,
@@ -1861,10 +2144,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
   },
   buscadorTexto: {
+    ...entradaBase,
     flex: 1,
     fontFamily: fonts.regular,
     fontSize: 12.5,
-    color: colors.text,
   },
   etiquetaCampo: {
     fontFamily: fonts.semibold,
@@ -1873,6 +2156,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   entrada: {
+    ...entradaBase,
     height: 42,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -1881,7 +2165,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     fontFamily: fonts.regular,
     fontSize: 13,
-    color: colors.text,
     marginTop: 4,
   },
   entradaArea: { height: 72, paddingTop: 9, textAlignVertical: "top" },
@@ -1931,4 +2214,15 @@ const styles = StyleSheet.create({
   },
   modalCabecera: { flexDirection: "row", alignItems: "center", gap: 10 },
   modalBotones: { flexDirection: "row", gap: 8, marginTop: 14 },
+  planesLista: { gap: 8, marginTop: 12 },
+  planOpcion: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 12,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+  },
 });

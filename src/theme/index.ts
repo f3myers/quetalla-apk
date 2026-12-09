@@ -52,6 +52,23 @@ export const colors = {
 } as const;
 
 /**
+ * Tonos de acento para iconos y etiquetas.
+ * Cada tono tiene un fondo muy claro y un color fuerte para el icono o el texto.
+ */
+export const accents = {
+  violet: { soft: "#ede9fe", strong: "#6d28d9" },
+  blue: { soft: "#dbeafe", strong: "#1d4ed8" },
+  sky: { soft: "#e0f2fe", strong: "#0369a1" },
+  teal: { soft: "#ccfbf1", strong: "#0f766e" },
+  green: { soft: "#dcfce7", strong: "#15803d" },
+  amber: { soft: "#fef3c7", strong: "#b45309" },
+  rose: { soft: "#ffe4e6", strong: "#be123c" },
+  indigo: { soft: "#e0e7ff", strong: "#4338ca" },
+} as const;
+
+export type Tono = keyof typeof accents;
+
+/**
  * Alfa sobre los colores base, para no repetir `rgba(...)` sueltos.
  * El valor se conserva exactamente igual que antes de tokenizar.
  */
@@ -71,6 +88,8 @@ export const gradients = {
   dark: [colors.brand600, colors.brand900] as const,
   /** Ficha de negocio sin portada. */
   cover: [colors.brand700, colors.ink] as const,
+  /** Banner de promoción del Inicio: morados de la marca. */
+  promo: ["#8b5cf6", "#6d28d9", "#3f238f"] as const,
   /** Velo del hero del inicio: denso a la izquierda, deja ver la foto a la derecha. */
   heroVeladura: [
     colors.ink,

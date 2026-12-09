@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import HeroFondo from "@/components/ui/HeroFondo";
+import { entradaBase } from "@/components/ui/entradaBase";
 import { colors, fonts, fontSize, radius, shadows, whiteAlpha } from "@/theme";
 
 export type TabExplorar = "producto" | "negocio" | "servicio" | "empleo" | "evento";
@@ -268,10 +269,10 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   input: {
+    ...entradaBase,
     flex: 1,
     fontFamily: fonts.regular,
     fontSize: 13.5,
-    color: colors.text,
     paddingVertical: 0,
   },
   limpiar: {

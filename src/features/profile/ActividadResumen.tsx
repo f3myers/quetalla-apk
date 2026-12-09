@@ -1,10 +1,10 @@
-import { ArrowUpRight, CalendarDays, Compass, Heart, Package } from "lucide-react-native";
-import { ChartColumn } from "lucide-react-native";
+import { ArrowUpRight, ChartColumn, Compass } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ETIQUETAS_ESTADO_PEDIDO } from "@/types/order";
 import type { PedidoDetalle } from "@/types/order";
 import { fechaCorta } from "@/lib/fecha";
 import { colors, fonts, radius, text } from "@/theme";
+import { cuentaStyles } from "@/features/profile/cuentaStyles";
 
 type Props = {
   pedidos: PedidoDetalle[];
@@ -31,13 +31,13 @@ export default function ActividadResumen({
     return (
       <View style={styles.seccion}>
         <Text style={[text.eyebrow, styles.seccionTitulo]}>TU ACTIVIDAD</Text>
-        <View style={styles.carta}>
-          <View style={styles.beneficio}>
-            <View style={styles.beneficioIcono}>
+        <View style={cuentaStyles.carta}>
+          <View style={cuentaStyles.beneficio}>
+            <View style={cuentaStyles.beneficioIcono}>
               <Compass size={16} color={colors.brand700} strokeWidth={2.1} />
             </View>
-            <View style={styles.beneficioTexto}>
-              <Text style={styles.beneficioTitulo}>Aquí empezará tu actividad</Text>
+            <View style={cuentaStyles.beneficioTexto}>
+              <Text style={cuentaStyles.beneficioTitulo}>Aquí empezará tu actividad</Text>
               <Text style={text.caption}>
                 Guarda negocios y sigue tus pedidos desde un solo sitio.
               </Text>
@@ -135,29 +135,6 @@ function Dato({
 const styles = StyleSheet.create({
   seccion: { gap: 9 },
   seccionTitulo: { color: colors.textSoft, marginLeft: 2 },
-  carta: {
-    padding: 16,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    gap: 12,
-  },
-  beneficio: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
-  beneficioIcono: {
-    height: 30,
-    width: 30,
-    borderRadius: radius.xs,
-    backgroundColor: colors.brand50,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  beneficioTexto: { flex: 1, gap: 1 },
-  beneficioTitulo: {
-    fontFamily: fonts.bold,
-    fontSize: 12.5,
-    color: colors.text,
-  },
   botonActivar: {
     marginTop: 8,
     flexDirection: "row",

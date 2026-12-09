@@ -30,6 +30,7 @@ import {
   guardarConfiguracionPedido,
   leerConfiguracionPedido,
 } from "@/server/repositories/order-config";
+import { actualizarEstadosPorFecha } from "@/server/repositories/subscriptions";
 import {
   listarSolicitudesMensajero,
   notificar,
@@ -108,7 +109,11 @@ export async function resolverSolicitudMensajero(
   const motivo = MOTIVO(datos.motivo);
 
   if (motivo.length < 5) {
-    throw new ApiError(400, "motivo_requerido", "Explica brevemente el motivo del rechazo.");
+    throw new ApiError(
+      400,
+      "motivo_requerido",
+      "Explica el motivo del rechazo (mínimo 5 caracteres).",
+    );
   }
 
   const rechazado = await conActor(actor.id, "administrador", (tx) =>
@@ -185,7 +190,11 @@ export async function verificarNegocio(
   const texto = MOTIVO(motivo);
 
   if (accion === "rechazar" && texto.length < 5) {
-    throw new ApiError(400, "motivo_requerido", "Explica el motivo del rechazo.");
+    throw new ApiError(
+      400,
+      "motivo_requerido",
+      "Explica el motivo del rechazo (mínimo 5 caracteres).",
+    );
   }
 
   const resultado = await actualizarVerificacion(
@@ -305,7 +314,11 @@ export async function cancelarPedido(
   const texto = MOTIVO(motivo);
 
   if (texto.length < 5) {
-    throw new ApiError(400, "motivo_requerido", "La cancelación necesita un motivo.");
+    throw new ApiError(
+      400,
+      "motivo_requerido",
+      "La cancelación necesita un motivo de al menos 5 caracteres.",
+    );
   }
 
   const [pedido] = await sql<{ estado: string }[]>`
@@ -551,6 +564,9 @@ export async function cambiarCuentaUsuario(
 }
 
 export async function cargarPanelAdmin() {
+  // Pone al día los planes vencidos antes de mostrarlos en el panel.
+  await actualizarEstadosPorFecha();
+
   // En serie: cada consulta reutiliza la conexión abierta y el pooler no
   // recibe una ráfaga de conexiones nuevas al abrir el panel.
   const solicitudes = await consultaConReintento(listarSolicitudesMensajero);

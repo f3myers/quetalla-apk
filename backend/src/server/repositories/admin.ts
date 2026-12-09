@@ -4,6 +4,8 @@ import { sql } from "@/server/database/client";
 import { siguientesEstadosAdmin } from "@/shared/lib/orders";
 import type { EstadoPedido } from "@/shared/types/orders";
 import type { RolClave, RolEstado } from "@/shared/types/roles";
+import { PLANES_SUSCRIPCION } from "@/shared/types/plans";
+import type { ClavePlan, EstadoSuscripcion } from "@/shared/types/plans";
 
 /** Acepta tanto la conexión normal como una transacción abierta. */
 type Db = postgres.Sql | postgres.TransactionSql;
@@ -665,6 +667,16 @@ export async function listarColaReparto(): Promise<ColaReparto[]> {
   }));
 }
 
+export type PlanUsuarioAdmin = {
+  clave: ClavePlan;
+  nombre: string;
+  /** `true` si el plan se paga. */
+  pago: boolean;
+  estado: EstadoSuscripcion;
+  venceEn: string | null;
+  heredado: boolean;
+};
+
 export type UsuarioAdmin = {
   id: string;
   nombre: string;
@@ -674,6 +686,8 @@ export type UsuarioAdmin = {
   creadoEn: string;
   pedidos: number;
   roles: Partial<Record<RolClave, RolEstado>>;
+  /** Plan efectivo de la cuenta. Siempre existe: como mínimo, Gratis. */
+  plan: PlanUsuarioAdmin;
 };
 
 export type ResumenAdmin = {
@@ -750,7 +764,11 @@ export async function listarUsuariosAdmin(): Promise<UsuarioAdmin[]> {
     activo: boolean;
     creadoen: Date;
     pedidos: number;
+    negocios: number;
     roles: Record<string, RolEstado> | null;
+    planclave: ClavePlan | null;
+    planestado: EstadoSuscripcion | null;
+    planvenceen: Date | null;
   }[]>`
     select
       u.idusuario, u.nombre, u.correo, u.perfilcompleto, u.activo, u.creadoen,
@@ -761,7 +779,33 @@ export async function listarUsuariosAdmin(): Promise<UsuarioAdmin[]> {
       ) as roles,
       (
         select count(*) from pedido p where p.usuarioidusuario = u.idusuario
-      )::int as pedidos
+      )::int as pedidos,
+      (
+        select count(*) from negocio n
+         where n.usuarioidusuario = u.idusuario
+           and n.eliminadoen is null
+      )::int as negocios,
+      (
+        select s.planclave from suscripcion s
+         where s.usuarioidusuario = u.idusuario
+           and s.estado in ('pendiente_pago', 'activa', 'por_vencer')
+         order by s.creadoen desc
+         limit 1
+      ) as planclave,
+      (
+        select s.estado from suscripcion s
+         where s.usuarioidusuario = u.idusuario
+           and s.estado in ('pendiente_pago', 'activa', 'por_vencer')
+         order by s.creadoen desc
+         limit 1
+      ) as planestado,
+      (
+        select s.venceen from suscripcion s
+         where s.usuarioidusuario = u.idusuario
+           and s.estado in ('pendiente_pago', 'activa', 'por_vencer')
+         order by s.creadoen desc
+         limit 1
+      ) as planvenceen
     from usuario u
     left join usuariorol ur on ur.usuarioidusuario = u.idusuario
     left join rol r on r.idrol = ur.rolidrol
@@ -770,16 +814,68 @@ export async function listarUsuariosAdmin(): Promise<UsuarioAdmin[]> {
     limit 200
   `;
 
-  return rows.map((row) => ({
-    id: row.idusuario,
-    nombre: row.nombre,
-    correo: row.correo,
-    perfilCompleto: row.perfilcompleto,
-    activo: row.activo,
-    creadoEn: row.creadoen.toISOString(),
-    pedidos: row.pedidos,
-    roles: (row.roles ?? {}) as Partial<Record<RolClave, RolEstado>>,
-  }));
+  return rows.map((row) => {
+    const roles = (row.roles ?? {}) as Partial<Record<RolClave, RolEstado>>;
+
+    return {
+      id: row.idusuario,
+      nombre: row.nombre,
+      correo: row.correo,
+      perfilCompleto: row.perfilcompleto,
+      activo: row.activo,
+      creadoEn: row.creadoen.toISOString(),
+      pedidos: row.pedidos,
+      roles,
+      plan: planVigente(row, roles),
+    };
+  });
+}
+
+/**
+ * Plan efectivo que se muestra en el panel. Si no hay suscripción, un
+ * empresario con negocios ya publicados conserva el plan Negocio heredado;
+ * el resto de cuentas queda en el plan Gratis.
+ */
+function planVigente(
+  row: {
+    planclave: ClavePlan | null;
+    planestado: EstadoSuscripcion | null;
+    planvenceen: Date | null;
+    negocios: number;
+  },
+  roles: Partial<Record<RolClave, RolEstado>>,
+): PlanUsuarioAdmin {
+  if (row.planclave) {
+    return {
+      clave: row.planclave,
+      nombre: PLANES_SUSCRIPCION[row.planclave].nombre,
+      pago: PLANES_SUSCRIPCION[row.planclave].pago,
+      estado: row.planestado ?? "activa",
+      venceEn: row.planvenceen?.toISOString() ?? null,
+      heredado: false,
+    };
+  }
+
+  if (roles.empresario === "activo" && row.negocios > 0) {
+    return {
+      clave: "negocio",
+      nombre: PLANES_SUSCRIPCION.negocio.nombre,
+      pago: false,
+      estado: "activa",
+      venceEn: null,
+      heredado: true,
+    };
+  }
+
+  // Toda cuenta tiene el plan Gratis aunque no tenga suscripción.
+  return {
+    clave: "comprador",
+    nombre: PLANES_SUSCRIPCION.comprador.nombre,
+    pago: false,
+    estado: "activa",
+    venceEn: null,
+    heredado: false,
+  };
 }
 
 export async function cambiarEstadoCuenta(

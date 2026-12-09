@@ -1,12 +1,6 @@
 import { useRouter } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import {
-  Compass,
-  FileText,
-  Home,
-  PlusCircle,
-  ShieldCheck,
-} from "lucide-react-native";
+import { FileText, Home, ShieldCheck } from "lucide-react-native";
 import {
   Pressable,
   ScrollView,
@@ -111,32 +105,6 @@ export default function InfoScreen({
         </Text>
       </ScrollView>
     </View>
-  );
-}
-
-export function SobreNosotrosScreen() {
-  return (
-    <InfoScreen
-      eyebrow="QUIÉNES SOMOS"
-      titulo="Sobre QuéTalla"
-      descripcion="QuéTalla es un directorio para descubrir los negocios, productos, empleos y eventos de Cuba."
-      icono={Compass}
-      estadoTitulo="Seguimos construyendo"
-      estadoDescripcion="Estamos reuniendo los negocios de tu ciudad y preparando nuevas formas de descubrirlos. Si tienes un negocio, puedes solicitar el rol de empresario desde tu perfil."
-      acciones={[
-        {
-          ruta: "/explorar",
-          etiqueta: "Explorar negocios",
-          icono: Compass,
-          primaria: true,
-        },
-        {
-          ruta: "/perfil",
-          etiqueta: "Solicitar rol de empresario",
-          icono: PlusCircle,
-        },
-      ]}
-    />
   );
 }
 

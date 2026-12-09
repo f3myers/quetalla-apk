@@ -10,6 +10,7 @@ import {
   type TextInputProps,
 } from "react-native";
 import { colors, fonts, radius, text } from "@/theme";
+import { entradaBase } from "@/components/ui/entradaBase";
 
 type Props = {
   etiqueta: string;
@@ -138,11 +139,10 @@ const styles = StyleSheet.create({
   cajaApagada: { backgroundColor: colors.background },
   icono: { opacity: 0.9 },
   entrada: {
+    ...entradaBase,
     flex: 1,
     paddingVertical: 12,
-    fontFamily: fonts.medium,
     fontSize: 14.5,
-    color: colors.text,
   },
   entradaAlta: { minHeight: 72, textAlignVertical: "top" },
   error: {
