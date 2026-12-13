@@ -15,6 +15,9 @@ export type NegocioPropio = {
   estadoVerificacion: "pendiente" | "verificado" | "rechazado";
   verificado: boolean;
   motivoRechazo: string | null;
+  /** `true` si la administración lo ocultó temporalmente. */
+  suspendido: boolean;
+  motivoSuspension: string | null;
   creadoEn: string;
 };
 
@@ -48,13 +51,17 @@ export async function listarNegociosDeUsuario(
     estadoverificacion: NegocioPropio["estadoVerificacion"];
     verificado: boolean;
     motivorechazo: string | null;
+    suspendido: boolean;
+    motivosuspension: string | null;
     creadoen: Date;
   }[]>`
     select
       n.idnegocio, n.nombre, n.slug, n.tipo, n.direccion,
       n.descripcioncorta,
       mu.nombre as municipio,
-      n.estadoverificacion, n.verificado, n.motivorechazo, n.creadoen,
+      n.estadoverificacion, n.verificado, n.motivorechazo,
+      n.suspendidoen is not null as suspendido, n.motivosuspension,
+      n.creadoen,
       (
         select i.url
           from imagennegocio i
@@ -82,6 +89,8 @@ export async function listarNegociosDeUsuario(
     estadoVerificacion: row.estadoverificacion,
     verificado: row.verificado,
     motivoRechazo: row.motivorechazo,
+    suspendido: row.suspendido,
+    motivoSuspension: row.motivosuspension,
     creadoEn: row.creadoen.toISOString(),
   }));
 }
@@ -146,11 +155,22 @@ export async function crearNegocio(
   return { id, slug };
 }
 
-export async function actualizarNegocio(
-  usuarioId: string,
+/**
+ * Guarda los datos de un negocio. Con `usuarioId` exige que sea su dueño y
+ * que no esté suspendido; sin él, solo lo usa la administración.
+ */
+async function guardarDatosNegocio(
   negocioId: string,
   datos: DatosNegocio,
+  usuarioId: string | null,
 ): Promise<boolean> {
+  const filtroDueno = usuarioId
+    ? sql`and usuarioidusuario = ${usuarioId}`
+    : sql``;
+  const filtroEliminado = usuarioId
+    ? sql`and eliminadoen is null and suspendidoen is null`
+    : sql``;
+
   const rows = await sql<{ idnegocio: string }[]>`
     update public.negocio
        set nombre = ${datos.nombre},
@@ -167,12 +187,55 @@ export async function actualizarNegocio(
            municipioidmunicipio = ${datos.municipioId},
            actualizadoen = now()
      where idnegocio = ${negocioId}
-       and usuarioidusuario = ${usuarioId}
-       and eliminadoen is null
+       ${filtroDueno}
+       ${filtroEliminado}
     returning idnegocio
   `;
 
   return Boolean(rows[0]);
+}
+
+export async function actualizarNegocio(
+  usuarioId: string,
+  negocioId: string,
+  datos: DatosNegocio,
+): Promise<boolean> {
+  return guardarDatosNegocio(negocioId, datos, usuarioId);
+}
+
+/** Edición desde el panel: no exige dueño ni negocio activo. */
+export async function actualizarNegocioPorAdmin(
+  negocioId: string,
+  datos: DatosNegocio,
+): Promise<boolean> {
+  return guardarDatosNegocio(negocioId, datos, null);
+}
+
+/** Oculta o vuelve a mostrar un negocio. Devuelve su dueño para avisarle. */
+export async function cambiarSuspensionNegocio(
+  negocioId: string,
+  suspendido: boolean,
+  actorId: string,
+  motivo: string | null,
+): Promise<{ duenoId: string; nombre: string } | null> {
+  const rows = await sql<
+    { usuarioidusuario: string; nombre: string }[]
+  >`
+    update negocio
+       set suspendidoen = case when ${suspendido} then now() else null end,
+           suspendidopor = case when ${suspendido} then ${actorId}::uuid else null end,
+           motivosuspension = case when ${suspendido} then ${motivo} else null end,
+           actualizadoen = now()
+     where idnegocio = ${negocioId}
+       and eliminadoen is null
+    returning usuarioidusuario, nombre
+  `;
+
+  const row = rows[0];
+
+  return row
+    ? { duenoId: row.usuarioidusuario, nombre: row.nombre }
+    : null;
 }
 
 /** Borrado lógico: los pedidos y reseñas históricos siguen referenciándolo. */
@@ -186,25 +249,37 @@ export async function eliminarNegocio(
      where idnegocio = ${negocioId}
        and usuarioidusuario = ${usuarioId}
        and eliminadoen is null
+       and suspendidoen is null
     returning idnegocio
   `;
 
   return Boolean(rows[0]);
 }
 
-export async function findNegocioDeUsuario(
-  usuarioId: string,
+export type NegocioConDatos = DatosNegocio & {
+  id: string;
+  slug: string;
+  municipio: string;
+  estadoVerificacion: NegocioPropio["estadoVerificacion"];
+  portada: string | null;
+  suspendido: boolean;
+  motivoSuspension: string | null;
+  duenoId: string;
+};
+
+/**
+ * Busca un negocio por id. Con `usuarioId` exige dueño; el dueño puede ver
+ * los suspendidos, pero no editarlos.
+ */
+async function buscarNegocio(
   negocioId: string,
-): Promise<
-  | (DatosNegocio & {
-      id: string;
-      slug: string;
-      municipio: string;
-      estadoVerificacion: NegocioPropio["estadoVerificacion"];
-      portada: string | null;
-    })
-  | null
-> {
+  usuarioId: string | null,
+): Promise<NegocioConDatos | null> {
+  const filtroDueno = usuarioId
+    ? sql`and n.usuarioidusuario = ${usuarioId}`
+    : sql``;
+  const filtroEliminado = usuarioId ? sql`and n.eliminadoen is null` : sql``;
+
   const rows = await sql<{
     idnegocio: string;
     slug: string;
@@ -223,11 +298,16 @@ export async function findNegocioDeUsuario(
     instagram: string | null;
     facebook: string | null;
     portada: string | null;
+    suspendido: boolean;
+    motivosuspension: string | null;
+    usuarioidusuario: string;
   }[]>`
     select n.idnegocio, n.slug, n.nombre, n.tipo, n.descripcioncorta,
            n.descripcion, n.direccion, n.telefono, n.whatsapp, n.correo,
            n.municipioidmunicipio, mu.nombre as municipio,
            n.estadoverificacion, n.sitioweb, n.instagram, n.facebook,
+           n.usuarioidusuario,
+           n.suspendidoen is not null as suspendido, n.motivosuspension,
            (
              select i.url
                from imagennegocio i
@@ -239,8 +319,8 @@ export async function findNegocioDeUsuario(
       from negocio n
       join municipio mu on mu.idmunicipio = n.municipioidmunicipio
      where n.idnegocio = ${negocioId}
-       and n.usuarioidusuario = ${usuarioId}
-       and n.eliminadoen is null
+       ${filtroDueno}
+       ${filtroEliminado}
      limit 1
   `;
 
@@ -265,8 +345,25 @@ export async function findNegocioDeUsuario(
         instagram: row.instagram,
         facebook: row.facebook,
         portada: row.portada,
+        suspendido: row.suspendido,
+        motivoSuspension: row.motivosuspension,
+        duenoId: row.usuarioidusuario,
       }
     : null;
+}
+
+export async function findNegocioDeUsuario(
+  usuarioId: string,
+  negocioId: string,
+): Promise<NegocioConDatos | null> {
+  return buscarNegocio(negocioId, usuarioId);
+}
+
+/** Datos completos para el formulario de edición del panel. */
+export async function findNegocioAdmin(
+  negocioId: string,
+): Promise<NegocioConDatos | null> {
+  return buscarNegocio(negocioId, null);
 }
 
 /**
@@ -285,6 +382,7 @@ export async function guardarPortadaNegocio(
      where idnegocio = ${negocioId}
        and usuarioidusuario = ${usuarioId}
        and eliminadoen is null
+       and suspendidoen is null
      limit 1
   `;
 

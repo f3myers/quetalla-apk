@@ -160,6 +160,7 @@ export async function findNegocioBySlug(slug: string): Promise<Negocio | null> {
     ${FROM}
     WHERE n.slug = ${slug}
       AND n.eliminadoen IS NULL
+      AND n.suspendidoen IS NULL
     LIMIT 1
   `;
 
@@ -184,8 +185,8 @@ export async function findNegocios({
     ${FROM}
     ${
       patron
-        ? sql`WHERE n.eliminadoen IS NULL AND (n.nombre ILIKE ${patron} OR n.descripcioncorta ILIKE ${patron})`
-        : sql`WHERE n.eliminadoen IS NULL`
+        ? sql`WHERE n.eliminadoen IS NULL AND n.suspendidoen IS NULL AND (n.nombre ILIKE ${patron} OR n.descripcioncorta ILIKE ${patron})`
+        : sql`WHERE n.eliminadoen IS NULL AND n.suspendidoen IS NULL`
     }
     ORDER BY n.nombre ASC
     LIMIT ${limite}
@@ -200,6 +201,7 @@ export async function findNegociosDestacados(limite = 12): Promise<Negocio[]> {
     ${FROM}
     WHERE n.destacado = true
       AND n.eliminadoen IS NULL
+      AND n.suspendidoen IS NULL
     ORDER BY n.valoracionpromedio DESC, n.nombre ASC
     LIMIT ${limite}
   `;

@@ -90,6 +90,7 @@ export async function listarProductosPublicos(slug: string): Promise<Producto[]>
     ${DESDE}
     where n.slug = ${slug}
       and n.eliminadoen is null
+      and n.suspendidoen is null
     order by case p.estado
                when 'disponible' then 0
                when 'encargo' then 1
@@ -139,6 +140,7 @@ export async function listarCatalogoProductos(
     join municipio mu on mu.idmunicipio = n.municipioidmunicipio
     join provincia pr on pr.idprovincia = mu.provinciaidprovincia
     where n.eliminadoen is null
+      and n.suspendidoen is null
       ${
         patron
           ? sql`and (p.nombreproducto ilike ${patron} or c.nombrecategoriaproducto ilike ${patron})`
@@ -188,6 +190,7 @@ export async function crearProducto(
      where idnegocio = ${negocioId}
        and usuarioidusuario = ${usuarioId}
        and eliminadoen is null
+       and suspendidoen is null
      limit 1
   `;
 
@@ -237,6 +240,7 @@ export async function actualizarProducto(
        and n.idnegocio = p.negocioidnegocio
        and n.usuarioidusuario = ${usuarioId}
        and n.eliminadoen is null
+       and n.suspendidoen is null
     returning p.idproducto
   `;
 
@@ -265,6 +269,7 @@ export async function actualizarEstadoProducto(
        and n.idnegocio = p.negocioidnegocio
        and n.usuarioidusuario = ${usuarioId}
        and n.eliminadoen is null
+       and n.suspendidoen is null
     returning p.idproducto
   `;
 
@@ -281,6 +286,8 @@ export async function eliminarProducto(
      where p.idproducto = ${productoId}
        and n.idnegocio = p.negocioidnegocio
        and n.usuarioidusuario = ${usuarioId}
+       and n.eliminadoen is null
+       and n.suspendidoen is null
     returning p.idproducto
   `;
 

@@ -8,7 +8,10 @@ import {
   ChevronRight,
   ClipboardList,
   Clock3,
+  Eye,
+  EyeOff,
   MapPin,
+  Pencil,
   PackageCheck,
   Phone,
   Plus,
@@ -61,6 +64,7 @@ import {
   guardarConfigAdmin,
   listarMisNegocios,
   resolverSolicitud,
+  suspenderNegocioAdmin,
   verificarNegocioAdmin,
   type NegocioAdmin,
   type NegocioPropio,
@@ -457,7 +461,9 @@ function EmpresarioPanel({
   negocios: ReturnType<typeof useRemote<NegocioPropio[]>>;
 }) {
   const lista = negocios.datos ?? [];
-  const verificados = lista.filter((negocio) => negocio.verificado).length;
+  // Un negocio suspendido no cuenta como verificado ni como "en revisión".
+  const activos = lista.filter((negocio) => !negocio.suspendido);
+  const verificados = activos.filter((negocio) => negocio.verificado).length;
 
   if (negocios.error && !negocios.datos) {
     return (
@@ -489,7 +495,7 @@ function EmpresarioPanel({
           tono="success"
         />
         <ResumenCifra
-          valor={lista.length - verificados}
+          valor={activos.length - verificados}
           etiqueta="En revisión"
           tono="warning"
         />
@@ -557,18 +563,22 @@ function TarjetaNegocio({
           <View style={styles.filaEstado}>
             <Pill
               texto={
-                negocio.verificado
-                  ? "Verificado"
-                  : negocio.estadoVerificacion === "rechazado"
-                    ? "Rechazado"
-                    : "En revisión"
+                negocio.suspendido
+                  ? "Suspendido"
+                  : negocio.verificado
+                    ? "Verificado"
+                    : negocio.estadoVerificacion === "rechazado"
+                      ? "Rechazado"
+                      : "En revisión"
               }
               tono={
-                negocio.verificado
-                  ? "success"
-                  : negocio.estadoVerificacion === "rechazado"
-                    ? "danger"
-                    : "warning"
+                negocio.suspendido
+                  ? "danger"
+                  : negocio.verificado
+                    ? "success"
+                    : negocio.estadoVerificacion === "rechazado"
+                      ? "danger"
+                      : "warning"
               }
             />
             <Text style={text.caption}>{fechaCorta(negocio.creadoEn)}</Text>
@@ -578,7 +588,11 @@ function TarjetaNegocio({
         <ChevronRight size={16} color={colors.textSoft} />
       </View>
 
-      {negocio.motivoRechazo ? (
+      {negocio.suspendido && negocio.motivoSuspension ? (
+        <Text style={styles.motivoRechazo}>
+          Motivo de la suspensión: {negocio.motivoSuspension}
+        </Text>
+      ) : !negocio.suspendido && negocio.motivoRechazo ? (
         <Text style={styles.motivoRechazo}>{negocio.motivoRechazo}</Text>
       ) : null}
     </Pressable>
@@ -881,6 +895,7 @@ function AdminPanel({
   onRecargo: (valor: string) => void;
   onGuardarConfig: () => void;
 }) {
+  const router = useRouter();
   const datos = panel.datos;
   const resumen = datos?.resumen;
 
@@ -1096,6 +1111,38 @@ function AdminPanel({
                         textoMotivo,
                       ),
                     exito: "Negocio rechazado.",
+                  })
+                }
+                onEditar={() =>
+                  router.push(`/panel/negocio/${negocio.id}/editar?admin=1`)
+                }
+                onSuspender={() =>
+                  onAccion({
+                    clave: `negocio-${negocio.id}`,
+                    titulo: "Suspender negocio",
+                    mensaje: `${negocio.nombre} se ocultará del catálogo. Explica el motivo; el dueño lo verá.`,
+                    confirmar: "Suspender",
+                    tono: "danger",
+                    requiereMotivo: true,
+                    ejecutar: (textoMotivo) =>
+                      suspenderNegocioAdmin(
+                        token,
+                        negocio.id,
+                        "suspender",
+                        textoMotivo,
+                      ),
+                    exito: "Negocio suspendido.",
+                  })
+                }
+                onRestaurar={() =>
+                  onAccion({
+                    clave: `negocio-${negocio.id}`,
+                    titulo: "Restaurar negocio",
+                    mensaje: `${negocio.nombre} volverá a aparecer en el catálogo.`,
+                    confirmar: "Restaurar",
+                    ejecutar: () =>
+                      suspenderNegocioAdmin(token, negocio.id, "reactivar"),
+                    exito: "Negocio restaurado.",
                   })
                 }
               />
@@ -1334,11 +1381,17 @@ function TarjetaNegocioAdmin({
   ocupado,
   onVerificar,
   onRechazar,
+  onEditar,
+  onSuspender,
+  onRestaurar,
 }: {
   negocio: NegocioAdmin;
   ocupado: boolean;
   onVerificar: () => void;
   onRechazar: () => void;
+  onEditar: () => void;
+  onSuspender: () => void;
+  onRestaurar: () => void;
 }) {
   const pendiente = negocio.estadoVerificacion === "pendiente";
 
@@ -1356,39 +1409,76 @@ function TarjetaNegocioAdmin({
         </View>
         <Pill
           texto={
-            negocio.estadoVerificacion === "verificado"
-              ? "Verificado"
-              : negocio.estadoVerificacion === "rechazado"
-                ? "Rechazado"
-                : "En revisión"
+            negocio.suspendido
+              ? "Suspendido"
+              : negocio.estadoVerificacion === "verificado"
+                ? "Verificado"
+                : negocio.estadoVerificacion === "rechazado"
+                  ? "Rechazado"
+                  : "En revisión"
           }
           tono={
-            negocio.estadoVerificacion === "verificado"
-              ? "success"
-              : negocio.estadoVerificacion === "rechazado"
-                ? "danger"
-                : "warning"
+            negocio.suspendido
+              ? "danger"
+              : negocio.estadoVerificacion === "verificado"
+                ? "success"
+                : negocio.estadoVerificacion === "rechazado"
+                  ? "danger"
+                  : "warning"
           }
         />
       </View>
 
-      {pendiente ? (
-        <View style={styles.filaBotones}>
-          <MiniBoton
-            titulo="Verificar"
-            icono={<BadgeCheck size={13} color={colors.white} />}
-            cargando={ocupado}
-            onPress={onVerificar}
-          />
-          <MiniBoton
-            titulo="Rechazar"
-            variante="peligro"
-            onPress={onRechazar}
-          />
-        </View>
-      ) : negocio.motivoRechazo ? (
+      {negocio.suspendido && negocio.motivoSuspension ? (
+        <Text style={styles.motivoRechazo}>
+          Motivo de la suspensión: {negocio.motivoSuspension}
+        </Text>
+      ) : !negocio.suspendido && negocio.motivoRechazo ? (
         <Text style={styles.motivoRechazo}>{negocio.motivoRechazo}</Text>
       ) : null}
+
+      {/* Acciones de administración: revisar, editar u ocultar. */}
+      <View style={styles.accionesUsuario}>
+        {pendiente && !negocio.suspendido ? (
+          <>
+            <MiniBoton
+              titulo="Verificar"
+              icono={<BadgeCheck size={13} color={colors.white} />}
+              cargando={ocupado}
+              onPress={onVerificar}
+            />
+            <MiniBoton
+              titulo="Rechazar"
+              variante="peligro"
+              onPress={onRechazar}
+            />
+          </>
+        ) : null}
+
+        <MiniBoton
+          titulo="Editar"
+          variante="secundario"
+          icono={<Pencil size={13} color={colors.brand800} />}
+          onPress={onEditar}
+        />
+
+        {negocio.suspendido ? (
+          <MiniBoton
+            titulo="Restaurar"
+            variante="secundario"
+            icono={<Eye size={13} color={colors.brand800} />}
+            cargando={ocupado}
+            onPress={onRestaurar}
+          />
+        ) : (
+          <MiniBoton
+            titulo="Suspender"
+            variante="peligro"
+            icono={<EyeOff size={13} color={colors.dangerText} />}
+            onPress={onSuspender}
+          />
+        )}
+      </View>
     </View>
   );
 }

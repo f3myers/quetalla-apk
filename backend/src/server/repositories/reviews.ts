@@ -50,8 +50,9 @@ export async function findResenasDeNegocio(
     from resena r
     join usuario u on u.idusuario = r.usuarioidusuario
     join negocio n on n.idnegocio = r.negocioidnegocio
-    where n.slug = ${slug}
-      and n.eliminadoen is null
+         where n.slug = ${slug}
+       and n.eliminadoen is null
+       and n.suspendidoen is null
     order by r.creadoen desc
   `;
 
@@ -80,8 +81,9 @@ export async function findNegocioIdPorSlug(
   const filas = await sql<{ idnegocio: string }[]>`
     select idnegocio
     from negocio
-    where slug = ${slug}
-      and eliminadoen is null
+         where slug = ${slug}
+       and eliminadoen is null
+       and suspendidoen is null
     limit 1
   `;
 

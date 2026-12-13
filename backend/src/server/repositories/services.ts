@@ -143,6 +143,7 @@ export async function listarServiciosPublicos(
     ${DESDE}
     where n.slug = ${slug}
       and n.eliminadoen is null
+      and n.suspendidoen is null
       and s.disponible = true
     order by s.destacado desc, c.nombrecategoriaservicio, s.nombre
     limit 100
@@ -192,6 +193,7 @@ export async function listarCatalogoServicios(
     join municipio mu on mu.idmunicipio = n.municipioidmunicipio
     join provincia pr on pr.idprovincia = mu.provinciaidprovincia
     where n.eliminadoen is null
+      and n.suspendidoen is null
       and s.disponible = true
       ${
         patron
@@ -230,6 +232,7 @@ export async function crearServicio(
      where idnegocio = ${negocioId}
        and usuarioidusuario = ${usuarioId}
        and eliminadoen is null
+       and suspendidoen is null
      limit 1
   `;
 
@@ -281,6 +284,7 @@ export async function actualizarServicio(
        and s.negocioidnegocio = n.idnegocio
        and n.usuarioidusuario = ${usuarioId}
        and n.eliminadoen is null
+       and n.suspendidoen is null
     returning s.idservicio
   `;
 
@@ -309,6 +313,7 @@ export async function cambiarDisponibleServicio(
        and s.negocioidnegocio = n.idnegocio
        and n.usuarioidusuario = ${usuarioId}
        and n.eliminadoen is null
+       and n.suspendidoen is null
     returning s.idservicio
   `;
 
@@ -326,6 +331,7 @@ export async function eliminarServicio(
        and s.negocioidnegocio = n.idnegocio
        and n.usuarioidusuario = ${usuarioId}
        and n.eliminadoen is null
+       and n.suspendidoen is null
     returning s.idservicio
   `;
 

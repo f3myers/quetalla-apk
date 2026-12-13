@@ -85,6 +85,7 @@ export async function listarOfertasPublicas(): Promise<OfertaPublica[]> {
       join moneda mo on mo.idmoneda = o.monedaidmoneda
      where o.activa = true
        and n.eliminadoen is null
+       and n.suspendidoen is null
        and (o.fechalimite is null or o.fechalimite >= current_date)
      order by o.publicadoen desc, o.creadoen desc
      limit 200

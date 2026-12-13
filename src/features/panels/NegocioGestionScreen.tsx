@@ -237,6 +237,8 @@ export default function NegocioGestionScreen() {
 
   const datos = negocio.datos;
   const catalogosListos = catalogos.datos;
+  // El negocio suspendido se puede consultar, pero no editar ni publicar.
+  const bloqueado = datos.suspendido;
 
   return (
     <View style={styles.pantalla}>
@@ -246,14 +248,16 @@ export default function NegocioGestionScreen() {
           datos.estadoVerificacion ?? "pendiente"
         }`}
         accion={
-          <Pressable
-            onPress={() => router.push(`/panel/negocio/${id}/editar`)}
-            style={styles.iconoBoton}
-            accessibilityRole="button"
-            accessibilityLabel="Editar negocio"
-          >
-            <Settings2 size={17} color={colors.brand700} />
-          </Pressable>
+          bloqueado ? undefined : (
+            <Pressable
+              onPress={() => router.push(`/panel/negocio/${id}/editar`)}
+              style={styles.iconoBoton}
+              accessibilityRole="button"
+              accessibilityLabel="Editar negocio"
+            >
+              <Settings2 size={17} color={colors.brand700} />
+            </Pressable>
+          )
         }
       />
 
@@ -310,10 +314,25 @@ export default function NegocioGestionScreen() {
           />
         }
       >
+        {bloqueado ? (
+          <View style={styles.avisoSuspension}>
+            <Text style={styles.avisoSuspensionTitulo}>
+              Negocio suspendido
+            </Text>
+            <Text style={styles.avisoSuspensionTexto}>
+              {datos.motivoSuspension ??
+                "Un administrador suspendió este negocio."}{" "}
+              No puedes editarlo ni publicar contenido hasta que lo restauren.
+            </Text>
+          </View>
+        ) : null}
+
         {pestana === "productos" ? (
           <Seccion
             titulo="Productos del catálogo"
-            onNuevo={() => setForm({ tipo: "producto", item: null })}
+            onNuevo={
+              bloqueado ? undefined : () => setForm({ tipo: "producto", item: null })
+            }
             nuevoTexto="Nuevo producto"
             cargando={productos.cargando}
             error={productos.error}
@@ -338,6 +357,7 @@ export default function NegocioGestionScreen() {
                 }`}
                 etiqueta={PRODUCTO_ETIQUETA[producto.estado]}
                 tono={producto.estado === "disponible" ? "success" : "neutral"}
+                bloqueado={bloqueado}
                 acciones={[
                   {
                     clave: "editar",
@@ -384,7 +404,9 @@ export default function NegocioGestionScreen() {
         {pestana === "servicios" ? (
           <Seccion
             titulo="Servicios que ofreces"
-            onNuevo={() => setForm({ tipo: "servicio", item: null })}
+            onNuevo={
+              bloqueado ? undefined : () => setForm({ tipo: "servicio", item: null })
+            }
             nuevoTexto="Nuevo servicio"
             cargando={servicios.cargando}
             error={servicios.error}
@@ -410,6 +432,7 @@ export default function NegocioGestionScreen() {
                 }`}
                 etiqueta={servicio.disponible ? "Disponible" : "Pausado"}
                 tono={servicio.disponible ? "success" : "neutral"}
+                bloqueado={bloqueado}
                 acciones={[
                   {
                     clave: "editar",
@@ -454,7 +477,9 @@ export default function NegocioGestionScreen() {
         {pestana === "empleos" ? (
           <Seccion
             titulo="Ofertas de empleo"
-            onNuevo={() => setForm({ tipo: "empleo", item: null })}
+            onNuevo={
+              bloqueado ? undefined : () => setForm({ tipo: "empleo", item: null })
+            }
             nuevoTexto="Nueva oferta"
             cargando={empleos.cargando}
             error={empleos.error}
@@ -476,6 +501,7 @@ export default function NegocioGestionScreen() {
                 )}${oferta.fechaLimite ? ` · hasta ${oferta.fechaLimite}` : ""}`}
                 etiqueta={oferta.activa ? "Abierta" : "Cerrada"}
                 tono={oferta.activa ? "success" : "neutral"}
+                bloqueado={bloqueado}
                 acciones={[
                   {
                     clave: "editar",
@@ -520,7 +546,9 @@ export default function NegocioGestionScreen() {
         {pestana === "eventos" ? (
           <Seccion
             titulo="Próximos eventos"
-            onNuevo={() => setForm({ tipo: "evento", item: null })}
+            onNuevo={
+              bloqueado ? undefined : () => setForm({ tipo: "evento", item: null })
+            }
             nuevoTexto="Nuevo evento"
             cargando={eventos.cargando}
             error={eventos.error}
@@ -544,6 +572,7 @@ export default function NegocioGestionScreen() {
                 }`}
                 etiqueta="Publicado"
                 tono="brand"
+                bloqueado={bloqueado}
                 acciones={[
                   {
                     clave: "editar",
@@ -598,16 +627,20 @@ export default function NegocioGestionScreen() {
               </Text>
             </View>
 
-            <Boton
-              titulo="Editar datos y portada"
-              icono={<Pencil size={15} color={colors.white} />}
-              onPress={() => router.push(`/panel/negocio/${id}/editar`)}
-            />
-            <Boton
-              titulo="Ver ficha pública"
-              variante="secundario"
-              onPress={() => router.push(`/negocio/${datos.slug}`)}
-            />
+            {!bloqueado ? (
+              <>
+                <Boton
+                  titulo="Editar datos y portada"
+                  icono={<Pencil size={15} color={colors.white} />}
+                  onPress={() => router.push(`/panel/negocio/${id}/editar`)}
+                />
+                <Boton
+                  titulo="Ver ficha pública"
+                  variante="secundario"
+                  onPress={() => router.push(`/negocio/${datos.slug}`)}
+                />
+              </>
+            ) : null}
           </View>
         ) : null}
       </ScrollView>
@@ -696,7 +729,7 @@ function Seccion({
 }: {
   titulo: string;
   nuevoTexto: string;
-  onNuevo: () => void;
+  onNuevo?: () => void;
   cargando: boolean;
   error: string | null;
   onReintentar: () => void;
@@ -707,10 +740,12 @@ function Seccion({
     <View style={styles.seccion}>
       <View style={styles.seccionCabecera}>
         <Text style={[text.h3, { flex: 1 }]}>{titulo}</Text>
-        <Pressable onPress={onNuevo} style={styles.nuevoBoton}>
-          <Plus size={14} color={colors.white} strokeWidth={2.6} />
-          <Text style={styles.nuevoTexto}>{nuevoTexto}</Text>
-        </Pressable>
+        {onNuevo ? (
+          <Pressable onPress={onNuevo} style={styles.nuevoBoton}>
+            <Plus size={14} color={colors.white} strokeWidth={2.6} />
+            <Text style={styles.nuevoTexto}>{nuevoTexto}</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       {cargando ? (
@@ -747,12 +782,14 @@ function TarjetaSimple({
   etiqueta,
   tono,
   acciones,
+  bloqueado,
 }: {
   titulo: string;
   subtitulo: string;
   etiqueta: string;
   tono: "success" | "neutral" | "brand";
   acciones: AccionTarjeta[];
+  bloqueado?: boolean;
 }) {
   return (
     <Aparecer>
@@ -784,7 +821,9 @@ function TarjetaSimple({
         </View>
 
         <View style={styles.acciones}>
-          {acciones.map((accion) => (
+          {bloqueado
+            ? null
+            : acciones.map((accion) => (
             <Pressable
               key={accion.clave}
               onPress={accion.onPress}
@@ -845,6 +884,25 @@ const styles = StyleSheet.create({
   },
   pestanaTextoActivo: { color: colors.white },
   contenido: { padding: 16, paddingBottom: 60, gap: 16 },
+  avisoSuspension: {
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.dangerText,
+    padding: 14,
+    gap: 4,
+  },
+  avisoSuspensionTitulo: {
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    color: colors.dangerText,
+  },
+  avisoSuspensionTexto: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.dangerText,
+  },
   seccion: { gap: 10 },
   seccionCabecera: { flexDirection: "row", alignItems: "center", gap: 10 },
   nuevoBoton: {

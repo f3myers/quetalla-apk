@@ -12,8 +12,9 @@ export async function listarFavoritos(usuarioId: string): Promise<Favoritos> {
       select n.slug
         from favorito f
         join negocio n on n.idnegocio = f.negocioidnegocio
-       where f.usuarioidusuario = ${usuarioId}
-         and n.eliminadoen is null
+               where f.usuarioidusuario = ${usuarioId}
+          and n.eliminadoen is null
+          and n.suspendidoen is null
        order by f.creadoen desc
     `,
     sql<{ productoslug: string }[]>`
@@ -43,6 +44,7 @@ export async function alternarFavoritoNegocio(
       from negocio
      where slug = ${slug}
        and eliminadoen is null
+       and suspendidoen is null
      limit 1
   `;
 

@@ -18,6 +18,9 @@ export type NegocioAdmin = {
   creadoEn: string;
   municipio: string;
   dueno: string | null;
+  /** `true` si el negocio está oculto por un administrador. */
+  suspendido: boolean;
+  motivoSuspension: string | null;
   motivoRechazo: string | null;
 };
 
@@ -30,19 +33,23 @@ export async function listarNegociosParaVerificacion(): Promise<NegocioAdmin[]> 
     creadoen: Date;
     municipio: string;
     dueno: string | null;
+    suspendido: boolean;
+    motivosuspension: string | null;
     motivorechazo: string | null;
   }[]>`
     select
       n.idnegocio, n.nombre, n.slug, n.estadoverificacion, n.creadoen,
       mu.nombre as municipio,
       dueno.nombre as dueno,
+      n.suspendidoen is not null as suspendido,
+      n.motivosuspension,
       n.motivorechazo
     from negocio n
     join municipio mu on mu.idmunicipio = n.municipioidmunicipio
     left join usuario dueno on dueno.idusuario = n.usuarioidusuario
-    where n.eliminadoen is null
     order by
       case n.estadoverificacion when 'pendiente' then 0 else 1 end,
+      case when n.suspendidoen is null then 0 else 1 end,
       n.creadoen desc
     limit 100
   `;
@@ -55,6 +62,8 @@ export async function listarNegociosParaVerificacion(): Promise<NegocioAdmin[]> 
     creadoEn: row.creadoen.toISOString(),
     municipio: row.municipio,
     dueno: row.dueno,
+    suspendido: row.suspendido,
+    motivoSuspension: row.motivosuspension,
     motivoRechazo: row.motivorechazo,
   }));
 }
@@ -76,6 +85,7 @@ export async function actualizarVerificacion(
            actualizadoen = now()
      where idnegocio = ${negocioId}
        and eliminadoen is null
+       and suspendidoen is null
     returning usuarioidusuario, nombre
   `;
 

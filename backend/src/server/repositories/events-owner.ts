@@ -168,6 +168,7 @@ export async function crearEvento(
        where idnegocio = ${datos.negocioId}
          and usuarioidusuario = ${usuarioId}
          and eliminadoen is null
+         and suspendidoen is null
        limit 1
     `;
 
@@ -215,11 +216,13 @@ export async function actualizarEvento(
          and e.negocioidnegocio = n.idnegocio
          and n.usuarioidusuario = ${usuarioId}
          and n.eliminadoen is null
+         and n.suspendidoen is null
          and exists (
            select 1 from negocio destino
             where destino.idnegocio = ${datos.negocioId}
               and destino.usuarioidusuario = ${usuarioId}
               and destino.eliminadoen is null
+              and destino.suspendidoen is null
          )
       returning e.idevento
     `;
@@ -245,6 +248,7 @@ export async function eliminarEvento(
        where e.idevento = ${eventoId}
          and n.usuarioidusuario = ${usuarioId}
          and n.eliminadoen is null
+         and n.suspendidoen is null
        limit 1
     `;
 

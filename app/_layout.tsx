@@ -8,12 +8,58 @@ import {
 } from "@expo-google-fonts/plus-jakarta-sans";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { SessionProvider } from "@/features/auth/SessionProvider";
+import { useSesion, SessionProvider } from "@/features/auth/SessionProvider";
 import { CartProvider } from "@/features/cart/CartProvider";
 import { FavoritesProvider } from "@/features/favorites/FavoritesProvider";
 import "@/lib/alertaWeb";
 import { colors } from "@/theme";
+
+/**
+ * Puerta de entrada: sin sesión solo existen las pantallas de acceso.
+ * La app no se usa como invitado; hay que entrar o crear cuenta al abrirla.
+ */
+function AppStack() {
+  const { session, cargando } = useSesion();
+
+  if (cargando) {
+    return (
+      <View style={styles.cargando}>
+        <ActivityIndicator color={colors.brand600} />
+      </View>
+    );
+  }
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Protected guard={Boolean(session)}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="carrito" options={{ presentation: "modal" }} />
+        <Stack.Screen name="checkout" />
+        <Stack.Screen name="completar-perfil" />
+        <Stack.Screen name="perfil" />
+        <Stack.Screen name="pedidos" />
+        <Stack.Screen name="pedido/[token]" />
+        <Stack.Screen name="notificaciones" />
+        <Stack.Screen name="panel/[rol]" />
+        <Stack.Screen name="panel/nuevo-negocio" />
+        <Stack.Screen name="sobre-nosotros" />
+        <Stack.Screen name="legal" />
+        <Stack.Screen name="negocio/[slug]" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!session}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const [fuentesCargadas] = useFonts({
@@ -32,34 +78,19 @@ export default function RootLayout() {
         <CartProvider>
           <FavoritesProvider>
             <StatusBar style="dark" />
-
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: colors.background },
-              }}
-            >
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="(auth)" />
-              <Stack.Screen
-                name="carrito"
-                options={{ presentation: "modal" }}
-              />
-              <Stack.Screen name="checkout" />
-              <Stack.Screen name="completar-perfil" />
-              <Stack.Screen name="perfil" />
-              <Stack.Screen name="pedidos" />
-              <Stack.Screen name="pedido/[token]" />
-              <Stack.Screen name="notificaciones" />
-              <Stack.Screen name="panel/[rol]" />
-              <Stack.Screen name="panel/nuevo-negocio" />
-              <Stack.Screen name="sobre-nosotros" />
-              <Stack.Screen name="legal" />
-              <Stack.Screen name="negocio/[slug]" />
-            </Stack>
+            <AppStack />
           </FavoritesProvider>
         </CartProvider>
       </SessionProvider>
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  cargando: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.background,
+  },
+});

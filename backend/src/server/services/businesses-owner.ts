@@ -2,12 +2,17 @@ import { sql } from "@/server/database/client";
 import { ApiError } from "@/server/http";
 import {
   actualizarNegocio,
+  actualizarNegocioPorAdmin,
+  cambiarSuspensionNegocio,
   crearNegocio,
   eliminarNegocio,
   existeCorreoNegocio,
+  findNegocioAdmin,
+  findNegocioDeUsuario,
   guardarPortadaNegocio,
   listarNegociosDeUsuario,
   type DatosNegocio,
+  type NegocioConDatos,
   type NegocioPropio,
 } from "@/server/repositories/businesses-owner";
 import { idsAdministradoresActivos, notificar } from "@/server/repositories/accounts";
@@ -29,6 +34,10 @@ const TIPOS: TipoNegocio[] = ["local", "servicio", "tienda", "empresa"];
 function textoOpcional(valor: unknown): string {
   return typeof valor === "string" ? valor.trim() : "";
 }
+
+/** Motivo de suspensión, con el mismo límite que el resto de avisos. */
+const MOTIVO_ADMIN = (valor: string | null | undefined) =>
+  (valor ?? "").trim().slice(0, 255);
 
 function validar(datos: Record<string, unknown>): DatosNegocio {
   const tipo = String(datos.tipo ?? "") as TipoNegocio;
@@ -191,6 +200,24 @@ export async function actualizarMiNegocio(
   negocioId: string,
   datos: Record<string, unknown>,
 ): Promise<void> {
+  const negocio = await findNegocioDeUsuario(usuario.id, negocioId);
+
+  if (!negocio) {
+    throw new ApiError(
+      404,
+      "negocio_no_encontrado",
+      "Ese negocio no existe o no es tuyo.",
+    );
+  }
+
+  if (negocio.suspendido) {
+    throw new ApiError(
+      409,
+      "negocio_suspendido",
+      "Tu negocio está suspendido. No puedes editarlo hasta que un administrador lo restaure.",
+    );
+  }
+
   const limpios = validar(datos);
 
   if (!(await municipioExiste(limpios.municipioId))) {
@@ -220,10 +247,104 @@ export async function actualizarMiNegocio(
   }
 }
 
+export async function obtenerNegocioAdmin(
+  negocioId: string,
+): Promise<NegocioConDatos> {
+  const negocio = await findNegocioAdmin(negocioId);
+
+  if (!negocio) {
+    throw new ApiError(404, "negocio_no_encontrado", "Ese negocio no existe.");
+  }
+
+  return negocio;
+}
+
+/** Edita cualquier negocio desde el panel, aunque esté suspendido. */
+export async function actualizarNegocioComoAdmin(
+  negocioId: string,
+  datos: Record<string, unknown>,
+): Promise<void> {
+  const negocio = await findNegocioAdmin(negocioId);
+
+  if (!negocio) {
+    throw new ApiError(404, "negocio_no_encontrado", "Ese negocio no existe.");
+  }
+
+  const limpios = validar(datos);
+
+  if (!(await municipioExiste(limpios.municipioId))) {
+    throw new ApiError(400, "datos_invalidos", "El municipio no existe.");
+  }
+
+  await asegurarCorreoLibre(limpios.correo, negocioId);
+
+  let actualizado: boolean;
+
+  try {
+    actualizado = await actualizarNegocioPorAdmin(negocioId, limpios);
+  } catch (error) {
+    throw errorDeUnicidad(error) ?? error;
+  }
+
+  if (!actualizado) {
+    throw new ApiError(404, "negocio_no_encontrado", "Ese negocio no existe.");
+  }
+}
+
+/** Oculta o restaura un negocio y avisa a su dueño. */
+export async function suspenderNegocioComoAdmin(
+  actor: UsuarioSesion,
+  negocioId: string,
+  suspendido: boolean,
+  motivo?: string,
+): Promise<void> {
+  const texto = MOTIVO_ADMIN(motivo);
+
+  if (suspendido && texto.length < 5) {
+    throw new ApiError(
+      400,
+      "motivo_requerido",
+      "Explica el motivo de la suspensión (mínimo 5 caracteres).",
+    );
+  }
+
+  const resultado = await cambiarSuspensionNegocio(
+    negocioId,
+    suspendido,
+    actor.id,
+    suspendido ? texto : null,
+  );
+
+  if (!resultado) {
+    throw new ApiError(404, "negocio_no_encontrado", "Ese negocio no existe.");
+  }
+
+  await notificar(sql, [resultado.duenoId], {
+    titulo: suspendido
+      ? `${resultado.nombre} fue suspendido`
+      : `${resultado.nombre} volvió a estar visible`,
+    mensaje: suspendido
+      ? `Un administrador ocultó tu negocio. Motivo: ${texto}.`
+      : "Un administrador restauró tu negocio. Ya aparece de nuevo en el catálogo.",
+    tipo: "negocio",
+    url: "/empresario",
+  });
+}
+
 export async function eliminarMiNegocio(
   usuario: UsuarioSesion,
   negocioId: string,
 ): Promise<void> {
+  const negocio = await findNegocioDeUsuario(usuario.id, negocioId);
+
+  if (negocio?.suspendido) {
+    throw new ApiError(
+      409,
+      "negocio_suspendido",
+      "Tu negocio está suspendido. No puedes eliminarlo hasta que un administrador lo restaure.",
+    );
+  }
+
   const eliminado = await eliminarNegocio(usuario.id, negocioId);
 
   if (!eliminado) {

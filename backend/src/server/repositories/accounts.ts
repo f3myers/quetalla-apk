@@ -147,6 +147,7 @@ export async function listarSolicitudesMensajero(): Promise<SolicitudRol[]> {
     join usuario u on u.idusuario = ur.usuarioidusuario
     left join usuario admin on admin.idusuario = ur.otorgadopor
     where r.clave = 'mensajero'
+      and ur.estado = 'pendiente'
     order by
       case ur.estado when 'pendiente' then 0 else 1 end,
       ur.solicitadoen desc

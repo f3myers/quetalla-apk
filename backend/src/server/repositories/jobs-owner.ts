@@ -187,6 +187,7 @@ export async function crearOferta(
        where idnegocio = ${datos.negocioId}
          and usuarioidusuario = ${usuarioId}
          and eliminadoen is null
+         and suspendidoen is null
        limit 1
     `;
 
@@ -241,11 +242,13 @@ export async function actualizarOferta(
          and o.negocioidnegocio = n.idnegocio
          and n.usuarioidusuario = ${usuarioId}
          and n.eliminadoen is null
+         and n.suspendidoen is null
          and exists (
            select 1 from negocio destino
             where destino.idnegocio = ${datos.negocioId}
               and destino.usuarioidusuario = ${usuarioId}
               and destino.eliminadoen is null
+              and destino.suspendidoen is null
          )
       returning o.idofertaempleo
     `;
@@ -272,6 +275,7 @@ export async function cambiarActivaOferta(
        and o.negocioidnegocio = n.idnegocio
        and n.usuarioidusuario = ${usuarioId}
        and n.eliminadoen is null
+       and n.suspendidoen is null
     returning o.idofertaempleo
   `;
 
@@ -290,6 +294,7 @@ export async function eliminarOferta(
          and o.negocioidnegocio = n.idnegocio
          and n.usuarioidusuario = ${usuarioId}
          and n.eliminadoen is null
+         and n.suspendidoen is null
       returning o.idofertaempleo
     `;
 

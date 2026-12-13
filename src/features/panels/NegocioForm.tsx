@@ -33,6 +33,7 @@ import { useSesion } from "@/features/auth/SessionProvider";
 import { obtenerMunicipios } from "@/features/profile/api";
 import MunicipioPicker from "@/features/profile/MunicipioPicker";
 import {
+  actualizarNegocioAdmin,
   actualizarNegocioPropio,
   crearNegocioPropio,
   eliminarNegocioPropio,
@@ -57,13 +58,18 @@ const PATRON_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type Props = {
   /** Negocio existente para editar; sin él el formulario publica uno nuevo. */
   negocioInicial?: NegocioEditable | null;
+  /** Edición desde el panel de administrador. */
+  modoAdmin?: boolean;
 };
 
-export default function NegocioForm({ negocioInicial }: Props) {
+export default function NegocioForm({ negocioInicial, modoAdmin }: Props) {
+  const admin = Boolean(modoAdmin);
   const router = useRouter();
   const { usuario, token } = useSesion();
   const municipios = useRemote((signal) => obtenerMunicipios(signal), []);
   const editando = Boolean(negocioInicial);
+  // El dueño no puede guardar mientras el negocio esté suspendido.
+  const bloqueado = !admin && Boolean(negocioInicial?.suspendido);
 
   const [nombre, setNombre] = useState(negocioInicial?.nombre ?? "");
   const [tipo, setTipo] = useState<NuevoNegocio["tipo"]>(
@@ -253,8 +259,13 @@ export default function NegocioForm({ negocioInicial }: Props) {
 
     try {
       if (negocioInicial) {
-        await actualizarNegocioPropio(token, negocioInicial.id, datos);
-        router.replace(`/panel/negocio/${negocioInicial.id}`);
+        if (admin) {
+          await actualizarNegocioAdmin(token, negocioInicial.id, datos);
+          router.replace("/panel/administrador");
+        } else {
+          await actualizarNegocioPropio(token, negocioInicial.id, datos);
+          router.replace(`/panel/negocio/${negocioInicial.id}`);
+        }
       } else {
         await crearNegocioPropio(token, datos);
         router.replace("/panel/empresario");
@@ -315,6 +326,21 @@ export default function NegocioForm({ negocioInicial }: Props) {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.contenido}
         >
+          {bloqueado ? (
+            <View style={styles.avisoSuspension}>
+              <Text style={styles.avisoSuspensionTitulo}>
+                Negocio suspendido
+              </Text>
+              <Text style={styles.avisoSuspensionTexto}>
+                {negocioInicial?.motivoSuspension ??
+                  "Un administrador suspendió este negocio."}{" "}
+                No puedes editarlo hasta que lo restauren.
+              </Text>
+            </View>
+          ) : null}
+
+          {/* La administración cambia datos; la portada la gestiona el dueño. */}
+          {admin || bloqueado ? null : (
           <Pressable
             onPress={elegirPortada}
             disabled={subiendoPortada}
@@ -339,10 +365,12 @@ export default function NegocioForm({ negocioInicial }: Props) {
               </Text>
             </View>
           </Pressable>
+          )}
 
           <Campo
             etiqueta="Nombre del negocio"
             valor={nombre}
+            editable={!bloqueado}
             onChangeText={(valor) => {
               setNombre(valor);
               limpiarError("nombre");
@@ -363,6 +391,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
                 return (
                   <Pressable
                     key={opcion.clave}
+                    disabled={bloqueado}
                     onPress={() => setTipo(opcion.clave)}
                     style={[styles.tipo, activo && styles.tipoActivo]}
                   >
@@ -380,6 +409,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
           <Campo
             etiqueta="Descripción corta"
             valor={descripcionCorta}
+            editable={!bloqueado}
             onChangeText={(valor) => {
               setDescripcionCorta(valor);
               limpiarError("descripcionCorta");
@@ -393,6 +423,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
           <Campo
             etiqueta="Descripción completa"
             valor={descripcion}
+            editable={!bloqueado}
             onChangeText={(valor) => {
               setDescripcion(valor);
               limpiarError("descripcion");
@@ -406,6 +437,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
           <Campo
             etiqueta="Dirección"
             valor={direccion}
+            editable={!bloqueado}
             onChangeText={(valor) => {
               setDireccion(valor);
               limpiarError("direccion");
@@ -417,6 +449,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
           />
 
           <Pressable
+            disabled={bloqueado}
             onPress={() => setVerMunicipios(true)}
             style={styles.selector}
           >
@@ -443,6 +476,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
           <Campo
             etiqueta="Teléfono"
             valor={telefono}
+            editable={!bloqueado}
             onChangeText={(valor) => {
               setTelefono(valor);
               limpiarError("telefono");
@@ -457,6 +491,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
           <Campo
             etiqueta="WhatsApp"
             valor={whatsapp}
+            editable={!bloqueado}
             onChangeText={(valor) => {
               setWhatsapp(valor);
               limpiarError("whatsapp");
@@ -471,6 +506,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
           <Campo
             etiqueta="Correo del negocio"
             valor={correo}
+            editable={!bloqueado}
             onChangeText={(valor) => {
               setCorreo(valor);
               limpiarError("correo");
@@ -490,6 +526,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
           <Campo
             etiqueta="Sitio web (opcional)"
             valor={sitioWeb}
+            editable={!bloqueado}
             onChangeText={(valor) => {
               setSitioWeb(valor);
               limpiarError("sitioWeb");
@@ -504,6 +541,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
           <Campo
             etiqueta="Instagram (opcional)"
             valor={instagram}
+            editable={!bloqueado}
             onChangeText={setInstagram}
             placeholder="minegocio"
             icono={<AtSign size={16} color={colors.textSoft} />}
@@ -513,6 +551,7 @@ export default function NegocioForm({ negocioInicial }: Props) {
           <Campo
             etiqueta="Facebook (opcional)"
             valor={facebook}
+            editable={!bloqueado}
             onChangeText={setFacebook}
             placeholder="minegocio"
             icono={<Link2 size={16} color={colors.textSoft} />}
@@ -529,10 +568,15 @@ export default function NegocioForm({ negocioInicial }: Props) {
             titulo={editando ? "Guardar cambios" : "Publicar negocio"}
             onPress={() => void guardar()}
             cargando={guardando}
-            desactivado={subiendoPortada}
+            desactivado={subiendoPortada || bloqueado}
           />
 
-          {editando ? (
+          {admin ? (
+            <Text style={[text.caption, styles.nota]}>
+              Los cambios se guardan de inmediato. Para ocultar o restaurar el
+              negocio usa su tarjeta en el panel.
+            </Text>
+          ) : bloqueado ? null : editando ? (
             <Boton
               titulo="Eliminar negocio"
               variante="peligro"
@@ -567,6 +611,25 @@ export default function NegocioForm({ negocioInicial }: Props) {
 
 const styles = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colors.background },
+  avisoSuspension: {
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.dangerText,
+    padding: 14,
+    gap: 4,
+  },
+  avisoSuspensionTitulo: {
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    color: colors.dangerText,
+  },
+  avisoSuspensionTexto: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.dangerText,
+  },
   contenido: { padding: 16, gap: 14, paddingBottom: 40 },
   portada: {
     height: 150,

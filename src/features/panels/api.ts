@@ -24,6 +24,8 @@ export type NegocioPropio = {
   estadoVerificacion: "pendiente" | "verificado" | "rechazado";
   verificado: boolean;
   motivoRechazo: string | null;
+  suspendido: boolean;
+  motivoSuspension: string | null;
   creadoEn: string;
 };
 
@@ -81,6 +83,9 @@ export type NegocioAdmin = {
   creadoEn: string;
   municipio: string;
   dueno: string | null;
+  /** `true` si está oculto por un administrador. */
+  suspendido: boolean;
+  motivoSuspension: string | null;
   motivoRechazo: string | null;
 };
 
@@ -344,6 +349,44 @@ export function verificarNegocioAdmin(
   );
 }
 
+/** Oculta o vuelve a mostrar un negocio. */
+export function suspenderNegocioAdmin(
+  token: string,
+  negocioId: string,
+  accion: "suspender" | "reactivar",
+  motivo?: string,
+) {
+  return apiPatch<{ datos: { ok: boolean } }>(
+    `/api/admin/negocios/${negocioId}`,
+    { accion, motivo },
+    { token },
+  );
+}
+
+export function obtenerNegocioAdmin(
+  token: string,
+  negocioId: string,
+  signal?: AbortSignal,
+) {
+  return apiDatos<NegocioEditable>(
+    `/api/admin/negocios/${negocioId}`,
+    undefined,
+    { token, signal },
+  );
+}
+
+export function actualizarNegocioAdmin(
+  token: string,
+  negocioId: string,
+  datos: NuevoNegocio,
+) {
+  return apiPut<{ datos: { actualizado: boolean } }>(
+    `/api/admin/negocios/${negocioId}`,
+    datos,
+    { token },
+  );
+}
+
 export function accionPedidoAdmin(
   token: string,
   pedidoId: string,
@@ -527,6 +570,8 @@ export type NegocioEditable = NuevoNegocio & {
   municipio: string;
   estadoVerificacion: NegocioPropio["estadoVerificacion"];
   portada: string | null;
+  suspendido: boolean;
+  motivoSuspension: string | null;
 };
 
 export type OpcionCatalogo = { id: string; nombre: string };

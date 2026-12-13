@@ -64,6 +64,7 @@ export async function listarEventosPublicos(): Promise<EventoPublico[]> {
       join negocio n on n.idnegocio = e.negocioidnegocio
       join moneda mo on mo.idmoneda = e.monedaidmoneda
      where n.eliminadoen is null
+       and n.suspendidoen is null
        and e.fecha >= current_date
      order by e.fecha, e.hora nulls last
      limit 200

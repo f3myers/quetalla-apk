@@ -4,22 +4,31 @@ import Boton from "@/components/ui/Boton";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useSesion } from "@/features/auth/SessionProvider";
 import NegocioForm from "@/features/panels/NegocioForm";
-import { obtenerNegocioPropio } from "@/features/panels/api";
+import {
+  obtenerNegocioAdmin,
+  obtenerNegocioPropio,
+} from "@/features/panels/api";
 import { useRemote } from "@/services/useRemote";
 import { colors, text } from "@/theme";
 
 export default function EditarNegocioScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, admin } = useLocalSearchParams<{ id?: string; admin?: string }>();
   const router = useRouter();
   const { token, cargando } = useSesion();
+  // El mismo formulario sirve al dueño y a la administración.
+  const modoAdmin = admin === "1";
 
   const negocio = useRemote(
     (signal) =>
       token && id
-        ? obtenerNegocioPropio(token, id, signal)
+        ? modoAdmin
+          ? obtenerNegocioAdmin(token, id, signal)
+          : obtenerNegocioPropio(token, id, signal)
         : Promise.resolve(null),
-    [token, id],
+    [token, id, modoAdmin],
   );
+
+  const volver = modoAdmin ? "/panel/administrador" : "/panel/empresario";
 
   if (cargando || (token && id && negocio.cargando)) {
     return (
@@ -33,7 +42,7 @@ export default function EditarNegocioScreen() {
     return (
       <View style={styles.centro}>
         <Text style={[text.h3, { textAlign: "center" }]}>
-          Inicia sesión para editar tu negocio.
+          Inicia sesión para editar el negocio.
         </Text>
         <Boton titulo="Entrar" onPress={() => router.replace("/login")} />
       </View>
@@ -48,7 +57,7 @@ export default function EditarNegocioScreen() {
         </Text>
         <Boton
           titulo="Volver al panel"
-          onPress={() => router.replace("/panel/empresario")}
+          onPress={() => router.replace(volver)}
         />
       </View>
     );
@@ -57,10 +66,10 @@ export default function EditarNegocioScreen() {
   return (
     <View style={styles.pantalla}>
       <ScreenHeader
-        titulo="Editar negocio"
+        titulo={modoAdmin ? "Editar negocio (admin)" : "Editar negocio"}
         subtitulo={negocio.datos.nombre}
       />
-      <NegocioForm negocioInicial={negocio.datos} />
+      <NegocioForm negocioInicial={negocio.datos} modoAdmin={modoAdmin} />
     </View>
   );
 }

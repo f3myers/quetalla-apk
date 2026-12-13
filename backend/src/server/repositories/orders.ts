@@ -42,7 +42,7 @@ export async function findProductosParaPedido(
       n.idnegocio as negocioidnegocio,
       n.nombre as negocio_nombre,
       n.slug as negocio_slug,
-      (n.eliminadoen is not null) as negocio_eliminado,
+      (n.eliminadoen is not null or n.suspendidoen is not null) as negocio_eliminado,
       m.idmunicipio as municipioidmunicipio,
       m.nombre as municipio_nombre,
       m.mensajeriaactiva,
@@ -98,6 +98,7 @@ export async function findNegocioCheckout(
     join municipio mu on mu.idmunicipio = n.municipioidmunicipio
     where n.slug = ${slug}
       and n.eliminadoen is null
+      and n.suspendidoen is null
     limit 1
   `;
 
