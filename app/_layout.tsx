@@ -49,6 +49,10 @@ function AppStack() {
         <Stack.Screen name="notificaciones" />
         <Stack.Screen name="panel/[rol]" />
         <Stack.Screen name="panel/nuevo-negocio" />
+        <Stack.Screen name="panel/negocio/[id]/index" />
+        <Stack.Screen name="panel/negocio/[id]/editar" />
+        <Stack.Screen name="estadisticas" />
+        <Stack.Screen name="planes" />
         <Stack.Screen name="sobre-nosotros" />
         <Stack.Screen name="legal" />
         <Stack.Screen name="negocio/[slug]" />
