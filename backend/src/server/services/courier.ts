@@ -152,7 +152,7 @@ export async function avanzarPedido(
       mensaje:
         "Un pedido se marcó como entregado sin confirmar el cobro. Revisa la incidencia en Pedidos.",
       tipo: "pedido",
-      url: "/admin",
+      url: "/panel/administrador?seccion=pedidos",
     });
 
     return { incidencia: true };

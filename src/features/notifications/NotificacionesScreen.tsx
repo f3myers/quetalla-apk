@@ -27,6 +27,7 @@ import {
   marcarNotificacion,
   type Notificacion,
 } from "@/features/notifications/api";
+import { rutaDeAviso } from "@/features/notifications/rutas";
 import { haceCuanto } from "@/lib/fecha";
 import { colors, fonts, radius, shadows, text } from "@/theme";
 
@@ -107,6 +108,14 @@ export default function NotificacionesScreen() {
     );
 
     await marcarNotificacion(token, item.id).catch(() => undefined);
+  }
+
+  function abrir(item: Notificacion) {
+    void marcarUna(item);
+
+    if (item.url) {
+      router.push(rutaDeAviso(item.url, item.tipo) as never);
+    }
   }
 
   function borrar(item: Notificacion) {
@@ -192,7 +201,7 @@ export default function NotificacionesScreen() {
 
             return (
               <Pressable
-                onPress={() => marcarUna(item)}
+                onPress={() => abrir(item)}
                 onLongPress={() => borrar(item)}
                 style={({ pressed }) => [
                   styles.aviso,
@@ -240,7 +249,11 @@ export default function NotificacionesScreen() {
                 </View>
 
                 <Pressable
-                  onPress={() => borrar(item)}
+                  onPress={(evento) => {
+                    // Borrar no debe abrir también el aviso.
+                    evento.stopPropagation();
+                    borrar(item);
+                  }}
                   hitSlop={8}
                   style={styles.borrar}
                   accessibilityRole="button"

@@ -677,16 +677,18 @@ export async function findNegociosDelPedido(pedidoId: string): Promise<
 export async function findDatosPedidoParaAviso(pedidoId: string): Promise<{
   usuarioId: string | null;
   correo: string;
+  token: string;
   mensajeroUsuarioId: string | null;
   negocios: string[];
 } | null> {
   const [row] = await sql<{
     usuarioidusuario: string | null;
     contactocorreo: string;
+    tokenpublico: string;
     mensajeroidusuario: string | null;
   }[]>`
     select
-      p.usuarioidusuario, p.contactocorreo,
+      p.usuarioidusuario, p.contactocorreo, p.tokenpublico,
       me.usuarioidusuario as mensajeroidusuario
     from pedido p
     left join mensajeria m on m.pedidoidpedido = p.idpedido
@@ -706,6 +708,7 @@ export async function findDatosPedidoParaAviso(pedidoId: string): Promise<{
   return {
     usuarioId: row.usuarioidusuario,
     correo: row.contactocorreo,
+    token: row.tokenpublico,
     mensajeroUsuarioId: row.mensajeroidusuario,
     negocios: negocios
       .map((n) => n.dueno)

@@ -1,5 +1,12 @@
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { AlertCircle, Lock, Mail, ShieldCheck } from "lucide-react-native";
+import {
+  AlertCircle,
+  ArrowRight,
+  KeyRound,
+  Lock,
+  Mail,
+  ShieldCheck,
+} from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Boton from "@/components/ui/Boton";
@@ -29,7 +36,7 @@ export default function LoginScreen() {
 
     const limpio = correo.trim();
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpio)) {
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(limpio)) {
       setError("Escribe un correo válido.");
       return;
     }
@@ -62,9 +69,14 @@ export default function LoginScreen() {
     <AuthLayout
       titulo="Bienvenido de vuelta"
       subtitulo="Entra para seguir tus pedidos, guardar favoritos y gestionar tus negocios."
+      mostrarVolver={false}
       pie={
-        <View style={styles.pieFila}>
-          <Text style={styles.pieTexto}>¿No tienes cuenta?</Text>
+        <View style={styles.registro}>
+          <View style={styles.registroTexto}>
+            <Text style={styles.registroTitulo}>¿Primera vez en QuéTalla?</Text>
+            <Text style={text.caption}>Crea tu cuenta en menos de un minuto.</Text>
+          </View>
+
           <Pressable
             onPress={() =>
               router.push(
@@ -72,8 +84,15 @@ export default function LoginScreen() {
               )
             }
             hitSlop={8}
+            style={({ pressed }) => [
+              styles.registroBoton,
+              pressed && styles.pulsado,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Crear una cuenta"
           >
-            <Text style={styles.enlaceFuerte}>Crear una</Text>
+            <Text style={styles.registroBotonTexto}>Crear cuenta</Text>
+            <ArrowRight size={14} color={colors.brand700} strokeWidth={2.4} />
           </Pressable>
         </View>
       }
@@ -89,6 +108,18 @@ export default function LoginScreen() {
       ) : null}
 
       <View style={styles.formulario}>
+        <View style={styles.formCabecera}>
+          <View style={styles.formIcono}>
+            <KeyRound size={18} color={colors.brand700} strokeWidth={2.1} />
+          </View>
+          <View style={styles.formTexto}>
+            <Text style={styles.formTitulo}>Entra con tu correo</Text>
+            <Text style={text.caption}>
+              Usa los mismos datos con los que te registraste.
+            </Text>
+          </View>
+        </View>
+
         <Campo
           etiqueta="Correo electrónico"
           valor={correo}
@@ -113,13 +144,6 @@ export default function LoginScreen() {
           editable={!enviando}
         />
 
-        {error ? (
-          <View style={styles.errorCaja}>
-            <AlertCircle size={15} color={colors.dangerText} />
-            <Text style={styles.errorTexto}>{error}</Text>
-          </View>
-        ) : null}
-
         <Pressable
           onPress={() => router.push("/recuperar" as never)}
           style={styles.olvido}
@@ -127,6 +151,13 @@ export default function LoginScreen() {
         >
           <Text style={styles.enlace}>¿Olvidaste tu contraseña?</Text>
         </Pressable>
+
+        {error ? (
+          <View style={styles.errorCaja}>
+            <AlertCircle size={15} color={colors.dangerText} />
+            <Text style={styles.errorTexto}>{error}</Text>
+          </View>
+        ) : null}
 
         <Boton
           titulo={enviando ? "Entrando…" : "Iniciar sesión"}
@@ -136,10 +167,10 @@ export default function LoginScreen() {
         />
       </View>
 
-      <View style={styles.nota}>
-        <Text style={[text.caption, styles.notaTexto]}>
-          Tu sesión se guarda en este dispositivo para que no tengas que entrar
-          cada vez.
+      <View style={styles.seguro}>
+        <ShieldCheck size={16} color={colors.successText} strokeWidth={2.1} />
+        <Text style={styles.seguroTexto}>
+          Conexión segura. Tu sesión queda guardada en este dispositivo.
         </Text>
       </View>
     </AuthLayout>
@@ -147,30 +178,29 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  formulario: { gap: 14 },
-  pieFila: {
-    flexDirection: "row",
-    justifyContent: "center",
+  formulario: { gap: 13 },
+  formCabecera: { flexDirection: "row", alignItems: "center", gap: 10 },
+  formIcono: {
+    height: 38,
+    width: 38,
+    borderRadius: radius.icon,
+    backgroundColor: colors.brand50,
     alignItems: "center",
-    gap: 5,
+    justifyContent: "center",
   },
-  pieTexto: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    color: colors.textMuted,
-  },
-  enlaceFuerte: {
+  formTexto: { flex: 1, gap: 1 },
+  formTitulo: {
     fontFamily: fonts.bold,
-    fontSize: 13,
-    color: colors.brand700,
+    fontSize: 14,
+    color: colors.text,
   },
+  olvido: { alignSelf: "flex-end", marginTop: -3 },
   enlace: {
     fontFamily: fonts.semibold,
     fontSize: 12.5,
     color: colors.brand700,
     textAlign: "right",
   },
-  olvido: { alignSelf: "flex-end" },
   errorCaja: {
     flexDirection: "row",
     alignItems: "center",
@@ -192,7 +222,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
     padding: 11,
-    marginBottom: 14,
     borderRadius: radius.md,
     backgroundColor: colors.dangerSoft,
     borderWidth: 1,
@@ -205,11 +234,52 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: colors.dangerText,
   },
-  nota: {
-    marginTop: 16,
-    padding: 12,
+  seguro: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: 11,
     borderRadius: radius.md,
-    backgroundColor: colors.background,
+    backgroundColor: colors.successSoft,
+    borderWidth: 1,
+    borderColor: colors.successBorder,
   },
-  notaTexto: { fontSize: 11.5, lineHeight: 17, color: colors.textSoft },
+  seguroTexto: {
+    flex: 1,
+    fontFamily: fonts.medium,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: colors.successText,
+  },
+  registro: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  registroTexto: { flex: 1, gap: 1 },
+  registroTitulo: {
+    fontFamily: fonts.bold,
+    fontSize: 12.5,
+    color: colors.text,
+  },
+  registroBoton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brand50,
+    borderWidth: 1,
+    borderColor: colors.brand200,
+  },
+  registroBotonTexto: {
+    fontFamily: fonts.bold,
+    fontSize: 12,
+    color: colors.brand700,
+  },
+  pulsado: { opacity: 0.7 },
 });

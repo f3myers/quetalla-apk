@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { PLANES } from "../src/data/planes";
+import { PERIODOS_PAGO, type PeriodoPago } from "../src/types/plan";
 import { CLAVES_PLAN } from "../src/types/plan";
 
 describe("datos de los planes", () => {
@@ -22,7 +23,7 @@ describe("datos de los planes", () => {
     }
   });
 
-  it("marca los planes gratuitos sin periodo de cobro", () => {
+  it("marca los planes gratuitos sin precios por periodo", () => {
     const gratuitos = PLANES.filter(
       (plan) => plan.precioTexto === "Sin costo",
     );
@@ -30,12 +31,41 @@ describe("datos de los planes", () => {
     expect(gratuitos.length).toBeGreaterThan(0);
 
     for (const plan of gratuitos) {
-      expect(plan.precio.monto).toBe(0);
-      expect(plan.precio.periodo).toBeNull();
+      expect(plan.precios).toBeUndefined();
+      expect(plan.pago).not.toBe(true);
     }
   });
 
-  it("da texto de precio a los planes que aún no tienen importe", () => {
+  it("ofrece mensual, semestral y anual en todos los planes de pago", () => {
+    const pagos = PLANES.filter((plan) => plan.pago);
+
+    expect(pagos.length).toBeGreaterThan(0);
+
+    for (const plan of pagos) {
+      for (const periodo of PERIODOS_PAGO) {
+        expect(plan.precios?.[periodo]).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("baja el precio por mes cuando el periodo es más largo", () => {
+    const meses: Record<PeriodoPago, number> = {
+      mensual: 1,
+      semestral: 6,
+      anual: 12,
+    };
+
+    for (const plan of PLANES.filter((plan) => plan.pago)) {
+      const mensual = plan.precios?.mensual ?? 0;
+      const semestral = plan.precios?.semestral ?? 0;
+      const anual = plan.precios?.anual ?? 0;
+
+      expect(semestral / meses.semestral).toBeLessThan(mensual);
+      expect(anual / meses.anual).toBeLessThan(semestral / meses.semestral);
+    }
+  });
+
+  it("da texto de precio a los planes que no tienen importes", () => {
     for (const plan of PLANES) {
       if (plan.precioTexto) {
         expect(plan.precioTexto.length).toBeGreaterThan(0);

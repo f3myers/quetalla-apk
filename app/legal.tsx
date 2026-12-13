@@ -1,1 +1,1 @@
-export { LegalScreen as default } from "@/features/info/InfoScreen";
+export { default } from "@/features/info/LegalScreen";

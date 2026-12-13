@@ -220,7 +220,7 @@ export async function verificarNegocio(
         ? "Tu negocio muestra ahora la insignia de verificado."
         : `Motivo: ${texto}. Corrige lo indicado y vuelve a enviarlo.`,
     tipo: "verificacion",
-    url: "/empresario",
+    url: `/panel/negocio/${negocioId}`,
   });
 }
 
@@ -356,7 +356,7 @@ export async function cancelarPedido(
     titulo: "Tu pedido fue cancelado",
     mensaje: `Motivo: ${texto}.`,
     tipo: "pedido",
-    url: "/pedidos",
+    url: aviso?.token ? `/pedido/${aviso.token}` : "/pedidos",
   });
 }
 
@@ -396,7 +396,7 @@ export async function liberarPedido(
     titulo: "Buscando repartidor",
     mensaje: "Tu pedido volvió al listado de reparto disponible.",
     tipo: "pedido",
-    url: "/pedidos",
+    url: aviso?.token ? `/pedido/${aviso.token}` : "/pedidos",
   });
 }
 

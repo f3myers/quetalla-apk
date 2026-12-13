@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import { API_URL } from "@/config/env";
-import { ApiError, apiDatos, apiGet, apiPost } from "@/services/api";
+import { ApiError, apiDatos, apiDelete, apiGet, apiPost } from "@/services/api";
 import type {
   MunicipioOpcion,
   RolSolicitable,
@@ -101,6 +101,13 @@ export async function subirAvatar(
   } finally {
     clearTimeout(temporizador);
   }
+}
+
+/** DELETE /api/cuenta · borra la cuenta y sus datos personales. */
+export async function eliminarCuentaApi(token: string): Promise<void> {
+  await apiDelete<{ datos: { eliminada: boolean } }>("/api/cuenta", undefined, {
+    token,
+  });
 }
 
 /** GET /api/municipios · catálogo público (168 municipios). */

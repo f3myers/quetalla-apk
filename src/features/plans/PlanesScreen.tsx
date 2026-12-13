@@ -20,6 +20,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { useState } from "react";
 import { WHATSAPP_ADMIN } from "@/config/env";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { PLANES } from "@/data/planes";
@@ -34,7 +35,18 @@ import {
   text,
   type Tono,
 } from "@/theme";
-import type { ClavePlan, Plan } from "@/types/plan";
+import {
+  PERIODOS_PAGO,
+  type ClavePlan,
+  type PeriodoPago,
+  type Plan,
+} from "@/types/plan";
+import {
+  ahorroDelPeriodo,
+  precioDelPeriodo,
+  precioMensualEquivalente,
+  SUFIJO_PERIODO,
+} from "@/features/plans/precios";
 
 const ESTILO_PLAN: Record<
   ClavePlan,
@@ -46,6 +58,12 @@ const ESTILO_PLAN: Record<
   mensajero: { icono: Bike, tono: "sky", publico: "Para mensajeros" },
 };
 
+const ETIQUETA_PERIODO: Record<PeriodoPago, string> = {
+  mensual: "Mensual",
+  semestral: "Semestral",
+  anual: "Anual",
+};
+
 const PASOS_COBRO = [
   {
     titulo: "Eliges el plan",
@@ -53,7 +71,7 @@ const PASOS_COBRO = [
   },
   {
     titulo: "Pagas el periodo",
-    detalle: "Un mes o un año, en la moneda que acordemos.",
+    detalle: "Mensual, semestral o anual, en la moneda que acordemos.",
   },
   {
     titulo: "Se activa en tu cuenta",
@@ -63,6 +81,7 @@ const PASOS_COBRO = [
 
 export default function PlanesScreen() {
   const router = useRouter();
+  const [periodo, setPeriodo] = useState<PeriodoPago>("mensual");
 
   return (
     <View style={styles.pantalla}>
@@ -87,10 +106,48 @@ export default function PlanesScreen() {
           </Text>
         </LinearGradient>
 
+        <View style={[styles.bloque, shadows.card]}>
+          <Text style={styles.tituloBloque}>Periodo de pago</Text>
+          <Text style={text.caption}>
+            Los planes de negocio cuestan menos por mes cuando pagas varios
+            meses de una vez.
+          </Text>
+
+          <View style={styles.periodos}>
+            {PERIODOS_PAGO.map((opcion) => {
+              const activo = opcion === periodo;
+
+              return (
+                <Pressable
+                  key={opcion}
+                  onPress={() => setPeriodo(opcion)}
+                  style={({ pressed }) => [
+                    styles.periodoBoton,
+                    activo && styles.periodoBotonActivo,
+                    pressed && styles.pulsado,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: activo }}
+                >
+                  <Text
+                    style={[
+                      styles.periodoTexto,
+                      activo && styles.periodoTextoActivo,
+                    ]}
+                  >
+                    {ETIQUETA_PERIODO[opcion]}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
         {PLANES.map((plan) => (
           <TarjetaPlan
             key={plan.clave}
             plan={plan}
+            periodo={periodo}
             onElegir={() => router.push(plan.accion.ruta as never)}
           />
         ))}
@@ -132,13 +189,16 @@ export default function PlanesScreen() {
 
 function TarjetaPlan({
   plan,
+  periodo,
   onElegir,
 }: {
   plan: Plan;
+  periodo: PeriodoPago;
   onElegir: () => void;
 }) {
   const { icono: Icono, tono, publico } = ESTILO_PLAN[plan.clave];
   const acento = accents[tono];
+  const precio = precioDelPeriodo(plan, periodo);
 
   return (
     <View
@@ -171,7 +231,7 @@ function TarjetaPlan({
         ) : null}
       </View>
 
-      <Precio plan={plan} tono={tono} />
+      <Precio plan={plan} tono={tono} periodo={periodo} />
 
       <Text style={[text.bodySmall, { color: colors.textMuted }]}>
         {plan.resumen}
@@ -236,7 +296,11 @@ function TarjetaPlan({
           onPress={() =>
             Linking.openURL(
               `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(
-                `Hola, quiero el plan ${plan.nombre} de QuéTalla.`,
+                `Hola, quiero el plan ${plan.nombre} de QuéTalla, pago ${
+                  ETIQUETA_PERIODO[periodo].toLowerCase()
+                }${
+                  precio !== null ? ` (${formatearNumero(precio)} ${plan.moneda})` : ""
+                }.`,
               )}`,
             )
           }
@@ -255,25 +319,51 @@ function TarjetaPlan({
   );
 }
 
-function Precio({ plan, tono }: { plan: Plan; tono: Tono }) {
+function Precio({
+  plan,
+  tono,
+  periodo,
+}: {
+  plan: Plan;
+  tono: Tono;
+  periodo: PeriodoPago;
+}) {
   const acento = accents[tono];
+  const precio = precioDelPeriodo(plan, periodo);
+  const mensual = precioMensualEquivalente(plan, periodo);
+  const ahorro = ahorroDelPeriodo(plan, periodo);
+
+  if (precio === null) {
+    return (
+      <Text style={[styles.importe, { color: acento.strong }]}>
+        {plan.precioTexto ?? "Sin costo"}
+      </Text>
+    );
+  }
 
   return (
-    <View style={styles.precio}>
-      {plan.precio.monto > 0 ? (
-        <>
-          <Text style={[styles.importe, { color: acento.strong }]}>
-            {formatearNumero(plan.precio.monto)} {plan.precio.moneda}
-          </Text>
-          <Text style={styles.periodo}>
-            {plan.precio.periodo === "año" ? "/año" : "/mes"}
-          </Text>
-        </>
-      ) : (
+    <View style={styles.precioBloque}>
+      <View style={styles.precio}>
         <Text style={[styles.importe, { color: acento.strong }]}>
-          {plan.precioTexto ?? "Sin costo"}
+          {formatearNumero(precio)} {plan.moneda}
         </Text>
-      )}
+        <Text style={styles.periodo}>/{SUFIJO_PERIODO[periodo]}</Text>
+      </View>
+
+      {periodo !== "mensual" && mensual !== null ? (
+        <View style={styles.precioDetalle}>
+          <Text style={styles.equivalente}>
+            Sale a {formatearNumero(mensual)} {plan.moneda}/mes
+          </Text>
+          {ahorro > 0 ? (
+            <View style={[styles.ahorro, { backgroundColor: acento.soft }]}>
+              <Text style={[styles.ahorroTexto, { color: acento.strong }]}>
+                Ahorras {formatearNumero(ahorro)} {plan.moneda}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -385,7 +475,25 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     letterSpacing: 0.3,
   },
+  precioBloque: { gap: 5 },
   precio: { flexDirection: "row", alignItems: "baseline", gap: 3 },
+  precioDetalle: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  equivalente: {
+    fontFamily: fonts.medium,
+    fontSize: 11.5,
+    color: colors.textMuted,
+  },
+  ahorro: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: radius.pill,
+  },
+  ahorroTexto: { fontFamily: fonts.bold, fontSize: 10 },
   importe: {
     fontFamily: fonts.extrabold,
     fontSize: 20,
@@ -447,6 +555,27 @@ const styles = StyleSheet.create({
     borderColor: colors.hairline,
     gap: 10,
   },
+  periodos: { flexDirection: "row", gap: 6 },
+  periodoBoton: {
+    flex: 1,
+    height: 38,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    backgroundColor: colors.background,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  periodoBotonActivo: {
+    borderColor: colors.brand600,
+    backgroundColor: colors.brand50,
+  },
+  periodoTexto: {
+    fontFamily: fonts.semibold,
+    fontSize: 12,
+    color: colors.textMuted,
+  },
+  periodoTextoActivo: { color: colors.brand700, fontFamily: fonts.bold },
   cabeceraBloque: {
     flexDirection: "row",
     alignItems: "center",

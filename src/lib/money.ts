@@ -9,9 +9,12 @@ const SIMBOLOS: Record<string, string> = {
 
 /** Importe sin decimales, para las tarjetas y el detalle de producto. */
 export function formatearNumero(valor: number): string {
-  return new Intl.NumberFormat("es-ES", {
-    maximumFractionDigits: 0,
-  }).format(Number.isFinite(valor) ? valor : 0);
+  const numero = Math.round(Number.isFinite(valor) ? valor : 0);
+  const signo = numero < 0 ? "-" : "";
+  const digitos = String(Math.abs(numero));
+
+  // Punto de miles fijo: no depende de los datos de idioma del dispositivo.
+  return `${signo}${digitos.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 }
 
 /** Redondeo monetario a dos decimales, igual que en el servidor. */

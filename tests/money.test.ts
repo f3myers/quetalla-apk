@@ -2,7 +2,7 @@ import { formatearNumero, redondearDinero, precioConDescuento } from "../src/lib
 
 describe("money", () => {
   it("formats a number without decimals", () => {
-    expect(formatearNumero(1234.5)).toBe("1235");
+    expect(formatearNumero(1234.5)).toBe("1.235");
   });
 
   it("rounds money to two decimals", () => {

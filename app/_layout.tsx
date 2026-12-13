@@ -13,6 +13,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useSesion, SessionProvider } from "@/features/auth/SessionProvider";
 import { CartProvider } from "@/features/cart/CartProvider";
 import { FavoritesProvider } from "@/features/favorites/FavoritesProvider";
+import PushNotifications from "@/features/notifications/usePushNotifications";
+import PromocionesToast from "@/components/ui/PromocionesToast";
 import "@/lib/alertaWeb";
 import { colors } from "@/theme";
 
@@ -61,6 +63,9 @@ function AppStack() {
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
+
+      {/* Enlace del correo: debe abrirse con o sin sesión de recuperación. */}
+      <Stack.Screen name="nueva-contrasena" />
     </Stack>
   );
 }
@@ -82,7 +87,11 @@ export default function RootLayout() {
         <CartProvider>
           <FavoritesProvider>
             <StatusBar style="dark" />
-            <AppStack />
+            <View style={styles.app}>
+              <AppStack />
+              <PushNotifications />
+              <PromocionesToast />
+            </View>
           </FavoritesProvider>
         </CartProvider>
       </SessionProvider>
@@ -91,6 +100,7 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
+  app: { flex: 1 },
   cargando: {
     flex: 1,
     alignItems: "center",

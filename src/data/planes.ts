@@ -4,6 +4,10 @@ import type { Plan } from "@/types/plan";
  * Planes de QuéTalla.
  * Los importes son de referencia: se cambian aquí y se ven en toda la app.
  * El cobro todavía no se hace desde la app; un administrador activa el plan.
+ *
+ * Los periodos largos bajan el precio por mes:
+ * - Semestral: 10 % menos que pagar 6 meses.
+ * - Anual: 20 % menos que pagar 12 meses.
  */
 export const PLANES: Plan[] = [
   {
@@ -12,7 +16,7 @@ export const PLANES: Plan[] = [
     publico: "comprador",
     resumen:
       "Para quien compra, guarda favoritos y sigue sus pedidos. Siempre gratis.",
-    precio: { monto: 0, moneda: "CUP", periodo: null },
+    moneda: "CUP",
     precioTexto: "Sin costo",
     // 0 = no puede publicar: el plan Gratis es solo para comprar.
     limites: {
@@ -37,8 +41,12 @@ export const PLANES: Plan[] = [
     publico: "empresario",
     resumen:
       "Para publicar tu negocio y lo que vendes, con una ficha y un catálogo corto.",
-    precio: { monto: 0, moneda: "CUP", periodo: "mes" },
-    precioTexto: "Precio por definir",
+    moneda: "CUP",
+    precios: {
+      mensual: 500,
+      semestral: 2700,
+      anual: 4800,
+    },
     pago: true,
     limites: {
       negocios: 1,
@@ -63,10 +71,14 @@ export const PLANES: Plan[] = [
     publico: "empresario",
     resumen:
       "Para negocios con catálogo grande que quieren salir primero y vender más.",
-    precio: { monto: 0, moneda: "CUP", periodo: "mes" },
-    precioTexto: "Precio por definir",
-    pago: true,
+    moneda: "CUP",
+    precios: {
+      mensual: 1000,
+      semestral: 5400,
+      anual: 9600,
+    },
     destacado: true,
+    pago: true,
     limites: {
       negocios: 2,
       productos: null,
@@ -89,7 +101,7 @@ export const PLANES: Plan[] = [
     nombre: "Mensajero",
     publico: "mensajero",
     resumen: "Para repartir pedidos en tu municipio. Sin costo.",
-    precio: { monto: 0, moneda: "CUP", periodo: null },
+    moneda: "CUP",
     precioTexto: "Sin costo",
     // 0 = no puede publicar: el plan Mensajero es solo para repartir.
     limites: {

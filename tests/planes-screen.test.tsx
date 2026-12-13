@@ -64,15 +64,56 @@ describe("PlanesScreen", () => {
     expect(queryByText("0 negocios")).toBeNull();
   });
 
+  it("empieza en pago mensual y muestra esos precios", async () => {
+    const { getByText, getAllByText } = await render(<PlanesScreen />);
+
+    expect(getByText("Mensual")).toBeTruthy();
+    expect(getByText("500 CUP")).toBeTruthy();
+    expect(getByText("1.000 CUP")).toBeTruthy();
+    expect(getAllByText("/mes")).toHaveLength(2);
+  });
+
+  it("muestra el precio del semestre al elegir pago semestral", async () => {
+    const { getByText, getAllByText, getByRole } = await render(<PlanesScreen />);
+
+    await fireEvent.press(getByRole("button", { name: "Semestral" }));
+
+    expect(getByText("2.700 CUP")).toBeTruthy();
+    expect(getByText("5.400 CUP")).toBeTruthy();
+    expect(getAllByText("/semestre")).toHaveLength(2);
+    expect(getByText("Ahorras 300 CUP")).toBeTruthy();
+    expect(getByText("Ahorras 600 CUP")).toBeTruthy();
+  });
+
+  it("muestra el precio del año al elegir pago anual", async () => {
+    const { getByText, getAllByText, getByRole } = await render(<PlanesScreen />);
+
+    await fireEvent.press(getByRole("button", { name: "Anual" }));
+
+    expect(getByText("4.800 CUP")).toBeTruthy();
+    expect(getByText("9.600 CUP")).toBeTruthy();
+    expect(getAllByText("/año")).toHaveLength(2);
+    expect(getByText("Ahorras 1.200 CUP")).toBeTruthy();
+    expect(getByText("Ahorras 2.400 CUP")).toBeTruthy();
+  });
+
+  it("mantiene sin costo los planes gratuitos al cambiar el periodo", async () => {
+    const { getByText, getAllByText, getByRole } = await render(<PlanesScreen />);
+
+    await fireEvent.press(getByRole("button", { name: "Anual" }));
+
+    expect(getAllByText("Sin costo").length).toBeGreaterThanOrEqual(2);
+  });
+
   it("lleva a la cuenta al elegir un plan de negocio", async () => {
     const { getByText } = await render(<PlanesScreen />);
-    fireEvent.press(getByText("Elegir Negocio"));
+    await fireEvent.press(getByText("Elegir Negocio"));
     expect(push).toHaveBeenCalledWith("/cuenta");
   });
 
   it("lleva al registro al empezar gratis", async () => {
     const { getByText } = await render(<PlanesScreen />);
-    fireEvent.press(getByText("Empezar gratis"));
+    await fireEvent.press(getByText("Empezar gratis"));
     expect(push).toHaveBeenCalledWith("/registro");
   });
 
@@ -82,19 +123,26 @@ describe("PlanesScreen", () => {
     expect(getAllByText("Pagar por WhatsApp")).toHaveLength(2);
   });
 
-  it("abre el WhatsApp del administrador con el plan elegido", async () => {
+  it("abre el WhatsApp del administrador con el plan y el periodo elegido", async () => {
     const abrir = jest
       .spyOn(Linking, "openURL")
       .mockImplementation(async () => undefined);
-    const { getAllByText } = await render(<PlanesScreen />);
+    const { getAllByText, getByRole } = await render(<PlanesScreen />);
 
-    fireEvent.press(getAllByText("Pagar por WhatsApp")[0]);
+    await fireEvent.press(getByRole("button", { name: "Semestral" }));
+    await fireEvent.press(getAllByText("Pagar por WhatsApp")[0]);
 
     expect(abrir).toHaveBeenCalledWith(
       expect.stringContaining("https://wa.me/5355500000"),
     );
     expect(abrir).toHaveBeenCalledWith(
       expect.stringContaining(encodeURIComponent("plan Negocio")),
+    );
+    expect(abrir).toHaveBeenCalledWith(
+      expect.stringContaining(encodeURIComponent("semestral")),
+    );
+    expect(abrir).toHaveBeenCalledWith(
+      expect.stringContaining(encodeURIComponent("2.700 CUP")),
     );
 
     abrir.mockRestore();

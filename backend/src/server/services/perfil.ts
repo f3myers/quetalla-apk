@@ -115,7 +115,7 @@ export async function completarPerfil(
       titulo: "Nueva solicitud de mensajero",
       mensaje: `${nombre} (${usuario.correo}) quiere repartir en QuéTalla.`,
       tipo: "solicitud",
-      url: "/admin",
+      url: "/panel/administrador?seccion=solicitudes",
     });
   }
 }

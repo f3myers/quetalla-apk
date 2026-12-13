@@ -189,7 +189,7 @@ export async function crearMiNegocio(
     titulo: "Negocio pendiente de verificar",
     mensaje: `${usuario.nombre} publicó ${limpios.nombre} y espera revisión.`,
     tipo: "negocio",
-    url: "/admin",
+    url: "/panel/administrador?seccion=negocios",
   });
 
   return creado;
@@ -327,7 +327,7 @@ export async function suspenderNegocioComoAdmin(
       ? `Un administrador ocultó tu negocio. Motivo: ${texto}.`
       : "Un administrador restauró tu negocio. Ya aparece de nuevo en el catálogo.",
     tipo: "negocio",
-    url: "/empresario",
+    url: `/panel/negocio/${negocioId}`,
   });
 }
 

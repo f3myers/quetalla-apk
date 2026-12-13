@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
 import { sql } from "@/server/database/client";
+import { enviarPushAUsuarios } from "@/server/services/push";
 import type { RolClave, RolEstado, SolicitudRol } from "@/shared/types/roles";
 
 /** Acepta tanto la conexión normal como una transacción abierta. */
@@ -116,6 +117,16 @@ export async function notificar(
   }));
 
   await db`insert into public.notificacion ${db(filas)}`;
+
+  // El aviso dentro de la app ya quedó guardado. El push es best-effort:
+  // si Expo falla, la acción principal no se revierte.
+  void enviarPushAUsuarios(destinos, {
+    titulo: datos.titulo,
+    mensaje: datos.mensaje,
+    url: datos.url,
+  }).catch((error) => {
+    console.error("[push] aviso no enviado:", error);
+  });
 }
 
 type SolicitudRow = {

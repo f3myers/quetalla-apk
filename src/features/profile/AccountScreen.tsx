@@ -28,6 +28,7 @@ import {
   ShoppingCart,
   Sparkles,
   Store,
+  Trash2,
   Truck,
   User,
   UserPlus,
@@ -94,6 +95,7 @@ export default function AccountScreen() {
     errorPerfil,
     refrescarPerfil,
     cerrarSesion,
+    eliminarCuenta: borrarCuenta,
   } = useSesion();
 
   const [sinLeer, setSinLeer] = useState(0);
@@ -102,6 +104,7 @@ export default function AccountScreen() {
   const [pedidos, setPedidos] = useState<PedidoDetalle[] | null>(null);
   const [favoritosServidor, setFavoritosServidor] = useState<number | null>(null);
   const [miPlan, setMiPlan] = useState<MiPlan | null>(null);
+  const [eliminandoCuenta, setEliminandoCuenta] = useState(false);
 
   useEffect(() => {
     if (!token) {
@@ -177,6 +180,40 @@ export default function AccountScreen() {
     }
 
     setRefrescando(false);
+  }
+
+  function pedirEliminarCuenta() {
+    if (eliminandoCuenta) return;
+
+    Alert.alert(
+      "Eliminar mi cuenta",
+      "Se borrarán tu perfil, tus favoritos, tus avisos y tus datos de contacto. Los pedidos cerrados se conservan sin tus datos personales. Esta acción no se puede deshacer.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Eliminar mi cuenta",
+          style: "destructive",
+          onPress: () => void confirmarEliminarCuenta(),
+        },
+      ],
+    );
+  }
+
+  async function confirmarEliminarCuenta() {
+    setEliminandoCuenta(true);
+    const resultado = await borrarCuenta();
+    setEliminandoCuenta(false);
+
+    if (resultado.error) {
+      Alert.alert("No se pudo eliminar la cuenta", resultado.error);
+      return;
+    }
+
+    Alert.alert(
+      "Cuenta eliminada",
+      "Tus datos personales se borraron. Ya no puedes entrar con esta cuenta.",
+      [{ text: "Entendido", onPress: () => router.replace("/login" as never) }],
+    );
   }
 
   function salir() {
@@ -794,6 +831,18 @@ export default function AccountScreen() {
                 onPress={() => router.push("/perfil" as never)}
               />
             ) : null}
+
+            <Acceso
+              icono={Trash2}
+              tono="rose"
+              titulo="Eliminar mi cuenta"
+              detalle={
+                eliminandoCuenta
+                  ? "Eliminando…"
+                  : "Borra tu perfil y tus datos personales"
+              }
+              onPress={pedirEliminarCuenta}
+            />
           </View>
 
           <View style={styles.seccion}>

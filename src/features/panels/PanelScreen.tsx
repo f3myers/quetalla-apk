@@ -78,6 +78,17 @@ import {
 
 const ROLES_VALIDOS: RolClave[] = ["empresario", "mensajero", "administrador"];
 
+const SECCIONES_ADMIN = [
+  "solicitudes",
+  "negocios",
+  "pedidos",
+  "usuarios",
+  "cola",
+  "ajustes",
+] as const;
+
+type SeccionAdmin = (typeof SECCIONES_ADMIN)[number];
+
 const SIGUIENTE: Record<string, { estado: EstadoPedido; etiqueta: string }> = {
   asignado: { estado: "preparando", etiqueta: "Marcar preparando" },
   preparando: { estado: "recogido", etiqueta: "Marcar recogido" },
@@ -103,7 +114,10 @@ type Accion = {
 const MOTIVO_MINIMO = 5;
 
 export default function PanelScreen() {
-  const { rol } = useLocalSearchParams<{ rol?: string }>();
+  const { rol, seccion } = useLocalSearchParams<{
+    rol?: string;
+    seccion?: string;
+  }>();
   const router = useRouter();
   const { usuario, token, cargando } = useSesion();
 
@@ -154,7 +168,11 @@ export default function PanelScreen() {
   const [fallo, setFallo] = useState<string | null>(null);
   const [solicitudAprobar, setSolicitudAprobar] = useState<string | null>(null);
   const [planUsuario, setPlanUsuario] = useState<UsuarioAdmin | null>(null);
-  const [seccionAdmin, setSeccionAdmin] = useState("solicitudes");
+  const [seccionAdmin, setSeccionAdmin] = useState<SeccionAdmin>(
+    SECCIONES_ADMIN.includes(seccion as SeccionAdmin)
+      ? (seccion as SeccionAdmin)
+      : "solicitudes",
+  );
   const [busquedaUsuarios, setBusquedaUsuarios] = useState("");
   const [impuesto, setImpuesto] = useState(
     String(panel.datos?.configuracion.impuesto ?? ""),
@@ -163,6 +181,13 @@ export default function PanelScreen() {
     String(panel.datos?.configuracion.recargoMultinegocio ?? ""),
   );
   const [configIniciada, setConfigIniciada] = useState(false);
+
+  // Un aviso puede abrir directamente Solicitudes, Pedidos u otra sección.
+  useEffect(() => {
+    if (SECCIONES_ADMIN.includes(seccion as SeccionAdmin)) {
+      setSeccionAdmin(seccion as SeccionAdmin);
+    }
+  }, [seccion]);
 
   useEffect(() => {
     if (!panel.datos || configIniciada) return;
@@ -876,8 +901,8 @@ function AdminPanel({
 }: {
   panel: ReturnType<typeof useRemote<Awaited<ReturnType<typeof cargarPanelAdmin>> | null>>;
   token: string;
-  seccion: string;
-  onSeccion: (valor: string) => void;
+  seccion: SeccionAdmin;
+  onSeccion: (valor: SeccionAdmin) => void;
   municipios: Parameters<typeof MunicipioPicker>[0]["municipios"];
   cargandoMunicipios: boolean;
   ocupado: string | null;
@@ -1021,7 +1046,7 @@ function AdminPanel({
             return (
               <Pressable
                 key={opcion.clave}
-                onPress={() => onSeccion(opcion.clave)}
+                onPress={() => onSeccion(opcion.clave as SeccionAdmin)}
                 style={[styles.chip, activa && styles.chipActivo]}
               >
                 <Text

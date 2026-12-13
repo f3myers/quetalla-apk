@@ -9,7 +9,11 @@ import {
   type ReactNode,
 } from "react";
 import { SUPABASE_CONFIGURADO } from "@/config/env";
-import { obtenerPerfil } from "@/features/profile/api";
+import { urlNuevaContrasena } from "@/features/auth/recuperacion";
+import {
+  eliminarCuentaApi,
+  obtenerPerfil,
+} from "@/features/profile/api";
 import { supabase } from "@/lib/supabase";
 import type { UsuarioSesion } from "@/types/user";
 
@@ -38,6 +42,7 @@ type SesionContexto = {
   ) => Promise<ResultadoAuth>;
   recuperarContrasena: (correo: string) => Promise<ResultadoAuth>;
   cerrarSesion: () => Promise<void>;
+  eliminarCuenta: () => Promise<ResultadoAuth>;
   refrescarPerfil: () => Promise<UsuarioSesion | null>;
 };
 
@@ -257,6 +262,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
       const { error } = await supabase.auth.resetPasswordForEmail(
         correo.trim().toLowerCase(),
+        { redirectTo: urlNuevaContrasena() },
       );
 
       return error ? { error: mensajeAuth(error) } : {};
@@ -269,6 +275,32 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUsuario(null);
     setErrorPerfil(null);
   }, []);
+
+  const eliminarCuenta = useCallback(async (): Promise<ResultadoAuth> => {
+    if (!token) return { error: "No hay una sesión activa." };
+
+    try {
+      await eliminarCuentaApi(token);
+    } catch (error) {
+      return {
+        error:
+          error instanceof Error
+            ? error.message
+            : "No pudimos eliminar la cuenta.",
+      };
+    }
+
+    // La identidad ya no existe: se limpia la sesión local aunque signOut falle.
+    try {
+      await supabase?.auth.signOut();
+    } catch {
+      // Sin sesión en el servidor; el estado local se limpia igual.
+    }
+
+    setUsuario(null);
+    setErrorPerfil(null);
+    return {};
+  }, [token]);
 
   const refrescarPerfil = useCallback(async () => {
     if (!token) return null;
@@ -299,6 +331,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       registrarse,
       recuperarContrasena,
       cerrarSesion,
+      eliminarCuenta,
       refrescarPerfil,
     }),
     [
@@ -312,6 +345,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       registrarse,
       recuperarContrasena,
       cerrarSesion,
+      eliminarCuenta,
       refrescarPerfil,
     ],
   );

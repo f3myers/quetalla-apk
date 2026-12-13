@@ -52,6 +52,11 @@ export const WHATSAPP_ADMIN = (
 /** Sin estas dos variables la app puede navegar, pero no autenticarse. */
 export const SUPABASE_CONFIGURADO = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
+/** Proyecto de EAS que firma los tokens de notificaciones push. */
+export const EAS_PROJECT_ID = (
+  process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? ""
+).trim();
+
 /** Convierte las rutas de imagen relativas del backend en URLs absolutas. */
 export function imagenUrl(ruta?: string | null): string | null {
   if (!ruta) return null;

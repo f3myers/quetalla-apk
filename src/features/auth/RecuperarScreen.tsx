@@ -50,8 +50,8 @@ export default function RecuperarScreen() {
 
           <Text style={styles.exitoTitulo}>Enlace enviado</Text>
           <Text style={[text.caption, styles.exitoTexto]}>
-            Abre el enlace del correo y cambia tu contraseña. Luego vuelve a la
-            app e inicia sesión.
+            Abre el enlace del correo en este dispositivo. La app se abrirá y te
+            pedirá la contraseña nueva.
           </Text>
 
           <Boton

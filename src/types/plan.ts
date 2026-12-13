@@ -1,6 +1,6 @@
 /**
  * Estructura de los planes de suscripción.
- * Cada plan define un precio, un periodo y los beneficios que activa en la app.
+ * Cada plan define precios por periodo y los beneficios que activa en la app.
  */
 
 export const CLAVES_PLAN = [
@@ -14,7 +14,17 @@ export type ClavePlan = (typeof CLAVES_PLAN)[number];
 
 export type MonedaPlan = "CUP" | "USD" | "MLC";
 
-export type PeriodoPlan = "mes" | "año" | null;
+/** Formas de pago disponibles para los planes de negocio. */
+export const PERIODOS_PAGO = ["mensual", "semestral", "anual"] as const;
+
+export type PeriodoPago = (typeof PERIODOS_PAGO)[number];
+
+/** Meses que cubre cada forma de pago. */
+export const MESES_POR_PERIODO: Record<PeriodoPago, number> = {
+  mensual: 1,
+  semestral: 6,
+  anual: 12,
+};
 
 /** A quién está dirigido el plan. */
 export type PublicoPlan = "comprador" | "empresario" | "mensajero";
@@ -33,19 +43,20 @@ export type LimitesPlan = {
   eventos: number | null;
 };
 
+/** Importe de cada forma de pago. Un periodo ausente no se ofrece. */
+export type PreciosPlan = Partial<Record<PeriodoPago, number>>;
+
 export type Plan = {
   clave: ClavePlan;
   nombre: string;
   publico: PublicoPlan;
   /** Frase corta para la tarjeta. */
   resumen: string;
-  /** Precio del periodo. `monto: 0` es un plan gratis. */
-  precio: {
-    monto: number;
-    moneda: MonedaPlan;
-    periodo: PeriodoPlan;
-  };
-  /** Texto de la etiqueta de precio cuando no es un importe. */
+  /** Moneda de todos los importes del plan. */
+  moneda: MonedaPlan;
+  /** Precios por forma de pago. Los planes gratis no los llevan. */
+  precios?: PreciosPlan;
+  /** Texto de la etiqueta de precio cuando no hay importes. */
   precioTexto?: string;
   /** El plan que se resalta en la lista. */
   destacado?: boolean;
