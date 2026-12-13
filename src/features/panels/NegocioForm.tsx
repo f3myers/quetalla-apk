@@ -28,6 +28,7 @@ import {
   View,
 } from "react-native";
 import Boton from "@/components/ui/Boton";
+import { prepararImagen } from "@/lib/comprimirImagen";
 import Campo from "@/components/ui/Campo";
 import { useSesion } from "@/features/auth/SessionProvider";
 import { obtenerMunicipios } from "@/features/profile/api";
@@ -200,7 +201,7 @@ export default function NegocioForm({ negocioInicial, modoAdmin }: Props) {
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [16, 9],
-      quality: 0.75,
+      quality: 1,
     });
 
     if (resultado.canceled || !resultado.assets[0]) return;
@@ -209,12 +210,18 @@ export default function NegocioForm({ negocioInicial, modoAdmin }: Props) {
     setSubiendoPortada(true);
 
     try {
-      const url = await subirPortadaNegocio(token, {
-        uri: asset.uri,
-        nombre: asset.fileName ?? `portada-${Date.now()}.jpg`,
-        tipo: asset.mimeType ?? "image/jpeg",
-        archivo: asset.file ?? null,
-      });
+      // La portada se reduce a 1600 px y se pasa a WebP antes de subir.
+      const preparada = await prepararImagen(
+        {
+          uri: asset.uri,
+          nombre: asset.fileName,
+          tipo: asset.mimeType,
+          tamano: asset.fileSize,
+          archivo: asset.file ?? null,
+        },
+        "negocio",
+      );
+      const url = await subirPortadaNegocio(token, preparada);
 
       setPortada(url);
     } catch (fallo) {

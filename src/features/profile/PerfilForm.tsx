@@ -27,6 +27,7 @@ import Boton from "@/components/ui/Boton";
 import Campo from "@/components/ui/Campo";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useSesion } from "@/features/auth/SessionProvider";
+import { prepararImagen } from "@/lib/comprimirImagen";
 import {
   guardarPerfil,
   obtenerMunicipios,
@@ -136,7 +137,7 @@ export default function PerfilForm({ modo, onGuardado }: Props) {
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.7,
+      quality: 1,
     });
 
     if (resultado.canceled || !resultado.assets[0]) return;
@@ -145,12 +146,18 @@ export default function PerfilForm({ modo, onGuardado }: Props) {
     setEligiendoFoto(true);
 
     try {
-      const url = await subirAvatar(token, {
-        uri: asset.uri,
-        nombre: asset.fileName ?? `avatar-${Date.now()}.jpg`,
-        tipo: asset.mimeType ?? "image/jpeg",
-        archivo: asset.file ?? null,
-      });
+      // Se recorta a 400 px y se pasa a WebP antes de subir.
+      const preparada = await prepararImagen(
+        {
+          uri: asset.uri,
+          nombre: asset.fileName,
+          tipo: asset.mimeType,
+          tamano: asset.fileSize,
+          archivo: asset.file ?? null,
+        },
+        "avatar",
+      );
+      const url = await subirAvatar(token, preparada);
 
       setAvatar(url);
     } catch (fallo) {

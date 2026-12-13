@@ -14,6 +14,7 @@ import {
   subirImagenEvento,
   subirImagenProducto,
 } from "@/features/panels/api";
+import { prepararImagen } from "@/lib/comprimirImagen";
 import { colors, fonts, radius } from "@/theme";
 
 export function GrupoChips<T extends string>({
@@ -85,7 +86,7 @@ export function ImagenSelector({
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: tipo === "producto" ? [4, 3] : [16, 9],
-      quality: 0.75,
+      quality: 1,
     });
 
     if (resultado.canceled || !resultado.assets[0]) return;
@@ -94,12 +95,17 @@ export function ImagenSelector({
     setSubiendo(true);
 
     try {
-      const elegida = {
-        uri: asset.uri,
-        nombre: asset.fileName ?? `${tipo}-${Date.now()}.jpg`,
-        tipo: asset.mimeType ?? "image/jpeg",
-        archivo: asset.file ?? null,
-      };
+      // Producto y evento se reducen a 1200 px y se pasan a WebP.
+      const elegida = await prepararImagen(
+        {
+          uri: asset.uri,
+          nombre: asset.fileName,
+          tipo: asset.mimeType,
+          tamano: asset.fileSize,
+          archivo: asset.file ?? null,
+        },
+        tipo,
+      );
       const url =
         tipo === "producto"
           ? await subirImagenProducto(token, elegida)

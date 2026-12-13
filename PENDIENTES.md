@@ -11,9 +11,14 @@ enumera lo que falta para publicar la app.
   `backend/data/uploads/`.
 - Se sirven con la ruta `GET /uploads/<carpeta>/<archivo>`.
 - El límite es de **2 MB por archivo**.
-- Se aceptan JPG, PNG, WebP y GIF.
-- La app reduce la calidad desde el selector (`quality: 0.7` o `0.75`), pero
-  **no cambia el ancho ni el alto**.
+- La app reduce el ancho, convierte a WebP y baja la calidad hasta llegar al
+  peso objetivo de cada uso (ver tabla de la sección 4).
+- El servidor lee el contenido real, rechaza GIF animados y fotos de más de
+  8000 px por lado, vuelve a convertir a WebP, limita el ancho y genera una
+  miniatura de 400 px.
+- La app envía a `POST /api/perfil/avatar`, `/api/empresario/negocios/imagen`,
+  `/api/empresario/productos/imagen` y `/api/empresario/eventos/imagen`. La
+  respuesta incluye `url` y `miniatura`.
 - Solo se guarda una imagen por negocio (portada), producto, evento y perfil.
 - Al cambiar una imagen, el archivo anterior **no se borra**.
 - Al eliminar una cuenta o un negocio, se borran algunas referencias en la
@@ -151,33 +156,35 @@ actuales antes de contratar.
 
 ## 7. Cambios que hay que hacer
 
-### En la app
+### Hecho en la app
 
-1. Instalar `expo-image-manipulator`.
-2. Crear un ayudante que reciba la foto y devuelva un WebP reducido:
-   - avatar: 400 px;
-   - portada: 1600 px;
-   - producto: 1200 px;
-   - evento: 1200 px.
-3. Usarlo en `PerfilForm`, `NegocioForm` y `form-ui.tsx` antes de subir.
-4. Mostrar el peso final y rechazar el archivo si pasa de 2 MB.
-5. No permitir elegir GIF para fotos.
+- [x] Instalar `expo-image-manipulator`.
+- [x] Ayudante `src/lib/comprimirImagen.ts`: reduce el ancho, convierte a WebP
+  y baja la calidad hasta el peso objetivo (avatar 400, portada 1600, producto
+  y evento 1200). En web usa un lienzo del navegador.
+- [x] Usarlo en `PerfilForm`, `NegocioForm` y `form-ui.tsx` antes de subir.
+- [x] Rechazar la foto si el archivo final pasa de 2 MB.
 
-### En el backend
+### Hecho en el backend
 
-1. Añadir `sharp` como dependencia explícita.
-2. Validar el contenido real del archivo, no solo el `Content-Type`.
-3. Convertir a WebP con `sharp`, quitar metadatos y limitar el tamaño.
-4. Generar la versión principal y la miniatura.
-5. Subir ambas a Supabase Storage o R2.
-6. Guardar en la base solo la clave, por ejemplo
+- [x] Añadir `sharp` como dependencia explícita.
+- [x] Validar el contenido real con `sharp`, no solo el `Content-Type`.
+- [x] Rechazar GIF animados y fotos de más de 8000 px por lado.
+- [x] Convertir a WebP, corregir la orientación y quitar metadatos.
+- [x] Generar la versión principal y la miniatura de 400 px.
+
+### Falta en el backend
+
+1. Subir las dos versiones a Supabase Storage o R2 (hoy siguen en el disco del
+   servidor).
+2. Guardar en la base solo la clave, por ejemplo
    `negocios/<id>/<uuid>.webp`, no una URL completa.
-7. Construir la URL pública con una variable de entorno:
+3. Construir la URL pública con una variable de entorno:
    `IMAGENES_URL_BASE`.
-8. Borrar el archivo anterior cuando se cambie una imagen.
-9. Borrar los archivos del usuario cuando se elimine la cuenta.
-10. Mantener `/uploads/...` solo como compatibilidad temporal para las imágenes
-    viejas.
+4. Borrar el archivo anterior cuando se cambie una imagen.
+5. Borrar los archivos del usuario cuando se elimine la cuenta.
+6. Mantener `/uploads/...` solo como compatibilidad temporal para las imágenes
+   viejas.
 
 ### Limpieza y control
 
@@ -222,14 +229,35 @@ Las claves nunca deben ir en la app ni en el repositorio.
 8. Añadir cuotas y limpieza automática.
 9. Probar con fotos reales de teléfono.
 
-## 9. Lo que viene faltando
+## 9. Medición con fotos reales
+
+Antes de cambiar el almacenamiento, mide el ahorro. Desde la carpeta
+`backend`:
+
+```bash
+node scripts/medir-imagenes.mjs C:/ruta/a/tus/fotos
+```
+
+El script muestra el peso original, el WebP principal, la miniatura y el
+ahorro. También se puede lanzar sin ruta para medir `data/uploads`.
+
+Medición hecha el 13 de diciembre de 2026 con la única foto real guardada
+(avatar de 57 KB):
+
+| Archivo | Uso | Original | WebP | Miniatura | Ahorro |
+|---|---|---:|---:|---:|---:|
+| avatar existente | avatar | 57 KB | 12 KB | 11 KB | 78 % |
+
+Es una foto ya pequeña. Con fotos de teléfono de 3–8 MB el ahorro esperado es
+mucho mayor, pero **hay que medirlo con fotos reales antes de decidir**.
+
+## 10. Lo que viene faltando
 
 ### Imágenes
 
+- [ ] Medir el ahorro con fotos reales de teléfono.
 - [ ] Elegir el almacenamiento: Supabase Storage o Cloudflare R2.
 - [ ] Crear el bucket y las claves.
-- [ ] Instalar y configurar la compresión en la app.
-- [ ] Convertir a WebP y generar miniaturas en el servidor.
 - [ ] Migrar las imágenes que ya existen.
 - [ ] Borrar archivos al cambiar una imagen.
 - [ ] Borrar archivos al eliminar una cuenta.
@@ -254,7 +282,7 @@ Las claves nunca deben ir en la app ni en el repositorio.
 - [ ] Terminar la entrada con Google, que quedó para el final.
 - [ ] Configurar copias de seguridad y acceso remoto a la base de producción.
 
-## 10. Decisiones que faltan
+## 11. Decisiones que faltan
 
 - ¿Se empieza con Supabase Storage o con Cloudflare R2?
 - ¿Cuántas imágenes puede publicar cada negocio?

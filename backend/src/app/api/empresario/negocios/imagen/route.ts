@@ -19,7 +19,7 @@ export const POST = ruta(async (request) => {
     throw new ApiError(400, "cuerpo_invalido", "La imagen no llegó correctamente.");
   }
 
-  const url = await guardarImagen(formulario.get("archivo"), "negocios", usuario.id);
+  const imagen = await guardarImagen(formulario.get("archivo"), "negocios", usuario.id);
 
-  return jsonOk({ url }, 201);
+  return jsonOk(imagen, 201);
 });
