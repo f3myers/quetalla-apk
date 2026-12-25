@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import { API_URL } from "@/config/env";
 import { ApiError, apiDatos, apiDelete, apiGet, apiPost } from "@/services/api";
+import type { ImagenSubida } from "@/lib/imagenes";
 import type {
   MunicipioOpcion,
   RolSolicitable,
@@ -47,11 +48,11 @@ export type ImagenElegida = {
   archivo?: Blob | null;
 };
 
-/** POST /api/perfil/avatar · multipart con `archivo`, devuelve su ruta. */
+/** POST /api/perfil/avatar · multipart con `archivo`, devuelve la imagen. */
 export async function subirAvatar(
   token: string,
   imagen: ImagenElegida,
-): Promise<string> {
+): Promise<ImagenSubida> {
   const formulario = new FormData();
 
   if (Platform.OS === "web" && imagen.archivo) {
@@ -79,7 +80,7 @@ export async function subirAvatar(
     });
 
     const cuerpo = (await respuesta.json().catch(() => null)) as {
-      datos?: { url?: string };
+      datos?: { url?: string; miniatura?: string };
       error?: string;
     } | null;
 
@@ -94,7 +95,10 @@ export async function subirAvatar(
 
     if (!url) throw new ApiError("El servidor no devolvió la foto.", 500);
 
-    return url;
+    return {
+      url,
+      miniatura: cuerpo?.datos?.miniatura ?? url,
+    };
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError("No se pudo subir la foto. Revisa tu conexión.", 0);

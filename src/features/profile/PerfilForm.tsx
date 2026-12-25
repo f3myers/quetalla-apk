@@ -157,7 +157,7 @@ export default function PerfilForm({ modo, onGuardado }: Props) {
         },
         "avatar",
       );
-      const url = await subirAvatar(token, preparada);
+      const { url } = await subirAvatar(token, preparada);
 
       setAvatar(url);
     } catch (fallo) {

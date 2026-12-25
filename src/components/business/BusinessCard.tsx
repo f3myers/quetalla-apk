@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { Heart, MapPin, Sparkles, Star } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CategoriaIcono, tonoCategoria } from "@/components/ui/CategoryIcon";
-import { imagenUrl } from "@/config/env";
+import { imagenMiniatura } from "@/config/env";
 import { estaAbiertoAhora } from "@/lib/schedule";
 import {
   colors,
@@ -31,7 +31,7 @@ export default function BusinessCard({
   const { esFavorito, alternar } = useFavoritos();
 
   const categoria = categoriaPrincipalDe(negocio);
-  const portada = imagenUrl(portadaDe(negocio));
+  const portada = imagenMiniatura(portadaDe(negocio));
   const abierto = estaAbiertoAhora(negocio);
   const favorito = esFavorito("negocio", negocio.slug);
   const valoracion = negocio.valoracionPromedio.toFixed(1);

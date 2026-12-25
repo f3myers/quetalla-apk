@@ -64,3 +64,25 @@ export function imagenUrl(ruta?: string | null): string | null {
   if (ruta.startsWith("/")) return `${API_URL}${ruta}`;
   return ruta;
 }
+
+/**
+ * URL de la miniatura de una imagen subida.
+ * El servidor guarda la miniatura como `<archivo>-min.webp` junto a la
+ * principal. Si la ruta no es de `/uploads/` (por ejemplo, imágenes de
+ * ejemplo) o no es WebP, devuelve la imagen original.
+ */
+export function imagenMiniatura(ruta?: string | null): string | null {
+  if (!ruta) return null;
+
+  const base = ruta.startsWith(`${API_URL}/uploads/`)
+    ? ruta.slice(API_URL.length)
+    : ruta;
+  const esImagenSubida =
+    base.startsWith("/uploads/") &&
+    /\.webp$/i.test(base) &&
+    !/-min\.webp$/i.test(base);
+
+  return imagenUrl(
+    esImagenSubida ? base.replace(/\.webp$/i, "-min.webp") : ruta,
+  );
+}

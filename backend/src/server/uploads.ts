@@ -1,31 +1,20 @@
 import { randomUUID } from "node:crypto";
 import sharp, { type Metadata } from "sharp";
 import { borrar, claveDeUrl, guardar, urlPublica } from "@/server/almacenamiento";
+import {
+  LIMITES,
+  MINIATURA,
+  comprimirWebp,
+} from "@/server/compresion-imagenes.mjs";
 import { sql } from "@/server/database/client";
 import { ApiError } from "@/server/http";
 
 const MAXIMO_BYTES = 2 * 1024 * 1024;
 const LADO_MAXIMO = 8000;
 
-/** Calidad WebP inicial y mínima; se baja de a pocos hasta el peso objetivo. */
-const CALIDAD_INICIAL = 80;
-const CALIDAD_MINIMA = 50;
-const PASO_CALIDAD = 8;
-const ESFUERZO_WEBP = 5;
-
 /** Carpetas de subida permitidas; también validan la ruta pública. */
 export const CARPETAS = ["avatars", "negocios", "productos", "eventos"] as const;
 export type CarpetaSubida = (typeof CARPETAS)[number];
-
-/** Ancho máximo y peso objetivo (en bytes) por uso. */
-const LIMITES: Record<CarpetaSubida, { ancho: number; peso: number }> = {
-  avatars: { ancho: 400, peso: 60 * 1024 },
-  negocios: { ancho: 1600, peso: 250 * 1024 },
-  productos: { ancho: 1200, peso: 150 * 1024 },
-  eventos: { ancho: 1200, peso: 150 * 1024 },
-};
-
-const MINIATURA = { ancho: 400, peso: 40 * 1024 };
 
 /** Formatos de entrada aceptados. GIF se rechaza si tiene animación. */
 const FORMATOS = new Set(["jpeg", "png", "webp"]);
@@ -35,39 +24,6 @@ export type ImagenGuardada = {
   miniatura: string;
   bytes: number;
 };
-
-/**
- * Convierte a WebP con orientación corregida y ancho limitado.
- * Empieza con buena calidad y la baja de a pocos hasta no pasar el peso
- * objetivo: la imagen queda ligera y sin pérdida visible.
- */
-async function convertir(
-  entrada: Buffer,
-  ancho: number,
-  pesoObjetivo: number,
-  calidadInicial = CALIDAD_INICIAL,
-): Promise<Buffer> {
-  const codificar = (calidad: number) =>
-    sharp(entrada, { failOn: "error" })
-      .rotate()
-      .resize({ width: ancho, withoutEnlargement: true, fit: "inside" })
-      .webp({
-        quality: calidad,
-        effort: ESFUERZO_WEBP,
-        smartSubsample: true,
-      })
-      .toBuffer();
-
-  let calidad = calidadInicial;
-  let salida = await codificar(calidad);
-
-  while (salida.length > pesoObjetivo && calidad > CALIDAD_MINIMA) {
-    calidad = Math.max(CALIDAD_MINIMA, calidad - PASO_CALIDAD);
-    salida = await codificar(calidad);
-  }
-
-  return salida;
-}
 
 /**
  * Guarda una imagen recibida por multipart en `data/uploads/<carpeta>`.
@@ -130,26 +86,20 @@ export async function guardarImagen(
     );
   }
 
-  const limite = LIMITES[carpeta];
-  const principal = await convertir(original, limite.ancho, limite.peso);
-  const miniatura = await convertir(
-    original,
-    MINIATURA.ancho,
-    MINIATURA.peso,
-    75,
-  );
+  const principal = await comprimirWebp(original, LIMITES[carpeta]);
+  const miniatura = await comprimirWebp(original, MINIATURA, MINIATURA.calidad);
 
   const base = `${autorId}-${randomUUID()}`;
   const clave = `${carpeta}/${base}.webp`;
   const claveMiniatura = `${carpeta}/${base}-min.webp`;
 
-  await guardar(clave, principal);
-  await guardar(claveMiniatura, miniatura);
+  await guardar(clave, principal.contenido);
+  await guardar(claveMiniatura, miniatura.contenido);
 
   return {
     url: urlPublica(clave),
     miniatura: urlPublica(claveMiniatura),
-    bytes: principal.length,
+    bytes: principal.contenido.length,
   };
 }
 

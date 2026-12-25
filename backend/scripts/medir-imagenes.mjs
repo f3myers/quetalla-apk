@@ -1,6 +1,8 @@
 /**
- * Mide el ahorro real de las fotos: compara el archivo original con la
- * versión WebP principal y con la miniatura de 400 px.
+ * Mide cuánto ahorra la compresión del servidor: compara el archivo original
+ * con el WebP principal y con la miniatura de 400 px. Usa la misma compresión
+ * que `src/server/uploads.ts`: WebP con peso objetivo y calidad que baja de 8
+ * en 8 puntos (de 80 % a 50 %) solo si hace falta.
  *
  * Uso, desde la carpeta backend:
  *   node scripts/medir-imagenes.mjs                    -> data/uploads completa
@@ -9,19 +11,25 @@
  */
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
-import sharp from "sharp";
+import {
+  LIMITES,
+  MINIATURA,
+  comprimirWebp,
+} from "../src/server/compresion-imagenes.mjs";
 
-const LIMITES = {
-  avatars: { ancho: 400, calidad: 82 },
-  negocios: { ancho: 1600, calidad: 82 },
-  productos: { ancho: 1200, calidad: 82 },
-  eventos: { ancho: 1200, calidad: 82 },
+/** Nombres cortos que acepta `--uso`; también valen las carpetas reales. */
+const ALIAS_USO = {
+  avatar: "avatars",
+  negocio: "negocios",
+  producto: "productos",
+  evento: "eventos",
 };
 
 const argumentos = process.argv.slice(2);
-const usoPedido = argumentos
+const usoElegido = argumentos
   .find((valor) => valor.startsWith("--uso="))
   ?.split("=")[1];
+const usoPedido = usoElegido ? (ALIAS_USO[usoElegido] ?? usoElegido) : undefined;
 const entrada = argumentos.find((valor) => !valor.startsWith("--")) ?? "data/uploads";
 
 const EXTENSIONES = /\.(jpe?g|png|webp|gif)$/i;
@@ -66,8 +74,8 @@ if (archivos.length === 0) {
   process.exit(0);
 }
 
-console.log("Archivo | Uso | Original | WebP | Miniatura | Ahorro");
-console.log("---|---|---:|---:|---:|---:");
+console.log("Archivo | Uso | Original | WebP | Calidad | Miniatura | Ahorro");
+console.log("---|---|---:|---:|---:|---:|---:");
 
 let totalOriginal = 0;
 let totalWebp = 0;
@@ -75,28 +83,24 @@ let totalMini = 0;
 
 for (const archivo of archivos) {
   const uso = usoDe(archivo);
-  const limite = LIMITES[uso];
-  const original = await sharp(archivo).rotate().toBuffer();
-  const webp = await sharp(archivo)
-    .rotate()
-    .resize({ width: limite.ancho, withoutEnlargement: true, fit: "inside" })
-    .webp({ quality: limite.calidad, effort: 4 })
-    .toBuffer();
-  const mini = await sharp(archivo)
-    .rotate()
-    .resize({ width: 400, withoutEnlargement: true, fit: "inside" })
-    .webp({ quality: 78, effort: 4 })
-    .toBuffer();
+  const limitado = LIMITES[uso];
+  const original = (await stat(archivo)).size;
+  const principal = await comprimirWebp(archivo, limitado);
+  const miniatura = await comprimirWebp(
+    archivo,
+    MINIATURA,
+    MINIATURA.calidad,
+  );
 
-  totalOriginal += original.length;
-  totalWebp += webp.length;
-  totalMini += mini.length;
+  totalOriginal += original;
+  totalWebp += principal.contenido.length;
+  totalMini += miniatura.contenido.length;
 
   console.log(
-    `${path.basename(archivo)} | ${uso} | ${kb(original.length)} | ${kb(webp.length)} | ${kb(mini.length)} | ${ahorro(original.length, webp.length)}`,
+    `${path.basename(archivo)} | ${uso} | ${kb(original)} | ${kb(principal.contenido.length)} | ${principal.calidad} % | ${kb(miniatura.contenido.length)} | ${ahorro(original, principal.contenido.length)}`,
   );
 }
 
 console.log(
-  `TOTAL (${archivos.length} fotos) | | ${kb(totalOriginal)} | ${kb(totalWebp)} | ${kb(totalMini)} | ${ahorro(totalOriginal, totalWebp)}`,
+  `TOTAL (${archivos.length} fotos) | | ${kb(totalOriginal)} | ${kb(totalWebp)} | | ${kb(totalMini)} | ${ahorro(totalOriginal, totalWebp)}`,
 );

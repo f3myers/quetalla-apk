@@ -9,6 +9,7 @@ import {
   apiPut,
 } from "@/services/api";
 import type { ImagenElegida } from "@/features/profile/api";
+import type { ImagenSubida } from "@/lib/imagenes";
 import type { EstadoPedido } from "@/types/order";
 import type { Suscripcion } from "@/types/plan";
 
@@ -235,11 +236,11 @@ export function crearNegocioPropio(token: string, datos: NuevoNegocio) {
   );
 }
 
-/** POST /api/empresario/negocios/imagen · multipart, devuelve la ruta. */
+/** POST /api/empresario/negocios/imagen · multipart, devuelve la imagen. */
 export async function subirPortadaNegocio(
   token: string,
   imagen: ImagenElegida,
-): Promise<string> {
+): Promise<ImagenSubida> {
   const formulario = new FormData();
 
   if (Platform.OS === "web" && imagen.archivo) {
@@ -267,7 +268,7 @@ export async function subirPortadaNegocio(
     });
 
     const cuerpo = (await respuesta.json().catch(() => null)) as {
-      datos?: { url?: string };
+      datos?: { url?: string; miniatura?: string };
       error?: string;
     } | null;
 
@@ -282,7 +283,10 @@ export async function subirPortadaNegocio(
 
     if (!url) throw new ApiError("El servidor no devolvió la imagen.", 500);
 
-    return url;
+    return {
+      url,
+      miniatura: cuerpo?.datos?.miniatura ?? url,
+    };
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError("No se pudo subir la portada. Revisa tu conexión.", 0);
@@ -824,7 +828,7 @@ async function subirImagenEmpresario(
   token: string,
   ruta: string,
   imagen: ImagenElegida,
-): Promise<string> {
+): Promise<ImagenSubida> {
   const formulario = new FormData();
 
   if (Platform.OS === "web" && imagen.archivo) {
@@ -852,7 +856,7 @@ async function subirImagenEmpresario(
     });
 
     const cuerpo = (await respuesta.json().catch(() => null)) as {
-      datos?: { url?: string };
+      datos?: { url?: string; miniatura?: string };
       error?: string;
     } | null;
 
@@ -867,7 +871,10 @@ async function subirImagenEmpresario(
 
     if (!url) throw new ApiError("El servidor no devolvió la imagen.", 500);
 
-    return url;
+    return {
+      url,
+      miniatura: cuerpo?.datos?.miniatura ?? url,
+    };
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError("No se pudo subir la imagen. Revisa tu conexión.", 0);

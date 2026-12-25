@@ -221,7 +221,7 @@ export default function NegocioForm({ negocioInicial, modoAdmin }: Props) {
         },
         "negocio",
       );
-      const url = await subirPortadaNegocio(token, preparada);
+      const { url } = await subirPortadaNegocio(token, preparada);
 
       setPortada(url);
     } catch (fallo) {

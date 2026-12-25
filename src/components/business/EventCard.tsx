@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { CalendarDays, MapPin, PartyPopper } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { imagenMiniatura } from "@/config/env";
 import { formatearNumero } from "@/lib/money";
 import { colors, fonts, gradients, radius, shadows, slateAlpha, text, whiteAlpha } from "@/theme";
 import type { EventItem } from "@/data/events";
@@ -47,6 +48,7 @@ export default function EventCard({
 }) {
   const fecha = partesFecha(evento.date);
   const gratis = !evento.price;
+  const imagen = imagenMiniatura(evento.image);
 
   return (
     <Pressable
@@ -61,9 +63,9 @@ export default function EventCard({
       accessibilityLabel={evento.title}
     >
       <View style={styles.media}>
-        {evento.image ? (
+        {imagen ? (
           <Image
-            source={{ uri: evento.image }}
+            source={{ uri: imagen }}
             style={styles.imagen}
             contentFit="cover"
             transition={180}

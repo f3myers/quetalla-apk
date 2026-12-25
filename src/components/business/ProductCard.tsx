@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { Check, Heart, Plus, ShoppingBag } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { imagenUrl } from "@/config/env";
+import { imagenMiniatura } from "@/config/env";
 import { formatearNumero, precioConDescuento } from "@/lib/money";
 import { esPedible, type EstadoProducto } from "@/types/product";
 import {
@@ -69,7 +69,7 @@ export default function ProductCard({
   const vitrina = producto.estado === "vitrina";
   const favorito = esFavorito("producto", producto.slug);
   const enCarrito = cantidadDe(producto.slug);
-  const imagen = imagenUrl(producto.imagen);
+  const imagen = imagenMiniatura(producto.imagen);
 
   const sumar = () => {
     if (!pedible) return;

@@ -106,12 +106,12 @@ export function ImagenSelector({
         },
         tipo,
       );
-      const url =
+      const subida =
         tipo === "producto"
           ? await subirImagenProducto(token, elegida)
           : await subirImagenEvento(token, elegida);
 
-      onImagen(url);
+      onImagen(subida.url);
     } catch (fallo) {
       onError(
         fallo instanceof Error ? fallo.message : "No se pudo subir la imagen.",

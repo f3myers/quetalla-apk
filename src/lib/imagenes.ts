@@ -22,6 +22,12 @@ export const PESO_MAXIMO_ENTRADA = 20 * 1024 * 1024;
 /** Este es el límite que acepta el servidor. */
 export const PESO_MAXIMO_SERVIDOR = 2 * 1024 * 1024;
 
+/** Respuesta de las rutas de subida: versión principal y miniatura. */
+export type ImagenSubida = {
+  url: string;
+  miniatura: string;
+};
+
 /** Peso en texto corto, por ejemplo «1,4 MB» o «320 KB». */
 export function pesoLegible(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "0 KB";

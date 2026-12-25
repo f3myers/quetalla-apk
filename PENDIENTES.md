@@ -278,8 +278,10 @@ Antes de cambiar el almacenamiento, mide el ahorro. Desde la carpeta
 node scripts/medir-imagenes.mjs C:/ruta/a/tus/fotos
 ```
 
-El script muestra el peso original, el WebP principal, la miniatura y el
-ahorro. También se puede lanzar sin ruta para medir `data/uploads`.
+El script usa la misma compresión que el servidor (`src/server/compresion-imagenes.mjs`:
+WebP con peso objetivo y calidad que baja solo si hace falta). Muestra el peso
+original, el WebP principal, la calidad final, la miniatura y el ahorro.
+También se puede lanzar sin ruta para medir `data/uploads`.
 
 Medición hecha el 13 de diciembre de 2026 con la única foto real guardada
 (avatar de 57 KB):
@@ -305,8 +307,8 @@ imágenes: falta la prueba con fotos reales de teléfono.
 ### Imágenes
 
 - [ ] Medir el ahorro con fotos reales de teléfono.
-- [ ] Actualizar `scripts/medir-imagenes.mjs` para que mida con la compresión
-  nueva (peso objetivo); hoy usa la calidad fija anterior.
+- [x] Actualizar `scripts/medir-imagenes.mjs` para que mida con la compresión
+  nueva (peso objetivo); comparte el código con el servidor.
 - [ ] Elegir el almacenamiento: Supabase Storage o Cloudflare R2.
 - [ ] Crear el bucket y las claves.
 - [ ] Subir las dos versiones al almacenamiento externo y guardar solo la clave
