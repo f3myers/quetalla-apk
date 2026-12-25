@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { leer } from "@/server/almacenamiento";
 import {
   CARPETAS,
   NOMBRE_IMAGEN,
@@ -23,25 +22,30 @@ export async function GET(_request: Request, { params }: Params) {
     return new Response("No encontrado", { status: 404 });
   }
 
-  const extension = archivo.split(".").pop()?.toLowerCase() ?? "";
-  const ruta = path.join(
-    process.cwd(),
-    "data",
-    "uploads",
-    tipo,
-    path.basename(archivo),
-  );
+  let nombre = archivo;
+  let contenido = await leer(`${tipo}/${nombre}`);
 
-  try {
-    const contenido = await readFile(ruta);
+  // Imágenes antiguas sin miniatura: si piden `-min.webp` y no existe, se
+  // sirve la principal para que no aparezcan rotas.
+  if (!contenido && /-min\.webp$/i.test(archivo)) {
+    const principal = archivo.replace(/-min\.webp$/i, ".webp");
 
-    return new Response(new Uint8Array(contenido), {
-      headers: {
-        "Content-Type": TIPOS_MIME[extension] ?? "application/octet-stream",
-        "Cache-Control": "public, max-age=31536000, immutable",
-      },
-    });
-  } catch {
+    if (NOMBRE_IMAGEN.test(principal)) {
+      nombre = principal;
+      contenido = await leer(`${tipo}/${principal}`);
+    }
+  }
+
+  if (!contenido) {
     return new Response("No encontrado", { status: 404 });
   }
+
+  const extension = nombre.split(".").pop()?.toLowerCase() ?? "";
+
+  return new Response(new Uint8Array(contenido), {
+    headers: {
+      "Content-Type": TIPOS_MIME[extension] ?? "application/octet-stream",
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  });
 }

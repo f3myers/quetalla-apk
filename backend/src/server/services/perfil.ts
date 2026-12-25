@@ -9,6 +9,7 @@ import {
 } from "@/server/repositories/accounts";
 import { municipioExiste } from "@/server/repositories/catalogs";
 import { ApiError } from "@/server/http";
+import { borrarImagenSiNoSeUsa } from "@/server/uploads";
 import {
   LIMITES,
   falloAvatar,
@@ -55,6 +56,7 @@ export async function completarPerfil(
   const nombre = validarNombre(datos.nombre);
   const telefono = validarTelefono(datos.telefono);
   const avatar = datos.avatar?.trim() ? datos.avatar.trim().slice(0, LIMITES.avatar) : null;
+  const avatarAnterior = usuario.avatar;
   const municipioId = datos.municipioId?.trim() || null;
 
   if (avatar) {
@@ -109,6 +111,10 @@ export async function completarPerfil(
       await solicitarRol(tx, usuario.id, "mensajero");
     }
   });
+
+  if (avatarAnterior && avatarAnterior !== avatar) {
+    await borrarImagenSiNoSeUsa(avatarAnterior);
+  }
 
   if (pideMensajero) {
     await notificar(sql, await idsAdministradoresActivos(), {

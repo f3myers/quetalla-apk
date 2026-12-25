@@ -1,6 +1,6 @@
 # Imágenes y pendientes
 
-Última revisión: 13 de diciembre de 2026.
+Última revisión: 25 de diciembre de 2026.
 
 Este documento explica cómo guardar las imágenes sin llenar el servidor y
 enumera lo que falta para publicar la app.
@@ -16,29 +16,51 @@ enumera lo que falta para publicar la app.
 - El servidor lee el contenido real, rechaza GIF animados y fotos de más de
   8000 px por lado, vuelve a convertir a WebP, limita el ancho y genera una
   miniatura de 400 px.
+- **Compresión en el servidor:** cada imagen sale en WebP con peso objetivo
+  (avatar 60 KB, portada 250 KB, producto y evento 150 KB, miniatura 40 KB).
+  Si al 80 % de calidad pasa del objetivo, baja la calidad de 8 en 8 puntos
+  hasta el 50 %. Así baja el peso sin dañar la imagen a la vista.
 - La app envía a `POST /api/perfil/avatar`, `/api/empresario/negocios/imagen`,
   `/api/empresario/productos/imagen` y `/api/empresario/eventos/imagen`. La
   respuesta incluye `url` y `miniatura`.
+- Las funciones de subida de la app devuelven `url` y `miniatura`. Las tarjetas
+  de negocio, producto y evento cargan la miniatura de 400 px.
+- Si una imagen antigua no tiene miniatura, la ruta `-min.webp` sirve la imagen
+  principal como respaldo.
 - Solo se guarda una imagen por negocio (portada), producto, evento y perfil.
-- Al cambiar una imagen, el archivo anterior **no se borra**.
-- Al eliminar una cuenta o un negocio, se borran algunas referencias en la
-  base, pero **no todos los archivos del disco**.
-- No hay cuota por cuenta, control de espacio ni copia de seguridad de los
-  archivos.
+- Al cambiar una imagen, se borra la anterior (principal y miniatura) si
+  ninguna fila de la base la sigue usando.
+- **Sin cuota por cuenta:** cada cuenta puede guardar todas las imágenes que
+  necesite. El peso se controla con la compresión y con la limpieza de
+  archivos sin dueño.
+- **Limpieza de huérfanos:** un archivo que ninguna fila de la base usa y que
+  tiene más de 24 horas se borra con `node scripts/limpiar-huerfanos.mjs`
+  (desde `backend`). Conviene programarlo cada semana. Esta limpieza vive solo
+  en ese script.
+- Al eliminar una cuenta se borran también sus archivos del disco. Al eliminar
+  un negocio (borrado lógico) las imágenes se conservan.
+- Todo el acceso a archivos pasa por `backend/src/server/almacenamiento.ts`
+  (`guardar`, `leer`, `borrar`, `urlPublica`). Hoy usa disco local.
+- No hay vigilancia del espacio total del disco ni copia de seguridad de
+  los archivos.
 
 ## 2. Riesgos actuales
 
-1. **El disco se llena.** Una foto de teléfono puede pesar 3–8 MB. Aunque la
-   app baja la calidad, sigue guardando imágenes grandes.
+1. **El disco se llena.** Las fotos se guardan pequeñas (unos 100–300 KB por
+   imagen), pero sin cuota por cuenta ni vigilancia del disco, muchas cuentas
+   o subidas repetidas pueden llenarlo igual.
 2. **Los archivos se pierden.** Muchos servicios (Vercel, Render, contenedores)
    borran el disco al reiniciar o desplegar. `data/uploads` no es almacenamiento
    permanente.
 3. **El servidor sirve las imágenes.** Cada visita hace que el servidor lea el
    archivo completo. Eso gasta memoria y ancho de banda.
-4. **No hay limpieza.** Cambiar una portada deja el archivo viejo para siempre.
+4. **La limpieza depende de que alguien la programe.** El script de huérfanos
+   existe, pero no se ejecuta solo: si no se programa cada semana, los archivos
+   de negocios eliminados o de subidas fallidas quedan en el disco.
 5. **No hay copia de seguridad.** Si se pierde el disco, se pierden las fotos.
-6. **No hay control de abuso.** Una cuenta puede subir archivos hasta llenar el
-   espacio disponible.
+6. **No hay límite de uso por cuenta.** Una cuenta puede subir muchas
+   imágenes y no hay límite de subidas por tiempo. El peso por imagen es bajo,
+   pero conviene vigilar el espacio total del disco.
 
 ## 3. Regla principal
 
@@ -136,21 +158,20 @@ interfaz común (`guardar`, `borrar`, `urlPublica`) para poder migrar después.
 
 Ejemplo por negocio:
 
-- Portada: 350 KB
-- Logo: 100 KB
-- 4 productos: 4 × 250 KB = 1 MB
-- 2 eventos: 2 × 300 KB = 600 KB
-- Miniatura de cada imagen: unos 60 KB × 8 = 480 KB
+- Portada: 250 KB
+- 4 productos: 4 × 150 KB = 600 KB
+- 2 eventos: 2 × 150 KB = 300 KB
+- Miniatura de cada imagen: unos 40 KB × 7 = 280 KB
 
-Total aproximado: **2,5 MB por negocio**.
+Total aproximado: **1,4 MB por negocio**.
 
 | Negocios | Espacio aproximado |
 |---:|---:|
-| 100 | 250 MB |
-| 1.000 | 2,5 GB |
-| 10.000 | 25 GB |
+| 100 | 140 MB |
+| 1.000 | 1,4 GB |
+| 10.000 | 14 GB |
 
-Con R2, 25 GB cuestan alrededor de **0,38 USD al mes** de almacenamiento, más
+Con R2, 14 GB cuestan alrededor de **0,21 USD al mes** de almacenamiento, más
 operaciones. La salida de datos no se cobra. Confirma siempre los precios
 actuales antes de contratar.
 
@@ -164,6 +185,8 @@ actuales antes de contratar.
   y evento 1200). En web usa un lienzo del navegador.
 - [x] Usarlo en `PerfilForm`, `NegocioForm` y `form-ui.tsx` antes de subir.
 - [x] Rechazar la foto si el archivo final pasa de 2 MB.
+- [x] Las funciones de subida devuelven `url` y `miniatura`.
+- [x] Las tarjetas de negocio, producto y evento usan la miniatura de 400 px.
 
 ### Hecho en el backend
 
@@ -172,6 +195,14 @@ actuales antes de contratar.
 - [x] Rechazar GIF animados y fotos de más de 8000 px por lado.
 - [x] Convertir a WebP, corregir la orientación y quitar metadatos.
 - [x] Generar la versión principal y la miniatura de 400 px.
+- [x] Servir la imagen principal cuando se pide una miniatura que no existe
+  (imágenes antiguas sin `-min`).
+- [x] Capa de almacenamiento común (`src/server/almacenamiento.ts`) con
+  `guardar`, `leer`, `borrar` y `urlPublica`; hoy usa disco local.
+- [x] Borrar la imagen anterior (principal y miniatura) al cambiarla, solo si
+  ninguna fila de la base la sigue usando.
+- [x] Borrar los archivos de la cuenta al eliminarla (después de confirmar la
+  transacción).
 
 ### Falta en el backend
 
@@ -181,19 +212,27 @@ actuales antes de contratar.
    `negocios/<id>/<uuid>.webp`, no una URL completa.
 3. Construir la URL pública con una variable de entorno:
    `IMAGENES_URL_BASE`.
-4. Borrar el archivo anterior cuando se cambie una imagen.
-5. Borrar los archivos del usuario cuando se elimine la cuenta.
-6. Mantener `/uploads/...` solo como compatibilidad temporal para las imágenes
+4. Mantener `/uploads/...` solo como compatibilidad temporal para las imágenes
    viejas.
 
 ### Limpieza y control
 
-- Ejecutar un trabajo semanal que busque archivos sin referencia en la base.
-- Poner una cuota: por ejemplo, 20 imágenes y 10 MB por cuenta.
-- Revisar el espacio usado cada mes.
-- Guardar una copia de seguridad de la base y de las imágenes.
-- Servir las imágenes con caché larga e immutable.
-- No permitir que el usuario suba archivos sin sesión.
+- [x] Sin cuota por cuenta: se decidió no poner límite por cuenta y controlar
+  el peso con la compresión (WebP con peso objetivo).
+- [x] Script de limpieza de huérfanos: `node scripts/limpiar-huerfanos.mjs`.
+  - Es el único lugar con la lógica de huérfanos; el servidor ya no la repite.
+  - Sin opciones borra los archivos no usados con más de 24 horas.
+  - `--simular` solo muestra lo que borraría; `--horas=N` cambia el margen.
+  - Agrupa cada imagen con su miniatura y borra las dos juntas.
+  - Lee `DATABASE_URL` del entorno o de `backend/.env.local`.
+  - No borra un negocio con borrado lógico: sus imágenes siguen referenciadas.
+- [ ] Programar el script en el servidor cada semana, por ejemplo con cron:
+  `0 4 * * 0 cd /ruta/backend && node scripts/limpiar-huerfanos.mjs`.
+- [ ] Revisar el espacio usado cada mes y poner una alerta si el disco baja
+  de un límite.
+- [ ] Guardar una copia de seguridad de la base y de las imágenes.
+- [x] Servir las imágenes con caché larga e immutable.
+- [x] No permitir que el usuario suba archivos sin sesión.
 
 ### Variables de entorno previstas
 
@@ -226,7 +265,8 @@ Las claves nunca deben ir en la app ni en el repositorio.
 5. Implementar la conversión y las miniaturas en el backend.
 6. Migrar las imágenes actuales.
 7. Borrar los archivos viejos cuando todo funcione.
-8. Añadir cuotas y limpieza automática.
+8. Limpieza automática de huérfanos. (Hecha en el script; falta programarla en
+   el servidor. No hay cuota por cuenta.)
 9. Probar con fotos reales de teléfono.
 
 ## 9. Medición con fotos reales
@@ -251,29 +291,47 @@ Medición hecha el 13 de diciembre de 2026 con la única foto real guardada
 Es una foto ya pequeña. Con fotos de teléfono de 3–8 MB el ahorro esperado es
 mucho mayor, pero **hay que medirlo con fotos reales antes de decidir**.
 
+El 16 de diciembre de 2026 no hay fotos de teléfono en el proyecto: solo están
+las imágenes de ejemplo de `backend/public/images`. La medición con fotos
+reales de teléfono sigue pendiente.
+
+El 25 de diciembre de 2026 se probó la compresión nueva con imágenes de
+ejemplo: una portada de 1600 px pasó de 303 KB a 225 KB, y una de 1184 px de
+producto, de 49 KB a 45 KB (calidad 80 %). La app no debe medirse con estas
+imágenes: falta la prueba con fotos reales de teléfono.
+
 ## 10. Lo que viene faltando
 
 ### Imágenes
 
 - [ ] Medir el ahorro con fotos reales de teléfono.
+- [ ] Actualizar `scripts/medir-imagenes.mjs` para que mida con la compresión
+  nueva (peso objetivo); hoy usa la calidad fija anterior.
 - [ ] Elegir el almacenamiento: Supabase Storage o Cloudflare R2.
 - [ ] Crear el bucket y las claves.
+- [ ] Subir las dos versiones al almacenamiento externo y guardar solo la clave
+  en la base (ver "Falta en el backend").
 - [ ] Migrar las imágenes que ya existen.
-- [ ] Borrar archivos al cambiar una imagen.
-- [ ] Borrar archivos al eliminar una cuenta.
-- [ ] Añadir cuota por cuenta y limpieza de huérfanos.
-- [ ] Configurar copia de seguridad y vigilancia de espacio.
+- [ ] Programar la limpieza de huérfanos en el servidor cada semana.
+- [ ] Revisar el espacio usado cada mes y vigilar el disco.
+- [ ] Configurar copia de seguridad de la base y de las imágenes.
+
+Hecho: borrado al cambiar una imagen o al eliminar una cuenta, compresión WebP
+con peso objetivo, sin cuota por cuenta y script de limpieza de huérfanos.
 
 ### Publicación y configuración
 
 - [ ] Añadir `SUPABASE_SERVICE_ROLE_KEY` en el servidor para eliminar cuentas.
+- [ ] Añadir `RESEND_API_KEY`, `EMAIL_FROM` y `NEXT_PUBLIC_SITE_URL` en
+  producción para el correo de recuperación.
 - [ ] Añadir en Supabase las URLs permitidas:
   `quetalla://nueva-contrasena` y
   `https://quetalla.cu/nueva-contrasena`.
 - [ ] Probar el correo de recuperación en un teléfono real.
 - [ ] Probar la eliminación de una cuenta real.
 - [ ] Aplicar en producción las migraciones `002` (suspensión) y `003` (push).
-- [ ] Configurar el proyecto EAS y las credenciales FCM.
+- [ ] Configurar el proyecto EAS y las credenciales FCM
+  (`EXPO_PUBLIC_EAS_PROJECT_ID`, `EXPO_ACCESS_TOKEN` y las claves de FCM).
 - [ ] Probar una notificación push en un teléfono real.
 - [ ] Indicar en Google Play la URL web de eliminación de cuenta.
 - [ ] Publicar la web en el dominio final.
@@ -285,7 +343,6 @@ mucho mayor, pero **hay que medirlo con fotos reales antes de decidir**.
 ## 11. Decisiones que faltan
 
 - ¿Se empieza con Supabase Storage o con Cloudflare R2?
-- ¿Cuántas imágenes puede publicar cada negocio?
 - ¿Se conservan las imágenes antiguas o se migran todas?
 - ¿Quién revisa el espacio y las copias de seguridad cada mes?
 

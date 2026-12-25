@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "@/server/database/client";
+import { borrarImagenSiNoSeUsa } from "@/server/uploads";
 import type { EstadoProducto } from "@/shared/types/product";
 
 /**
@@ -225,6 +226,17 @@ export async function actualizarProducto(
   productoId: string,
   datos: DatosProducto,
 ): Promise<Producto | null> {
+  const previas = await sql<{ imagen: string | null }[]>`
+    select p.imagenurl as imagen
+      from producto p
+      join negocio n on n.idnegocio = p.negocioidnegocio
+     where p.idproducto = ${productoId}
+       and n.usuarioidusuario = ${usuarioId}
+       and n.eliminadoen is null
+       and n.suspendidoen is null
+     limit 1
+  `;
+
   const filas = await sql<{ idproducto: string }[]>`
     update producto p
        set nombreproducto = ${datos.nombre},
@@ -245,6 +257,12 @@ export async function actualizarProducto(
   `;
 
   if (!filas[0]) return null;
+
+  const anterior = previas[0]?.imagen ?? null;
+
+  if (anterior && anterior !== datos.imagen) {
+    await borrarImagenSiNoSeUsa(anterior);
+  }
 
   const actualizado = await sql<FilaProducto[]>`
     select ${CAMPOS}
@@ -280,7 +298,7 @@ export async function eliminarProducto(
   usuarioId: string,
   productoId: string,
 ): Promise<boolean> {
-  const filas = await sql<{ idproducto: string }[]>`
+  const filas = await sql<{ idproducto: string; imagen: string | null }[]>`
     delete from producto p
      using negocio n
      where p.idproducto = ${productoId}
@@ -288,8 +306,14 @@ export async function eliminarProducto(
        and n.usuarioidusuario = ${usuarioId}
        and n.eliminadoen is null
        and n.suspendidoen is null
-    returning p.idproducto
+    returning p.idproducto, p.imagenurl as imagen
   `;
 
-  return filas.length > 0;
+  const fila = filas[0];
+
+  if (!fila) return false;
+
+  await borrarImagenSiNoSeUsa(fila.imagen);
+
+  return true;
 }

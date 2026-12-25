@@ -1,6 +1,7 @@
 import { sql } from "@/server/database/client";
 import { ApiError } from "@/server/http";
 import { borrarUsuarioAuth } from "@/server/supabase-admin";
+import { borrarImagenSiNoSeUsa } from "@/server/uploads";
 import type { UsuarioSesion } from "@/shared/types/roles";
 
 const ESTADOS_ABIERTOS = sql`('pendiente', 'asignado', 'preparando', 'recogido', 'en_camino')`;
@@ -16,6 +17,8 @@ const ESTADOS_ABIERTOS = sql`('pendiente', 'asignado', 'preparando', 'recogido',
  * no se guarda ningún cambio en la base.
  */
 export async function eliminarCuenta(usuario: UsuarioSesion): Promise<void> {
+  const imagenes: string[] = [];
+
   await sql.begin(async (tx) => {
     const [compras] = await tx<{ total: number }[]>`
       select count(*)::int as total
@@ -65,6 +68,42 @@ export async function eliminarCuenta(usuario: UsuarioSesion): Promise<void> {
         "Tienes ventas en curso. Termínalas o cancélalas antes de eliminar la cuenta.",
       );
     }
+
+    // Imágenes que quedarán sin dueño; se borran del disco al confirmar.
+    const imagenesNegocio = await tx<{ url: string }[]>`
+      select i.url
+        from public.imagennegocio i
+        join public.negocio n on n.idnegocio = i.negocioidnegocio
+       where n.usuarioidusuario = ${usuario.id}
+    `;
+
+    const imagenesProducto = await tx<{ url: string | null }[]>`
+      select p.imagenurl as url
+        from public.producto p
+        join public.negocio n on n.idnegocio = p.negocioidnegocio
+       where n.usuarioidusuario = ${usuario.id}
+      union
+      select i.url
+        from public.imagenproducto i
+        join public.producto p on p.idproducto = i.productoidproducto
+        join public.negocio n on n.idnegocio = p.negocioidnegocio
+       where n.usuarioidusuario = ${usuario.id}
+    `;
+
+    const imagenesEvento = await tx<{ url: string }[]>`
+      select i.url
+        from public.imagenevento i
+        join public.evento e on e.idevento = i.eventoidevento
+        join public.negocio n on n.idnegocio = e.negocioidnegocio
+       where n.usuarioidusuario = ${usuario.id}
+    `;
+
+    imagenes.push(
+      ...(usuario.avatar ? [usuario.avatar] : []),
+      ...imagenesNegocio.map((fila) => fila.url),
+      ...imagenesProducto.flatMap((fila) => (fila.url ? [fila.url] : [])),
+      ...imagenesEvento.map((fila) => fila.url),
+    );
 
     // Datos personales que cuelgan de la cuenta.
     await tx`
@@ -184,17 +223,19 @@ export async function eliminarCuenta(usuario: UsuarioSesion): Promise<void> {
          and n.usuarioidusuario = ${usuario.id}
     `;
 
+    // Los campos vacíos no cumplen los `check` de la tabla: se usan valores
+    // válidos y sin datos personales.
     await tx`
       update public.negocio
          set usuarioidusuario = null,
              nombre = 'Negocio eliminado',
              slug = 'eliminado-' || replace(idnegocio::text, '-', ''),
-             descripcioncorta = '',
-             descripcion = '',
-             direccion = '',
-             telefono = '',
-             whatsapp = '',
-             correo = '',
+             descripcioncorta = 'Negocio eliminado',
+             descripcion = 'Este negocio fue eliminado y sus datos ya no están disponibles.',
+             direccion = 'Dirección eliminada',
+             telefono = '00000000',
+             whatsapp = '00000000',
+             correo = 'eliminado-' || replace(idnegocio::text, '-', '') || '@quetalla.invalid',
              sitioweb = null,
              facebook = null,
              instagram = null,
@@ -265,4 +306,9 @@ export async function eliminarCuenta(usuario: UsuarioSesion): Promise<void> {
     // Última operación: si Auth falla, la transacción deshace todo lo anterior.
     await borrarUsuarioAuth(usuario.id);
   });
+
+  // La base ya confirma: los archivos que nadie usa se pueden borrar.
+  for (const url of new Set(imagenes)) {
+    await borrarImagenSiNoSeUsa(url);
+  }
 }

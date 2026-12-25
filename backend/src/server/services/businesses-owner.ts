@@ -17,6 +17,7 @@ import {
 } from "@/server/repositories/businesses-owner";
 import { idsAdministradoresActivos, notificar } from "@/server/repositories/accounts";
 import { verificarLimitePlan } from "@/server/services/plan-limits";
+import { borrarImagenSiNoSeUsa } from "@/server/uploads";
 import {
   LIMITES,
   falloCorreo,
@@ -243,7 +244,18 @@ export async function actualizarMiNegocio(
   }
 
   if ("portada" in datos) {
-    await guardarPortadaNegocio(usuario.id, negocioId, portadaDe(datos));
+    const nueva = portadaDe(datos);
+    const { actualizada, anteriores } = await guardarPortadaNegocio(
+      usuario.id,
+      negocioId,
+      nueva,
+    );
+
+    if (actualizada) {
+      for (const url of anteriores) {
+        if (url !== nueva) await borrarImagenSiNoSeUsa(url);
+      }
+    }
   }
 }
 

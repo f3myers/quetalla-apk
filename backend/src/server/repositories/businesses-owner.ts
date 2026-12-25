@@ -375,7 +375,7 @@ export async function guardarPortadaNegocio(
   usuarioId: string,
   negocioId: string,
   url: string | null,
-): Promise<boolean> {
+): Promise<{ actualizada: boolean; anteriores: string[] }> {
   const dueno = await sql<{ idnegocio: string }[]>`
     select idnegocio
       from negocio
@@ -386,7 +386,14 @@ export async function guardarPortadaNegocio(
      limit 1
   `;
 
-  if (!dueno[0]) return false;
+  if (!dueno[0]) return { actualizada: false, anteriores: [] };
+
+  const previas = await sql<{ url: string }[]>`
+    select url
+      from imagennegocio
+     where negocioidnegocio = ${negocioId}
+       and tipo = 'portada'
+  `;
 
   await sql`
     delete from imagennegocio
@@ -394,18 +401,18 @@ export async function guardarPortadaNegocio(
        and tipo = 'portada'
   `;
 
-  if (!url) return true;
+  if (url) {
+    const orden = await sql<{ siguiente: number }[]>`
+      select coalesce(max(orden), -1) + 1 as siguiente
+        from imagennegocio
+       where negocioidnegocio = ${negocioId}
+    `;
 
-  const orden = await sql<{ siguiente: number }[]>`
-    select coalesce(max(orden), -1) + 1 as siguiente
-      from imagennegocio
-     where negocioidnegocio = ${negocioId}
-  `;
+    await sql`
+      insert into imagennegocio (idimagennegocio, negocioidnegocio, url, tipo, orden)
+      values (${randomUUID()}, ${negocioId}, ${url}, 'portada', ${orden[0]?.siguiente ?? 0})
+    `;
+  }
 
-  await sql`
-    insert into imagennegocio (idimagennegocio, negocioidnegocio, url, tipo, orden)
-    values (${randomUUID()}, ${negocioId}, ${url}, 'portada', ${orden[0]?.siguiente ?? 0})
-  `;
-
-  return true;
+  return { actualizada: true, anteriores: previas.map((fila) => fila.url) };
 }

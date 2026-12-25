@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
 import { sql } from "@/server/database/client";
+import { borrarImagenSiNoSeUsa } from "@/server/uploads";
 
 /**
  * Backend · eventos de los negocios del usuario.
@@ -125,21 +126,30 @@ async function guardarPortada(
   tx: postgres.TransactionSql,
   eventoId: string,
   url: string | null,
-): Promise<void> {
-  await tx`delete from imagenevento where eventoidevento = ${eventoId} and tipo = 'portada'`;
-
-  if (!url) return;
-
-  const orden = await tx<{ siguiente: number }[]>`
-    select coalesce(max(orden), -1) + 1 as siguiente
+): Promise<string[]> {
+  const previas = await tx<{ url: string }[]>`
+    select url
       from imagenevento
      where eventoidevento = ${eventoId}
+       and tipo = 'portada'
   `;
 
-  await tx`
-    insert into imagenevento (idimagenevento, eventoidevento, url, tipo, orden)
-    values (${randomUUID()}, ${eventoId}, ${url}, 'portada', ${orden[0]?.siguiente ?? 0})
-  `;
+  await tx`delete from imagenevento where eventoidevento = ${eventoId} and tipo = 'portada'`;
+
+  if (url) {
+    const orden = await tx<{ siguiente: number }[]>`
+      select coalesce(max(orden), -1) + 1 as siguiente
+        from imagenevento
+       where eventoidevento = ${eventoId}
+    `;
+
+    await tx`
+      insert into imagenevento (idimagenevento, eventoidevento, url, tipo, orden)
+      values (${randomUUID()}, ${eventoId}, ${url}, 'portada', ${orden[0]?.siguiente ?? 0})
+    `;
+  }
+
+  return previas.map((fila) => fila.url);
 }
 
 export async function listarEventosDeUsuario(
@@ -198,7 +208,9 @@ export async function actualizarEvento(
   eventoId: string,
   datos: DatosEvento,
 ): Promise<EventoPropio | null> {
-  return sql.begin(async (tx) => {
+  const anteriores: string[] = [];
+
+  const evento = await sql.begin(async (tx) => {
     const filas = await tx<{ idevento: string }[]>`
       update evento e
          set negocioidnegocio = ${datos.negocioId},
@@ -229,10 +241,18 @@ export async function actualizarEvento(
 
     if (!filas[0]) return null;
 
-    await guardarPortada(tx, eventoId, datos.imagen);
+    anteriores.push(...(await guardarPortada(tx, eventoId, datos.imagen)));
 
     return obtenerEvento(tx, usuarioId, eventoId);
   });
+
+  if (evento) {
+    for (const url of anteriores) {
+      if (url !== datos.imagen) await borrarImagenSiNoSeUsa(url);
+    }
+  }
+
+  return evento;
 }
 
 /** `evento` no tiene borrado lógico: se eliminan también sus imágenes y etiquetas. */
@@ -240,7 +260,7 @@ export async function eliminarEvento(
   usuarioId: string,
   eventoId: string,
 ): Promise<boolean> {
-  return sql.begin(async (tx) => {
+  const imagenes = await sql.begin(async (tx) => {
     const filas = await tx<{ idevento: string }[]>`
       select e.idevento
         from evento e
@@ -252,12 +272,24 @@ export async function eliminarEvento(
        limit 1
     `;
 
-    if (!filas[0]) return false;
+    if (!filas[0]) return null;
+
+    const urls = await tx<{ url: string }[]>`
+      select url from imagenevento where eventoidevento = ${eventoId}
+    `;
 
     await tx`delete from imagenevento where eventoidevento = ${eventoId}`;
     await tx`delete from etiquetaevento where eventoidevento = ${eventoId}`;
     await tx`delete from evento where idevento = ${eventoId}`;
 
-    return true;
+    return urls.map((fila) => fila.url);
   });
+
+  if (imagenes === null) return false;
+
+  for (const url of imagenes) {
+    await borrarImagenSiNoSeUsa(url);
+  }
+
+  return true;
 }
